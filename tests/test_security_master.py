@@ -2,7 +2,7 @@ import os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from tw_swing.security_master import (
     parse_twse_security_master, parse_tpex_security_master,
-    TWSE_MASTER_URL, TPEX_MASTER_URL,
+    TWSE_MASTER_URL, TPEX_MASTER_URL, classify_instrument_type,
 )
 
 
@@ -22,6 +22,7 @@ class SecurityMasterTests(unittest.TestCase):
         self.assertEqual(row["industry_name"], "半導體業")
         self.assertEqual(row["listing_date"], "861009")
         self.assertEqual(row["source_endpoint"], TWSE_MASTER_URL)
+        self.assertEqual(row["instrument_type"], "unclassified")
 
     def test_tpex_maps_actual_english_fields(self):
         rows = parse_tpex_security_master([{
@@ -37,6 +38,7 @@ class SecurityMasterTests(unittest.TestCase):
         self.assertEqual(row["industry_code"], "30")
         self.assertEqual(row["unified_business_no"], "86123456")
         self.assertEqual(row["source_endpoint"], TPEX_MASTER_URL)
+        self.assertEqual(row["instrument_type"], "unclassified")
 
     def test_missing_required_fields_fail_closed(self):
         with self.assertRaisesRegex(ValueError, "company code"):
@@ -75,8 +77,8 @@ class SecurityMasterTests(unittest.TestCase):
         from unittest.mock import patch
         import tw_swing.security_master as master
         rows = [
-            {"market": "TWSE", "symbol": "1234", "industry_code": "99", "industry_name": None},
-            {"market": "TWSE", "symbol": "5678", "industry_code": "24", "industry_name": "半導體業"},
+            {"market": "TWSE", "symbol": "1234", "industry_code": "99", "industry_name": None, "instrument_type": "unclassified"},
+            {"market": "TWSE", "symbol": "5678", "industry_code": "24", "industry_name": "半導體業", "instrument_type": "unclassified"},
         ]
         with patch.object(master, "fetch_twse_security_master", return_value=rows), patch.object(master, "fetch_tpex_security_master", return_value=rows):
             result = master.collect_security_masters()
@@ -86,6 +88,23 @@ class SecurityMasterTests(unittest.TestCase):
         self.assertEqual(twse["unknown_industry_codes"], ["99"])
         self.assertFalse(twse["instrument_type_classification_complete"])
         self.assertFalse(result["point_in_time_industry_history"])
+
+    def test_official_code_rules_classify_tdr_and_preferred_shares(self):
+        self.assertEqual(classify_instrument_type("TWSE", "9103")[0], "unclassified")
+        self.assertEqual(classify_instrument_type("TWSE", "910322")[0], "TDR")
+        self.assertEqual(classify_instrument_type("TWSE", "9201")[0], "TDR")
+        self.assertEqual(classify_instrument_type("TPEx", "6123A")[0], "preferred_share")
+        self.assertEqual(classify_instrument_type("TPEx", "6123")[0], "unclassified")
+
+    def test_twse_tdr_industry_marker_is_not_mapped_as_industry(self):
+        row = parse_twse_security_master([{
+            "公司代號": "910322", "公司名稱": "康師傅控股有限公司",
+            "公司簡稱": "康師傅-DR", "產業別": "91",
+        }])[0]
+        self.assertEqual(row["instrument_type"], "TDR")
+        self.assertEqual(row["source_industry_code"], "91")
+        self.assertIsNone(row["industry_code"])
+        self.assertIsNone(row["industry_name"])
 
 
 if __name__ == "__main__":
