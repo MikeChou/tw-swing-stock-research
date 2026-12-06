@@ -30,8 +30,12 @@ def _number(value: Any) -> float | None:
 
 def _roc_date(value: Any) -> str:
     text = str(value or "").strip()
-    # TWSE STOCK_DAY dates are commonly ROC strings such as 115/12/01.
-    return roc_date_to_iso(text)
+    # STOCK_DAY normally returns ROC dates with slashes (115/12/01);
+    # some feeds may return compact 7-digit ROC dates (1151201).
+    compact = text.replace("/", "").replace(" ", "")
+    if len(compact) != 7 or not compact.isdigit():
+        raise ValueError(f"invalid TWSE ROC date: {text!r}")
+    return roc_date_to_iso(compact)
 
 
 def parse_twse_stock_day(payload: dict, symbol: str, requested_month: str) -> list[dict]:
