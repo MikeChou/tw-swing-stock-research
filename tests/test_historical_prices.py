@@ -48,3 +48,43 @@ class HistoricalPriceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class TpexHistoricalPriceTests(unittest.TestCase):
+    def test_tpex_monthly_rows_normalize_thousand_units(self):
+        from tw_swing.historical_prices import parse_tpex_trading_stock
+        payload = {
+            "stat": "ok",
+            "tables": [{
+                "fields": ["日 期", "成交仟股", "成交仟元", "開盤", "最高", "最低", "收盤", "漲跌", "筆數"],
+                "data": [["115/12/01", "13,313", "2,372,399", "177.00", "180.50", "174.00", "180.00", "5.00", "8046"]]
+            }]
+        }
+        rows = parse_tpex_trading_stock(payload, "3105", "2026-12")
+        self.assertEqual(len(rows), 1)
+        row = rows[0]
+        self.assertEqual(row["trade_date"], "2026-12-01")
+        self.assertEqual(row["volume_shares"], 13313000)
+        self.assertEqual(row["turnover_twd"], 2372399000)
+        self.assertEqual(row["close"], 180)
+        self.assertEqual(row["price_adjustment"], "unadjusted")
+        self.assertEqual(row["source_volume_unit"], "thousand_shares")
+
+    def test_tpex_compact_roc_date_and_month_filter(self):
+        from tw_swing.historical_prices import parse_tpex_trading_stock
+        payload = {
+            "tables": [{
+                "fields": ["日 期", "成交仟股", "成交仟元", "開盤", "最高", "最低", "收盤", "漲跌", "筆數"],
+                "data": [["1151202", "1", "2", "1", "1", "1", "1", "0", "1"],
+                         ["115/11/30", "1", "2", "1", "1", "1", "1", "0", "1"]]
+            }]
+        }
+        rows = parse_tpex_trading_stock(payload, "3105", "2026-12")
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["trade_date"], "2026-12-02")
+
+    def test_tpex_missing_required_column_fails_closed(self):
+        from tw_swing.historical_prices import parse_tpex_trading_stock
+        with self.assertRaisesRegex(ValueError, "missing column"):
+            parse_tpex_trading_stock({"fields": ["日 期"], "data": []}, "3105", "2026-12")
