@@ -9,7 +9,7 @@
 
 預定 Project 名稱：`tw-swing-stock-research`  
 預定區域：`ap-northeast-1`（Tokyo；Supabase 支援區域之一）  
-目前狀態：架構規劃與本地驗證；尚未建立新 Project、尚未寫入雲端。
+目前狀態：獨立 Supabase Project 已建立並為 ACTIVE_HEALTHY；初始 schema 已部署及驗證；尚未匯入正式歷史資料。Project ref：`jtubwbybyzyiyohromgc`。
 
 ## 2. 資料流架構
 
@@ -62,9 +62,9 @@
 | 階段 | 工作 | 通過標準 |
 |---|---|---|
 | DB-0 | 確認 Supabase 組織、Project 成本及 Free 方案可用性 | 明確確認組織、區域及費用；未確認不建立 |
-| DB-1 | 建立獨立 Project 與安全設定 | Project 狀態 ACTIVE_HEALTHY；無付費升級 |
-| DB-2 | 建立版本化 schema／migration | 所有核心表、索引、約束及 RLS 通過檢查 |
-| DB-3 | SQLite 至 PostgreSQL 匯入器 | 可重跑、可續傳、重複匯入不增加重複資料 |
+| DB-1 | 建立獨立 Project 與安全設定 | **已完成**：Efly Org、Tokyo、PostgreSQL 17、ACTIVE_HEALTHY；組織目前為 Free，未升級付費 |
+| DB-2 | 建立版本化 schema／migration | **初始版已完成**：9 張核心資料表；索引、主鍵、檢查約束及 RLS 已驗證；尚待後續 schema 擴充 |
+| DB-3 | SQLite 至 PostgreSQL 匯入器 | **第一版程式已建立，待 CI 測試**：環境變數取密鑰、批次 upsert／append-only、冪等衝突策略；尚未接入 GitHub Secrets |
 | DB-4 | 小樣本資料驗收 | 2330、3105各 876 筆行情；已驗證公司行動逐筆一致；指數樣本 64 個交易日逐日吻合 |
 | DB-5 | 備份與還原演練 | 匯出檔可重建樣本資料；記錄備份日期及雜湊 |
 | DB-6 | 擴大歷史回補與每日更新 | 先小批次，再全市場；每批有筆數、日期覆蓋及錯誤報告 |
@@ -75,7 +75,7 @@
 - Free 專案可能因低活動而暫停，且沒有 Supabase 可下載的自動資料庫備份；因此必須建立外部匯出／SQLite 備份流程。
 - GitHub Actions artifacts 目前保留 14 天，只能作短期稽核證據。
 - 建立新 Supabase Project 前，須由使用者確認要使用的組織；即使預估為零費用，也先核對工具回報的實際成本。
-- 本文件不代表已建立雲端資料庫，也不代表資料已上雲。
+- 已建立雲端 Project 並部署初始 schema，但目前 9 張資料表均為空；尚未將 SQLite 歷史資料匯入雲端。
 
 ## 8. 當前已驗證資料基礎
 
@@ -83,3 +83,13 @@
 - 2330 已知官方除權息事件 14 筆；3105 已知事件 3 筆；已知事件與前一交易日收盤價核對差異均為 0.00 元。
 - 2026-09-01 至 2026-12-04：上市及上櫃各 64 個共同交易日；加權及櫃買價格指數、報酬指數各 64 筆，缺漏日期 0、非預期日期 0、失敗 0。
 - 上述指數結果是兩檔樣本證券交易日的 bounded sample 驗證，不等於全市場交易日曆認證。
+
+
+## 9. 實際建置紀錄（2026-12-06）
+
+- Supabase Project：`tw-swing-stock-research`，組織 `Efly Org`，區域 `ap-northeast-1`，PostgreSQL 17，狀態 `ACTIVE_HEALTHY`。
+- 初始 migration：`202612060001_initial_research_schema.sql`（Supabase migration ledger 已記錄 `initial_research_schema`）。
+- 已建立資料表：`stock_master`、`daily_prices`、`corporate_action_events`、`adjusted_daily_prices`、`index_history_records`、`institutional_flows`、`monthly_revenue`、`data_ingestion_runs`、`data_quality_checks`。
+- 驗證：9 張資料表均啟用 RLS，0 條 anon/authenticated policy；Supabase security/performance/health checks 均回報 complete，warning 以上問題 0。
+- 已新增 `src/tw_swing/supabase_store.py`：支援白名單資料表、批次寫入、upsert／append-only、有限重試；密鑰僅從環境變數讀取。
+- 尚未建立 GitHub Actions 寫入 Secret、尚未匯入任何歷史行情／公司行動／指數資料；不可將 schema 完成視為資料上雲完成。
