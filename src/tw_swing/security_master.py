@@ -142,17 +142,21 @@ def collect_security_masters() -> dict:
     for market, fetcher in (("TWSE", fetch_twse_security_master), ("TPEx", fetch_tpex_security_master)):
         try:
             rows = fetcher()
+            industry_applicable = [row for row in rows if row["instrument_type"] != "TDR"]
             results[market] = {
                 "row_count": len(rows),
                 "rows": rows,
-                "industry_code_coverage": sum(bool(row["industry_code"]) for row in rows),
+                "industry_applicable_count": len(industry_applicable),
+                "industry_code_coverage": sum(bool(row["industry_code"]) for row in industry_applicable),
                 "industry_code_coverage_ratio": round(
-                    sum(bool(row["industry_code"]) for row in rows) / len(rows), 4
-                ),
-                "industry_name_mapped_count": sum(bool(row["industry_name"]) for row in rows),
+                    sum(bool(row["industry_code"]) for row in industry_applicable)
+                    / len(industry_applicable), 4
+                ) if industry_applicable else 0.0,
+                "industry_name_mapped_count": sum(bool(row["industry_name"]) for row in industry_applicable),
                 "industry_name_mapping_ratio": round(
-                    sum(bool(row["industry_name"]) for row in rows) / len(rows), 4
-                ),
+                    sum(bool(row["industry_name"]) for row in industry_applicable)
+                    / len(industry_applicable), 4
+                ) if industry_applicable else 0.0,
                 "unknown_industry_codes": sorted({
                     row["industry_code"] for row in rows
                     if row["industry_code"] and not row["industry_name"]
