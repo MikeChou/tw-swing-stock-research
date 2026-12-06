@@ -129,7 +129,7 @@ def parse_tpex_trading_stock(payload: dict, symbol: str, requested_month: str) -
     indexes = {str(name).strip(): i for i, name in enumerate(fields)}
     aliases = {
         "date": ("日期", "日 期", "交易日期"),
-        "volume": ("成交仟股", "成交千股"),
+        "volume": ("成交張數", "成交仟股", "成交千股"),
         "turnover": ("成交仟元", "成交千元"),
         "open": ("開盤", "開盤價"),
         "high": ("最高", "最高價"),
@@ -151,7 +151,7 @@ def parse_tpex_trading_stock(payload: dict, symbol: str, requested_month: str) -
         trade_date = _tpex_date(raw[resolved["date"]])
         if trade_date[:7] != requested_month:
             continue
-        volume_thousands = _number(raw[resolved["volume"]])
+        volume_lots = _number(raw[resolved["volume"]])
         turnover_thousands = _number(raw[resolved["turnover"]])
         rows.append({
             "market": "TPEx",
@@ -161,7 +161,7 @@ def parse_tpex_trading_stock(payload: dict, symbol: str, requested_month: str) -
             "high": _number(raw[resolved["high"]]),
             "low": _number(raw[resolved["low"]]),
             "close": _number(raw[resolved["close"]]),
-            "volume_shares": volume_thousands * 1000 if volume_thousands is not None else None,
+            "volume_shares": volume_lots * 1000 if volume_lots is not None else None,
             "turnover_twd": turnover_thousands * 1000 if turnover_thousands is not None else None,
             "change": _number(raw[resolved["change"]]),
             "trade_count": _number(raw[resolved["count"]]),
@@ -169,7 +169,7 @@ def parse_tpex_trading_stock(payload: dict, symbol: str, requested_month: str) -
             "source_endpoint": TPEX_TRADING_STOCK,
             "price_adjustment": "unadjusted",
             "source_period": requested_month,
-            "source_volume_unit": "thousand_shares",
+            "source_volume_unit": "lots",
             "source_turnover_unit": "thousand_twd",
         })
     return rows
