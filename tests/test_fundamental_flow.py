@@ -40,6 +40,32 @@ class FundamentalFlowTests(unittest.TestCase):
         self.assertFalse(result["usable"])
         self.assertIsNone(result.get("trust_net"))
 
+    def test_institution_total_mismatch_is_quarantined(self):
+        row = {
+            "證券代號": "2330",
+            "外陸資買賣超股數(不含外資自營商)": "12000",
+            "投信買賣超股數": "-300",
+            "自營商買賣超股數": "200",
+            "三大法人買賣超股數": "12000",
+        }
+        result = _normalize_flow(row, "TWSE")
+        self.assertFalse(result["usable"])
+        self.assertFalse(result["reconciled"])
+        self.assertEqual(result["reconciliation_difference"], -100)
+        self.assertEqual(result["quality_issue"], "institution_total_mismatch")
+
+    def test_missing_official_institution_total_is_not_usable(self):
+        row = {
+            "證券代號": "2330",
+            "外陸資買賣超股數(不含外資自營商)": "12000",
+            "投信買賣超股數": "-300",
+            "自營商買賣超股數": "200",
+        }
+        result = _normalize_flow(row, "TWSE")
+        self.assertFalse(result["usable"])
+        self.assertIsNone(result["reconciliation_difference"])
+        self.assertEqual(result["quality_issue"], "missing_official_total")
+
     def test_revenue_yoy_and_roc_period_normalize(self):
         result = _normalize_revenue({
             "公司代號": "2330", "資料年月": "11510",
