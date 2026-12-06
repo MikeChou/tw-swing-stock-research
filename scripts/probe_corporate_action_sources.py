@@ -20,8 +20,17 @@ def describe(name: str, url: str) -> dict:
                 "object_row_count": len(rows), "field_names": sorted(rows[0].keys()) if rows else [],
                 "sample": rows[0] if rows else None}
     if isinstance(payload, dict):
-        return {"source": name, "url": url, "payload_type": "object",
-                "top_level_keys": sorted(payload.keys()), "sample": payload}
+        result = {"source": name, "url": url, "payload_type": "object",
+                  "top_level_keys": sorted(payload.keys()), "sample": payload}
+        if name == "TPEx_exright_results_2023Q4_2024Q1":
+            tables = payload.get("tables") or []
+            table = next((item for item in tables if isinstance(item, dict) and item.get("fields")), None)
+            if table:
+                fields, rows = table.get("fields") or [], table.get("data") or []
+                code_index = fields.index("代號") if "代號" in fields else None
+                result["symbol_3105_rows"] = [row for row in rows if code_index is not None and len(row) > code_index and str(row[code_index]).strip() == "3105"]
+                result["symbol_3105_count"] = len(result["symbol_3105_rows"])
+        return result
     return {"source": name, "url": url, "payload_type": type(payload).__name__}
 
 def main() -> None:
