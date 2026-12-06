@@ -113,8 +113,8 @@ def _tpex_date(value: Any) -> str:
 def parse_tpex_trading_stock(payload: dict, symbol: str, requested_month: str) -> list[dict]:
     """Parse TPEx afterTrading/tradingStock monthly response.
 
-    TPEx reports volume and turnover in thousand shares and thousand TWD.
-    Normalize both to shares and TWD to match the TWSE storage contract.
+    TPEx reports volume in lots (張) and turnover in thousand TWD (仟元).
+    Normalize lots to shares and thousand TWD to TWD for the shared contract.
     """
     if not isinstance(payload, dict):
         raise ValueError("TPEx tradingStock response must be an object")
