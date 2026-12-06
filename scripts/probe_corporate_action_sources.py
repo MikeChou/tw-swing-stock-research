@@ -7,6 +7,7 @@ SOURCES = {
     "TWSE_dividend_distribution": "https://openapi.twse.com.tw/v1/opendata/t187ap45_L",
     "TWSE_exright_prepost": "https://openapi.twse.com.tw/v1/exchangeReport/TWT48U_ALL",
     "TWSE_exright_daily_2023Q4_2024Q1": "https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=20231201&endDate=20240331&response=json",
+    "TPEx_exright_results_2023Q4_2024Q1": "https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ?startDate=2023%2F12%2F01&endDate=2024%2F03%2F31&response=json",
     "TPEx_exright_daily": "https://www.tpex.org.tw/openapi/v1/tpex_exright_daily",
     "TPEx_exright_prepost": "https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost",
 }
