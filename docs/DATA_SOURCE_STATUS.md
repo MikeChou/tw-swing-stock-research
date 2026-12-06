@@ -326,5 +326,7 @@
 - 新增單元測試，驗證跨年月份、非法區間、缺月阻擋、前收盤價比對及 mismatch fail-closed。CI #257、#259 已成功；CI #260 亦已成功。
 - TWSE 2330 稽核腳本已擴大為 2023-06 至 2026-12 的官方 TWT49U 事件，並逐月回補 2023-05 至 2026-12 的歷史行情；輸出完整的 raw_close、adjustment_factor、adjusted_close 對照。
 - TPEx 3105 稽核腳本已擴大為相同事件區間及逐月歷史行情區間，輸出相同欄位對照。
-- 本次多年度真實 runner 稽核已觸發：TWSE run #2（ID 47637797403）、TPEx run #3（ID 47637801833）；截至本文件更新時仍在執行，尚未取得最終 artifact，故不可標記為完成。
-- 即使兩個 runner 通過，`event_history_completeness` 仍維持 `not_certified`，因 TWSE TWT49U 與 TPEx exDailyQ 尚未涵蓋/排除所有減資、分割、合併及特殊分配事件。正式 RS20/RS60 仍維持阻擋。
+- TWSE 2330 多年度真實 runner run #2（ID 47637797403）成功：2023-05 至 2026-12 共 44 個月、876 筆日行情、14 筆官方公司行動事件；14 筆事件的官方前收盤價與歷史行情前一交易日收盤價差均為 0.00 元。Artifact ID 15982099394。
+- TPEx 3105 多年度真實 runner run #3（ID 47637801833）成功：相同 44 個月、876 筆日行情、3 筆官方公司行動事件；3 筆事件價差均為 0.00 元。Artifact ID 15981918877。
+- 兩份 artifact 均輸出每日 `raw_close`、`adjustment_factor`、`adjusted_close`；歷史日期範圍為 2023-05-02 至 2026-12-04。Artifacts 僅保留 14 天，並非正式持久化資料庫。
+- 這次通過的是「已查得官方除權息事件的價格因子交叉驗證」，不是公司行動全集完整性認證。`event_history_completeness` 仍為 `not_certified`，因 TWSE TWT49U 與 TPEx exDailyQ 尚未涵蓋/排除所有減資、分割、合併及特殊分配事件；正式 RS20/RS60 仍維持阻擋。
