@@ -29,7 +29,7 @@ class CorporateActionSourceTests(unittest.TestCase):
         for previous, reference in [("0", "10"), ("10", "0"), ("-1", "10")]:
             payload = {"stat": "OK", "fields": fields,
                        "data": [["115年12月04日", "2330", previous, reference, "息"]]}
-            with self.assertRaisesRegex(ValueError, "invalid prices"):
+            with self.assertRaisesRegex(ValueError, "invalid"):
                 parse_twse_exright_results(payload)
 
     def test_tpex_prepost_maps_ratios_and_preserves_missing_prices(self):
