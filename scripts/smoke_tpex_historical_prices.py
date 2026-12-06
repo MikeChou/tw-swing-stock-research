@@ -22,7 +22,9 @@ payload = {
     "last_trade_date": dates[-1],
     "source_endpoint": rows[0]["source_endpoint"],
     "price_adjustment": "unadjusted",
-    "source_volume_unit": rows[0].get("source_volume_unit"),\n    "volume_unit_normalized_to": "shares",
+    "source_volume_unit": rows[0].get("source_volume_unit"),
+    "source_turnover_unit": rows[0].get("source_turnover_unit"),
+    "volume_unit_normalized_to": "shares",
     "turnover_unit_normalized_to": "TWD",
     "sample_rows": rows[:3],
 }
