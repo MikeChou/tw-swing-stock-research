@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from math import isfinite
 from typing import Any, Iterable
 
 
@@ -26,9 +27,10 @@ def _number(value: Any) -> float | None:
     if not text or text in {"-", "--", "N/A", "null"}:
         return None
     try:
-        return float(text)
+        number = float(text)
     except (TypeError, ValueError):
         return None
+    return number if isfinite(number) else None
 
 
 def validate_daily_rows(rows: Iterable[dict[str, Any]], market: str) -> ValidationResult:
