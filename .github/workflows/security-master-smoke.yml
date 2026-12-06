@@ -1,0 +1,27 @@
+name: Official Security Master Smoke
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop/mvp-core]
+    paths:
+      - "src/tw_swing/security_master.py"
+      - "scripts/smoke_security_master.py"
+      - ".github/workflows/security-master-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  live-security-master:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run official API smoke test
+        env:
+          PYTHONPATH: src
+        run: python scripts/smoke_security_master.py
