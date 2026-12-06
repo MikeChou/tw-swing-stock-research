@@ -34,7 +34,7 @@ def classify_instrument_type(market: str, symbol: str) -> tuple[str, str]:
         }:
             return "warrant", "classified_by_twse_official_security_code_rule"
         if len(code) in (4, 6) and code.isdigit() and code.startswith("00"):
-            if len(code) == 4 or code[2] in "56789":
+            if code[2] in "56789":
                 return "ETF", "classified_by_twse_official_security_code_rule"
             return "fund_beneficiary_certificate", "classified_by_twse_official_security_code_rule"
         if len(code) == 4 and code.isdigit() and code[0] in "123456789":
@@ -163,7 +163,7 @@ def collect_security_masters() -> dict:
                     for row in rows
                 ),
                 "industry_name_dictionary_available": any(row["industry_name"] for row in rows),
-                "instrument_type_classification_complete": False,
+                "instrument_type_classification_complete": all(\n                    row["instrument_type"] != "unclassified" for row in rows\n                ),
                 "effective_history_available": False,
             }
         except Exception as exc:
@@ -174,5 +174,5 @@ def collect_security_masters() -> dict:
         "errors": errors,
         "complete_security_master": len(results) == 2,
         "point_in_time_industry_history": False,
-        "instrument_type_classification_complete": False,
+        "instrument_type_classification_complete": all(\n            block["instrument_type_classification_complete"] for block in results.values()\n        ) and len(results) == 2,
     }
