@@ -28,6 +28,7 @@ def read_prices(path: Path, captured_at: str) -> list[dict]:
         item = dict(row)
         if (item["market"], item["symbol"]) not in SAMPLE:
             raise ValueError(f"unexpected security in sample database: {item['market']} {item['symbol']}")
+        item.pop("price_adjustment", None)  # Not a column in public.daily_prices.
         item["captured_at"] = captured_at
         result.append(item)
     if not result:
@@ -133,10 +134,11 @@ def main() -> int:
     price_keys = {(r["market"], r["symbol"]) for r in prices}
     if price_keys != SAMPLE:
         raise RuntimeError(f"sample price universe mismatch: {sorted(price_keys)}")
-    if any(r["event_history_completeness"] == "certified" for r in []):
-        raise AssertionError("unreachable certification guard")
-
     master_result = store.upsert("stock_master", masters, batch_size=100)
+    for row in masters:
+        filters = {"market": f"eq.{row['market']}", "symbol": f"eq.{row['symbol']}"}
+        if count_rows(base_url, secret, "stock_master", filters) != 1:
+            raise RuntimeError(f"stock master verification failed for {row['market']} {row['symbol']}")
     price_result = store.upsert("daily_prices", prices, batch_size=500)
     index_result = store.insert_append_only("index_history_records", indices, batch_size=500)
 
