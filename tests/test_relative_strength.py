@@ -23,6 +23,12 @@ class RelativeStrengthTests(unittest.TestCase):
   incomplete=rows(.03); incomplete.pop(20)
   r=calculate_relative_strength(rows(.02),rows(.01),{"incomplete":incomplete})
   self.assertEqual(r["peer_count_20"],0); self.assertIsNone(r["peer_percentile_20"])
+ def test_total_return_index_is_valid_benchmark_but_raw_index_is_not(self):
+  benchmark=rows(.01)
+  for row in benchmark: row["price_adjustment"]="total_return_index"
+  self.assertIn("benchmark_return_20",calculate_relative_strength(rows(.02),benchmark))
+  for row in benchmark: row["price_adjustment"]="index_level"
+  with self.assertRaisesRegex(ValueError,"unsupported price state"): calculate_relative_strength(rows(.02),benchmark)
  def test_duplicate_dates_rejected(self):
   stock=rows(); stock[-1]["trade_date"]=stock[-2]["trade_date"]
   with self.assertRaisesRegex(ValueError,"duplicate"): calculate_relative_strength(stock,rows())

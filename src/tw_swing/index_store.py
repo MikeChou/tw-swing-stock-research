@@ -48,7 +48,7 @@ class IndexHistoryStore:
   inserted=duplicates=0
   with self._db() as db:
    for rid,r,raw in prepared:
-    cur=db.execute("INSERT OR IGNORE INTO index_history_records VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",(rid,r["market"],r["index_code"],r["index_type"],r["trade_date"],r["close"],r["price_adjustment"],r["source_endpoint"],r["source_payload_sha256"],raw,stamp))
+    cur=db.execute("INSERT OR IGNORE INTO index_history_records VALUES(?,?,?,?,?,?,?,?,?,?,?)",(rid,r["market"],r["index_code"],r["index_type"],r["trade_date"],r["close"],r["price_adjustment"],r["source_endpoint"],r["source_payload_sha256"],raw,stamp))
     if cur.rowcount: inserted+=1
     else: duplicates+=1
   return {"processed":len(prepared),"inserted":inserted,"duplicates":duplicates}

@@ -22,6 +22,6 @@ class IndexHistoryTests(unittest.TestCase):
             parse_twse_index_day({"stat":"OK","date":"1151203","tables":[]},"2026-12-04")
     def test_rejects_missing_benchmark_row(self):
         p={"stat":"OK","date":"1151204","tables":[{"title":"價格指數(臺灣證券交易所)","fields":["指數","收盤指數"],"data":[]}]}
-        with self.assertRaisesRegex(ValueError,"missing table"):
+        with self.assertRaisesRegex(ValueError,"missing benchmark row"):
             parse_twse_index_day(p,"2026-12-04")
 if __name__ == "__main__": unittest.main()

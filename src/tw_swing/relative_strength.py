@@ -3,12 +3,12 @@ from __future__ import annotations
 import math
 from datetime import date
 MIN_OBSERVATIONS=61
-def _validated_series(rows,label):
+def _validated_series(rows,label,allowed_adjustments=("adjusted",)):
  if len(rows)<MIN_OBSERVATIONS: raise ValueError(f"{label} requires at least {MIN_OBSERVATIONS} observations")
  by_date={}
  for row in rows:
   day,close=row.get("trade_date"),row.get("adjusted_close")
-  if row.get("price_adjustment")!="adjusted": raise ValueError(f"{label} contains non-adjusted price rows")
+  if row.get("price_adjustment") not in allowed_adjustments: raise ValueError("unsupported price state")
   try: value=float(close)
   except (TypeError,ValueError) as exc: raise ValueError(f"{label} contains invalid adjusted_close") from exc
   if not isinstance(day,str) or not math.isfinite(value) or value<=0: raise ValueError(f"{label} contains invalid date or adjusted_close")
@@ -24,7 +24,7 @@ def _period_return(series,sessions):
  return series[dates[-1]]/series[dates[-(sessions+1)]]-1.0
 def calculate_relative_strength(stock_rows,benchmark_rows,peer_rows=None):
  """Calculate 20/60-session returns; peers must share every common session and as-of date."""
- stock=_validated_series(stock_rows,"stock"); benchmark=_validated_series(benchmark_rows,"benchmark")
+ stock=_validated_series(stock_rows,"stock"); benchmark=_validated_series(benchmark_rows,"benchmark",("adjusted","total_return_index"))
  common=sorted(set(stock).intersection(benchmark))
  if len(common)<MIN_OBSERVATIONS: raise ValueError(f"stock/benchmark overlap requires {MIN_OBSERVATIONS} sessions")
  s={d:stock[d] for d in common}; b={d:benchmark[d] for d in common}
