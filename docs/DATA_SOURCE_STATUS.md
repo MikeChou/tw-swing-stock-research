@@ -366,3 +366,12 @@
 - 查得除權息事件 14 筆、減資事件 0 筆、面額變更事件 0 筆；14 筆事件的官方前收盤價交叉核對差異均為 0.00 元。
 - 44 個月份、876 筆日行情成功產生 raw／factor／adjusted 對照；Artifact ID 15983525636，保留 14 天。
 - `event_history_completeness` 仍為 `not_certified`，尚未把這項有限期間/已知來源驗收擴大宣稱為所有公司行動的完整認證。
+
+
+## 樣本基準指數 61+ 交易日回補（2026-12-06，執行中）
+
+- 新增 `backfill_indices_for_dates()`，接受各市場獨立的實際交易日清單；不再把所有平日都當成交易日，避免週末以外的休市日被錯誤記為資料失敗。
+- 交易日清單由 TWSE 2330 與 TPEx 3105 官方個股日行情取得，回補期間 2026-09 至 2026-12，最低要求每市場 61 個交易日。
+- 每個市場的價格指數與報酬指數分開擷取，保留來源 payload hash、checkpoint、失敗原因及 SQLite artifact；回補後逐日比對 benchmark 日期集合與樣本個股交易日集合。
+- 新增測試涵蓋上市/上櫃獨立日期、週末/重複日期拒絕、checkpoint 續跑及錯誤隔離；CI #350、#352、#354、#355 已成功。
+- GitHub Actions Sample Benchmark History Backfill run #2（ID 47638901221）正在執行；run #1 是 workflow artifact 目錄修正前的重複測試，不作為驗收依據。尚未取得最終 benchmark artifact，故目前仍不得標示 61 日覆蓋完成。
