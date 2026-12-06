@@ -31,6 +31,13 @@ def validate(market: str, rows: list[dict], expected_symbol: str, expected_indus
             row["industry_code"] for row in rows
             if row["industry_code"] and not row["industry_name"]
         }),
+        "instrument_type_counts": {
+            kind: sum(row["instrument_type"] == kind for row in rows)
+            for kind in sorted({row["instrument_type"] for row in rows})
+        },
+        "unclassified_instrument_count": sum(
+            row["instrument_type"] == "unclassified" for row in rows
+        ),
         "expected_sample_found": expected_symbol,
         "sample_industry": sample["industry_name"],
         "source_report_dates": sorted({
@@ -62,7 +69,8 @@ def main() -> None:
     )
     fields = [
         "market", "symbol", "name", "company_name", "industry_code", "industry_name",
-        "industry_dictionary_version", "instrument_type", "listing_status", "listing_date",
+        "industry_dictionary_version", "source_industry_code", "instrument_type",
+        "instrument_type_status", "listing_status", "listing_date",
         "source_report_date", "unified_business_no", "effective_from", "effective_to",
         "source_endpoint", "fetched_at",
     ]
