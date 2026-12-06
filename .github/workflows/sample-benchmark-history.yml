@@ -23,6 +23,7 @@ jobs:
           PYTHONPATH: src
         run: |
           set -o pipefail
+          mkdir -p artifacts
           python scripts/backfill_sample_benchmark_history.py | tee artifacts/sample_benchmark_history_console.json
       - uses: actions/upload-artifact@v4
         if: always()
