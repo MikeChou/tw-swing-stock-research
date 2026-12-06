@@ -96,3 +96,55 @@ def parse_tpex_exright_prepost(payload: Any) -> list[dict]:
             "raw_source_record": dict(row),
         })
     return parsed
+
+
+def _tpex_result_date(value: Any) -> str:
+    text = str(value or "").strip().replace("/", "")
+    if len(text) == 7 and text.isdigit():
+        return roc_date_to_iso(text)
+    raise ValueError(f"invalid TPEx corporate-action ROC date: {value!r}")
+
+
+def parse_tpex_exright_results(payload: Any) -> list[dict]:
+    """Parse TPEx bulletin/exDailyQ official results with exchange reference prices."""
+    if not isinstance(payload, dict):
+        raise ValueError("TPEx exDailyQ response must be an object")
+    status = str(payload.get("stat") or "").strip().lower()
+    if status not in {"ok", "success"}:
+        raise ValueError(f"TPEx exDailyQ response status is not OK: {status!r}")
+    tables = payload.get("tables")
+    if not isinstance(tables, list):
+        raise ValueError("TPEx exDailyQ response is missing tables")
+    table = next((item for item in tables if isinstance(item, dict) and item.get("fields") and item.get("data")), None)
+    if table is None:
+        raise ValueError("TPEx exDailyQ response has no populated result table")
+    fields, data = table["fields"], table["data"]
+    required = ["除權息日期", "代號", "除權息前收盤價", "除權息參考價", "權/息"]
+    missing = [name for name in required if name not in fields]
+    if missing:
+        raise ValueError(f"TPEx exDailyQ missing columns: {missing}")
+    indexes = {name: fields.index(name) for name in fields}
+    parsed = []
+    for row_number, row in enumerate(data):
+        if not isinstance(row, (list, tuple)) or len(row) < len(fields):
+            raise ValueError(f"TPEx exDailyQ malformed row {row_number}")
+        symbol = str(row[indexes["代號"]]).strip()
+        if not symbol:
+            continue
+        previous = _number(row[indexes["除權息前收盤價"]], "previous_close", required=True)
+        reference = _number(row[indexes["除權息參考價"]], "reference_price", required=True)
+        if previous <= 0 or reference <= 0:
+            raise ValueError(f"TPEx exDailyQ invalid prices in row {row_number}")
+        parsed.append({
+            "market": "TPEx", "symbol": symbol,
+            "name": str(row[indexes["名稱"]]).strip() if "名稱" in indexes else "",
+            "effective_date": _tpex_result_date(row[indexes["除權息日期"]]),
+            "event_type": "ex_right_dividend",
+            "event_kind": str(row[indexes["權/息"]]).strip(),
+            "previous_close": previous, "reference_price": reference,
+            "adjustment_factor": reference / previous,
+            "source_endpoint": "https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ",
+            "source_record_type": "official_daily_result",
+            "raw_source_record": dict(zip(fields, row)),
+        })
+    return parsed
