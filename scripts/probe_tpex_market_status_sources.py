@@ -155,7 +155,7 @@ def main() -> int:
         js_item = {k: v for k, v in js.items() if k != "body"}
         if "body" in js:
             js_text = js["body"].decode("utf-8", "replace")
-            needles = ("API_PATTERN", "afterTrading/chtm", "tables.init", "download")
+            needles = ("API_PATTERN", "afterTrading/chtm", "trading/cmode", "startDate", "endDate", "dateStart", "dateEnd", "tables.init", "download", "csv")
             excerpts = []
             for needle in needles:
                 at = js_text.find(needle)
