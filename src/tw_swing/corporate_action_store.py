@@ -73,7 +73,7 @@ def _validate_event(event):
         raise ValueError("effective_date must be canonical ISO YYYY-MM-DD")
     if event["event_type"] not in {"cash_dividend", "stock_dividend",
                                     "cash_capital_increase", "ex_right_dividend",
-                                    "capital_reduction", "stock_split", "merger",
+                                    "capital_reduction", "par_value_change", "stock_split", "merger",
                                     "special_distribution"}:
         raise ValueError(f"unknown corporate action type: {event['event_type']}")
     for field in ("cash_dividend", "stock_dividend_ratio", "cash_increase_price",
