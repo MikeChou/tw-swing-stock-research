@@ -15,6 +15,31 @@ TWSE_MASTER_URL = "https://openapi.twse.com.tw/v1/opendata/t187ap03_L"
 TPEX_MASTER_URL = "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O"
 
 
+
+def classify_instrument_type(market: str, symbol: str) -> tuple[str, str]:
+    """Classify only security types supported by explicit exchange code rules.
+
+    Unknown and legacy exceptions remain unclassified; never infer ordinary
+    shares from a four-digit code alone.
+    """
+    code = str(symbol).strip().upper()
+    if market == "TWSE":
+        # TWSE code rules: 91xxxx TDR; legacy 9201-9299 TDR codes remain.
+        if (len(code) == 6 and code.startswith("91") and code.isdigit()) or (
+            len(code) == 4 and code.isdigit() and 9201 <= int(code) <= 9299
+        ):
+            return "TDR", "classified_by_twse_official_security_code_rule"
+    elif market == "TPEx":
+        # TPEx six-byte code rules: a fifth-byte A-Y denotes general preferred shares.
+        if len(code) == 5 and code[:4].isdigit() and code[4] in "ABCDEFGHIJKLMNOPQRSTUVWXY":
+            return "preferred_share", "classified_by_tpex_official_security_code_rule"
+        if len(code) == 6 and code.startswith("91") and code.isdigit():
+            return "TDR", "classified_by_tpex_official_security_code_rule"
+    else:
+        raise ValueError(f"unsupported market: {market}")
+    return "unclassified", "not_verified_by_official_instrument_catalog"
+
+
 def _value(row: dict, *keys: str) -> str | None:
     for key in keys:
         value = row.get(key)
@@ -36,7 +61,13 @@ def _parse_rows(payload: Any, market: str, endpoint: str, fetched_at: str) -> li
         company_name = _value(row, "公司名稱", "CompanyName")
         short_name = _value(row, "公司簡稱", "CompanyAbbreviation")
         industry_code_raw = _value(row, "產業別", "SecuritiesIndustryCode")
-        industry_code = industry_code_raw.zfill(2) if industry_code_raw and industry_code_raw.isdigit() else industry_code_raw
+        instrument_type, instrument_type_status = classify_instrument_type(market, symbol)
+        # TWSE uses industry code 91 for TDR records in this issuer master;
+        # it is a security-type marker, not an industry classification.
+        if instrument_type == "TDR" and market == "TWSE" and industry_code_raw == "91":
+            industry_code = None
+        else:
+            industry_code = industry_code_raw.zfill(2) if industry_code_raw and industry_code_raw.isdigit() else industry_code_raw
         report_date = _value(row, "出表日期", "Date")
         listing_date = _value(row, "上市日期", "上櫃日期", "DateOfListing")
         business_no = _value(row, "營利事業統一編號", "UnifiedBusinessNo.")
@@ -55,10 +86,11 @@ def _parse_rows(payload: Any, market: str, endpoint: str, fetched_at: str) -> li
             "name": short_name or company_name,
             "company_name": company_name,
             "industry_code": industry_code,
-            # The master supplies a numeric code, not a verified label dictionary.
+            "source_industry_code": industry_code_raw,
             "industry_name": industry_name(market, industry_code),
             "industry_dictionary_version": INDUSTRY_DICTIONARY_VERSION,
-            "instrument_type": "unclassified",
+            "instrument_type": instrument_type,
+            "instrument_type_status": instrument_type_status,
             "listing_status": "present_in_current_official_master",
             "listing_date": listing_date,
             "source_report_date": report_date,
@@ -111,7 +143,9 @@ def collect_security_masters() -> dict:
                     if row["industry_code"] and not row["industry_name"]
                 }),
                 "industry_classification_complete": all(
-                    row["industry_code"] and row["industry_name"] for row in rows
+                    row["instrument_type"] == "TDR"
+                    or (row["industry_code"] and row["industry_name"])
+                    for row in rows
                 ),
                 "industry_name_dictionary_available": any(row["industry_name"] for row in rows),
                 "instrument_type_classification_complete": False,
