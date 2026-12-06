@@ -19,9 +19,15 @@ class ObservedUniverseTests(unittest.TestCase):
         result = build_observed_universe(snapshot)
         self.assertFalse(result["complete_security_master"])
         self.assertFalse(result["industry_classification_complete"])
+        self.assertEqual(result["universe_type"], "observed_four_digit_quote_candidates")
         self.assertEqual([(r["market"], r["symbol"]) for r in result["securities"]],
                          [("TPEx", "3105"), ("TWSE", "2330")])
         self.assertTrue(all(r["industry"] is None for r in result["securities"]))
+        self.assertTrue(all(r["instrument_type"] == "unclassified" for r in result["securities"]))
+        self.assertTrue(all(r["instrument_type_status"] == "not_verified_by_official_instrument_catalog"
+                            for r in result["securities"]))
+        self.assertTrue(all(r["membership_status"] == "observed_four_digit_quote_candidate_unclassified"
+                            for r in result["securities"]))
         self.assertEqual(result["summary"]["TWSE"]["observed_candidates"], 1)
         self.assertEqual(result["summary"]["TPEx"]["observed_candidates"], 1)
 
