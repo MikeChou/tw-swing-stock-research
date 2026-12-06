@@ -64,6 +64,30 @@ class SecurityMasterTests(unittest.TestCase):
                 "SecuritiesIndustryCode": "半導體",
             }])
 
+    def test_single_digit_industry_code_is_zero_padded(self):
+        row = parse_twse_security_master([{
+            "公司代號": "1234", "公司名稱": "測試公司", "產業別": "2"
+        }])[0]
+        self.assertEqual(row["industry_code"], "02")
+        self.assertEqual(row["industry_name"], "食品工業")
+
+    def test_unknown_industry_code_is_reported_not_falsely_complete(self):
+        from unittest.mock import patch
+        import tw_swing.security_master as master
+        rows = [
+            {"market": "TWSE", "symbol": "1234", "industry_code": "99", "industry_name": None},
+            {"market": "TWSE", "symbol": "5678", "industry_code": "24", "industry_name": "半導體業"},
+        ]
+        with patch.object(master, "fetch_twse_security_master", return_value=rows), \\
+             patch.object(master, "fetch_tpex_security_master", return_value=rows):
+            result = master.collect_security_masters()
+        twse = result["markets"]["TWSE"]
+        self.assertFalse(twse["industry_classification_complete"])
+        self.assertEqual(twse["industry_name_mapped_count"], 1)
+        self.assertEqual(twse["unknown_industry_codes"], ["99"])
+        self.assertFalse(twse["instrument_type_classification_complete"])
+        self.assertFalse(result["point_in_time_industry_history"])
+
 
 if __name__ == "__main__":
     unittest.main()
