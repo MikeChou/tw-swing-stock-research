@@ -162,3 +162,12 @@
 3. **重大決策紀錄**：於 [DECISION_LOG.md](DECISION_LOG.md) 保存決策、理由、影響、核准狀態及檢討條件。
 
 Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。成功、失敗、除錯、回退及未完成事項均須如實記錄。不得將 secrets 寫入紀錄；不宣稱逐字保存模型內部推理或無法查證的臨時操作。
+
+
+## 9. 新增共同規範：新對話啟動交接（2026-12-06）
+
+- 使用者已明確核准 DEC-003：每次新工作對話開場，必須提供本次流水號、前一工作階段最後一份 Session Log 直接連結、前次完成／未完成摘要及本次承接任務。
+- 開工前須重新核對前次 Session、最新 Git 分支與 commit、PR、Actions 結果及實際檔案狀態；不得只依賴記憶摘要。
+- 若前次 Session 無法取得，明確揭露並查找索引，不得虛構連結。
+- 每次工作結束更新 Session 與本日誌，將本次 Session 連結留給下一個新對話。
+- 規範已同步至 README 與 DECISION_LOG；本次操作證據與驗收結果見 Session 001 的追加紀錄及後續 commit。
