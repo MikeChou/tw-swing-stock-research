@@ -77,7 +77,13 @@ def main() -> None:
         market in quote_snapshot.get("markets", {}) for market in ("TWSE", "TPEX")
     ):
         raise RuntimeError(f"daily quote snapshot incomplete: {quote_snapshot.get('errors')}")
-    verified = build_verified_universe(quote_snapshot, masters)
+    master_blocks = {
+        "markets": {
+            market: {"rows": rows}
+            for market, rows in masters["markets"].items()
+        }
+    }
+    verified = build_verified_universe(quote_snapshot, master_blocks)
     masters["verified_universe_summary"] = {
         "universe_type": verified["universe_type"],
         "security_count": len(verified["securities"]),
