@@ -142,7 +142,7 @@ def parse_tpex_trading_stock(payload: dict, symbol: str, requested_month: str) -
     for key, choices in aliases.items():
         match = next((name for name in choices if name in indexes), None)
         if match is None:
-            raise ValueError(f"TPEx tradingStock missing column: {key}")
+            raise ValueError(f"TPEx tradingStock missing column: {key}; received fields={list(indexes)}")
         resolved[key] = indexes[match]
     rows = []
     for raw in data:
