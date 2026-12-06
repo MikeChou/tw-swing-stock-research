@@ -234,3 +234,15 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 最新分支 head／PR head 尚未能交叉確認；前次 SHA `ec6ceb2` 對應 CI run `47655343637` 成功，但不代表最新 head CI。
 - PR #1 維持 Draft/Open，未合併；未部署 Production；未執行 Supabase migration。
 - 下一步：實測 TWSE API 參數與歷史回應、下載 TPEx CSV 建立跨年度 fixtures，再開發 parser 與 dry-run 品質報告。
+
+
+## 2026-12-06｜Session 006：TPEx 歷史交易狀態 API 與 CSV 來源驗證
+
+- Session：[Session 006](SESSION_LOGS/2026-12-06-session-006.md)。
+- 重新核對 PR #1 最新 head：`e69bd8f1abcb4d1d9367b3cfe2a9b2231756e512`；PR 仍 Draft/Open、未合併，mergeable=false。
+- Session 005 commit `41c60a3e454ec3416e69283c8f3085b1f4f404c8` 對應的 CI run `47661777204`、Official Fundamental and Institutional Coverage run `47661777147`、Official Market Snapshot run `47661777208` 均 completed/success。
+- 官方 TPEx OpenAPI Swagger 目錄新增確認操作名稱：`tpex_cmode`（變更交易／分盤／管理股票／停止交易）、`tpex_spendi_history`（歷史暫停／恢復交易）、`tpex_spendi_today`（當日暫停／恢復交易）。尚未取得 schema 參數或真實 payload，不宣稱 API 已測通。
+- altered 官方查詢頁仍確認提供資料日期查詢與 CSV 匯出，資料自民國97-04-09起提供，民國94年6月至97-04-08另有歷史查詢入口。
+- 更新 `docs/HISTORICAL_SECURITY_STATUS_SOURCE_INVENTORY.md`，commit `258a454f6046389a50eb395e449a4d7912bc4b47`；新增 Session 006，commit `8163a4addaddfe692f9edd6acab394aebb8d9066`。
+- 本環境無法直接讀取 TPEx Swagger JSON，容器亦無法解析 TPEx 主機 DNS；因此本次未下載 CSV、未直接呼叫 API、未新增 parser 或測試。下一步應先透過 GitHub Actions runner 執行唯讀 GET 探測，保存 HTTP status、content-type、日期範圍、欄位與 SHA-256 artifact，再進入 parser 開發。
+- PR #1 未合併；Production 未部署；Supabase migration 未執行。
