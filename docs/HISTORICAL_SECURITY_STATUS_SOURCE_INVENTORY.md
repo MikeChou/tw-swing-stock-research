@@ -18,8 +18,8 @@
 | TWSE | 變更交易方法 | OpenAPI Swagger：/exchangeReport/TWT85U | 查詢變更交易證券資料 | 需實測日期參數、歷史涵蓋及欄位定義 |
 | TWSE | 公布處置股票 | OpenAPI Swagger：/announcement/punish | 處置資訊；應與法定交易狀態分開建模 | 處置股票不等於下市或停牌 |
 | TPEx | 變更交易、分盤交易、管理股票與停止交易資訊 | https://www.tpex.org.tw/zh-tw/mainboard/trading/info/altered.html | 查詢上櫃交易方式及狀態歷史；頁面標示資料自民國97-04-09起提供，另有民國94年6月至97-04-08查詢入口 | 需測試匯出內容、日期查詢及欄位；「管理股票」需與正式狀態分類區分 |
-| TPEx | OpenAPI tpex_cmode | https://www.tpex.org.tw/openapi/ | 官方 OpenAPI 中列有變更交易、分盤交易、管理股票與停止交易資訊 | 僅確認操作名稱存在；尚未取得 OpenAPI schema、參數及真實 payload |
-| TPEx | OpenAPI tpex_spendi_history | https://www.tpex.org.tw/openapi/ | 官方 OpenAPI 中列有歷史公布暫停／恢復交易股票 | 僅確認操作名稱存在；「history」不代表已確認跨年度完整性 |
+| TPEx | OpenAPI tpex_cmode | https://www.tpex.org.tw/openapi/ | 官方 OpenAPI 中列有變更交易、分盤交易、管理股票與停止交易資訊 | 無參數 GET 實測 HTTP 200、20 筆（資料日 2026-12-04）；僅為當日快照，不是歷史事件資料 |
+| TPEx | OpenAPI tpex_spendi_history | https://www.tpex.org.tw/openapi/ | 官方 OpenAPI 中列有歷史公布暫停／恢復交易股票 | 無參數 GET 實測 HTTP 200、372 筆；樣本 Date 欄位均為民國115年，尚未證明跨年度完整性 |
 | TPEx | 市場公告 | 櫃買中心「公告及法規 > 市場公告 > 公告/通函查詢」 | 查找變更交易、停止及恢復交易公告 | 需逐筆保存公告與生效日期 |
 | TWSE | 交易制度說明 | https://www.twse.com.tw/zh/products/system/trading.html | 理解暫停／恢復交易執行規則 | 制度說明不是歷史事件清單 |
 
@@ -100,7 +100,7 @@ TWSE 交易制度頁面說明暫停及恢復交易的執行方式，事件日期
 
 ## 7. 下一步工程工作
 
-- TPEx：取得官方 OpenAPI schema，確認 `tpex_cmode`、`tpex_spendi_history` 的路徑、參數、欄位與回溯限制；以至少兩個不同年度的請求驗證回應日期。
+- TPEx：繼續解析 T89 日期區間查詢頁的請求參數與 CSV 下載機制；本次候選 `trading/cmode` 路徑僅回傳 stat-only JSON，不能使用。
 - TPEx：下載 altered 頁面 CSV，建立跨年度樣本，確認資料欄位及歷史期間；再與 OpenAPI 及公告頁交叉核對。
 - TWSE：對 TWTAWU、TWT85U 及公告查詢入口執行真實 API／網頁回應探測，確認日期參數、欄位及歷史涵蓋。
 - 建立事件 parser fixtures 與 dry-run 報告，先不寫入 Supabase。
