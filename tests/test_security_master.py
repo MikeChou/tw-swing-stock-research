@@ -38,7 +38,7 @@ class SecurityMasterTests(unittest.TestCase):
         self.assertEqual(row["industry_code"], "30")
         self.assertEqual(row["unified_business_no"], "86123456")
         self.assertEqual(row["source_endpoint"], TPEX_MASTER_URL)
-        self.assertEqual(row["instrument_type"], "unclassified")
+        self.assertEqual(row["instrument_type"], "ordinary_share")
 
     def test_missing_required_fields_fail_closed(self):
         with self.assertRaisesRegex(ValueError, "company code"):
