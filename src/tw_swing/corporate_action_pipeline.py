@@ -59,3 +59,46 @@ def persist_parsed_events(corporate_action_store, events: list[dict]) -> dict:
             raise ValueError("parsed event is missing raw_source_record")
         items.append({"event": event, "raw_payload": raw})
     return corporate_action_store.insert_events(items)
+
+
+def build_official_adjusted_history(prices: list[dict], corporate_action_store,
+                                    market: str, symbol: str) -> list[dict]:
+    """Build a backward-adjusted view using official-result events only.
+
+    Scheduled/theoretical events are deliberately excluded. This function
+    does not certify event-history completeness; callers must separately
+    verify the exchange event archive covers the full price interval.
+    """
+    from .corporate_actions import apply_backward_adjustment
+
+    if market not in {"TWSE", "TPEx"}:
+        raise ValueError(f"unsupported market: {market}")
+    records = corporate_action_store.get_events(market=market, symbol=str(symbol))
+    if not records:
+        raise ValueError("no corporate-action records available; adjusted history is not certified")
+    unsupported = [row for row in records
+                   if row["event_type"] not in {"cash_dividend", "stock_dividend",
+                                                "cash_capital_increase", "ex_right_dividend"}]
+    if unsupported:
+        raise ValueError("unsupported corporate-action event blocks adjusted history")
+    official = [row for row in records
+                if row["source_record_type"] == "official_daily_result"
+                and row.get("previous_close") is not None
+                and row.get("reference_price") is not None]
+    scheduled = [row for row in records
+                 if row["source_record_type"] != "official_daily_result"]
+    if not official:
+        raise ValueError("no verified official-result adjustment factors available")
+    normalized = [{
+        "event_type": row["event_type"],
+        "effective_date": row["effective_date"],
+        "previous_close": row["previous_close"],
+        "reference_price": row["reference_price"],
+    } for row in official]
+    adjusted = apply_backward_adjustment(prices, normalized)
+    for row in adjusted:
+        row["adjustment_source"] = "official_exchange_reference_price"
+        row["adjustment_event_count"] = len(official)
+        row["excluded_schedule_event_count"] = len(scheduled)
+        row["event_history_completeness"] = "not_certified"
+    return adjusted
