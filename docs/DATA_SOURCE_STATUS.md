@@ -260,3 +260,10 @@
 - SQLite coverage 確認四條序列均為 3 sessions，日期範圍 2026-12-02 至 2026-12-04；artifact ID `15981278423`，僅作測試證據，非永久資料庫。
 - 新增 benchmark readiness audit：只接受 TWSE TAIEX 與 TPEx OTC_INDEX 的 total_return_index 序列，要求至少 61 個共同交易日，並檢查重複日期、日期、價格及市場/指數代碼一致性。
 - 現有真實覆蓋僅 3 日，RS20/RS60 仍明確未就緒；下一步應擴大日期區間回補並監測來源限流，再建立持久化雲端資料層。
+
+
+## 個股歷史行情小批次回補限速與真實 runner 驗收（進行中）
+
+- 個股逐月回補工具新增每個證券/月任務完成後的請求間隔參數，預設 1 秒；避免在逐檔逐月回補時連續密集呼叫官方端點。
+- 新增限定 2 檔樣本（TWSE 2330、TPEx 3105）、3 個月份（2026-10 至 2026-12）的 Actions smoke workflow，輸出 SQLite 與 checkpoint artifact。
+- 本測試僅驗證資料擷取、標準化、儲存、限速及續跑機制；價格仍為 unadjusted，不能直接用於正式 RS 排名。真實 runner 尚待本次提交後的 workflow 結果。

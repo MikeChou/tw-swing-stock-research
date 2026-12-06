@@ -72,10 +72,13 @@ def main() -> int:
     parser.add_argument("--db", type=Path, default=Path("data/historical_prices.sqlite"))
     parser.add_argument("--checkpoint", type=Path, default=Path("data/backfill_checkpoint.json"))
     parser.add_argument("--retries", type=int, default=3)
+    parser.add_argument("--delay-seconds", type=float, default=1.0, help="Minimum pause after each security-month request")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
     if args.retries < 1 or args.retries > 5:
         parser.error("--retries must be between 1 and 5")
+    if args.delay_seconds < 0:
+        parser.error("--delay-seconds must be non-negative")
 
     universe = load_universe(args.universe)
     months = iter_months(args.start_month, args.end_month)
@@ -126,6 +129,7 @@ def main() -> int:
             }
             counts["failed"] += 1
         write_checkpoint(args.checkpoint, checkpoint)
+        time.sleep(args.delay_seconds)
 
     print(json.dumps({
         "database": str(args.db), "checkpoint": str(args.checkpoint),

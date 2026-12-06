@@ -1,0 +1,29 @@
+name: Historical Security Price Backfill Smoke
+on:
+  push:
+    branches: [develop/mvp-core]
+    paths:
+      - "scripts/backfill_historical_prices.py"
+      - "scripts/fixtures/backfill_smoke_universe.csv"
+      - ".github/workflows/historical-price-backfill-smoke.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bounded-security-backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Fetch two official securities for three months
+        env: {PYTHONPATH: src}
+        run: python scripts/backfill_historical_prices.py --universe scripts/fixtures/backfill_smoke_universe.csv --start-month 2026-10 --end-month 2026-12 --db artifacts/security_history.sqlite --checkpoint artifacts/security_checkpoint.json --retries 2 --delay-seconds 1.0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical-security-backfill-smoke
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
