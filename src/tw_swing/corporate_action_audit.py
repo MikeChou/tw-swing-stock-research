@@ -70,9 +70,10 @@ def audit_official_events(events: list[dict], prices: list[dict],
         if event.get("market") != market or str(event.get("symbol")) != str(symbol):
             raise ValueError("event market/symbol mismatch")
         event_date = event["effective_date"]
-        if event_date in seen:
-            raise ValueError(f"duplicate official event date for {symbol}: {event_date}")
-        seen.add(event_date)
+        event_key = (event.get("event_type"), event_date)
+        if event_key in seen:
+            raise ValueError(f"duplicate official event for {symbol}: {event_key}")
+        seen.add(event_key)
         prior = [row for row in ordered if row["trade_date"] < event_date]
         if not prior:
             raise ValueError(f"missing prior daily price for event {event_date}")
