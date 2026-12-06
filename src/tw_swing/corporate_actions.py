@@ -7,6 +7,7 @@ block adjusted-price readiness until separately modeled.
 """
 from __future__ import annotations
 
+from datetime import date
 from math import isfinite
 from typing import Any
 
@@ -80,8 +81,12 @@ def apply_backward_adjustment(
         if event_type not in SUPPORTED_EVENT_TYPES:
             raise ValueError(f"unsupported corporate action: {event_type}")
         effective_date = event.get("effective_date")
-        if not isinstance(effective_date, str) or len(effective_date) != 10:
+        if not isinstance(effective_date, str):
             raise ValueError("event effective_date must be YYYY-MM-DD")
+        try:
+            date.fromisoformat(effective_date)
+        except ValueError as exc:
+            raise ValueError("event effective_date must be a real YYYY-MM-DD date") from exc
         factor = calculate_backward_adjustment_factor(
             event.get("previous_close"), event.get("reference_price")
         )
@@ -90,8 +95,14 @@ def apply_backward_adjustment(
     for row in prices:
         close = _positive_or_zero("close", row.get("close"))
         trade_date = row.get("trade_date")
-        if not isinstance(trade_date, str) or len(trade_date) != 10:
+        if not isinstance(trade_date, str):
             raise ValueError("price trade_date must be YYYY-MM-DD")
+        try:
+            date.fromisoformat(trade_date)
+        except ValueError as exc:
+            raise ValueError("price trade_date must be a real YYYY-MM-DD date") from exc
+        if close <= 0:
+            raise ValueError("close must be greater than zero")
         factor = 1.0
         for effective_date, event_factor in normalized_events:
             if trade_date < effective_date:
