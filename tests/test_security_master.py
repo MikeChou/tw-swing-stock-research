@@ -19,7 +19,7 @@ class SecurityMasterTests(unittest.TestCase):
         self.assertEqual(row["name"], "台積電")
         self.assertEqual(row["company_name"], "台灣積體電路製造股份有限公司")
         self.assertEqual(row["industry_code"], "24")
-        self.assertIsNone(row["industry_name"])
+        self.assertEqual(row["industry_name"], "半導體業")
         self.assertEqual(row["listing_date"], "861009")
         self.assertEqual(row["source_endpoint"], TWSE_MASTER_URL)
 
