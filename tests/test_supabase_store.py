@@ -1,5 +1,8 @@
+import os
+import sys
 import json
 import unittest
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from unittest.mock import patch
 
 from tw_swing.supabase_store import SupabaseRestStore, SupabaseWriteError
