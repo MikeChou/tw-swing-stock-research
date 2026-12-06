@@ -394,3 +394,18 @@
 - 修正行情候選清單名稱及狀態：改為 `observed_four_digit_quote_candidates`，個股標記為 `observed_four_digit_quote_candidate_unclassified`，不得再誤讀成已確認普通股。
 - 官方證券主檔 smoke workflow 現在會把當次上市／上櫃主檔 JSON 與 CSV 一併保存成 artifact（14 天），並輸出產業代碼覆蓋、名稱映射、未知代碼及未完成分類聲明。
 - 尚未建立歷史有效日期版本；目前的產業分類只代表目前官方主檔快照，不可回填為過去產業分類用於歷史回測。
+
+## 官方主檔即時驗收與證券種類分類研究（2026-12-06）
+
+### 即時主檔快照（run 47652737093）
+
+- TWSE 官方主檔：1,098 列；TPEx 官方主檔：900 列。兩市場均成功取得，樣本代碼 2330／3105 存在，官方出表日期分別為民國 1151205、1151206。
+- 初始產業字典盤點發現 TWSE 產業代碼 91 有 10 列，逐筆檢查名稱後均為 DR/TDR；這不是一般產業類別。已將 TWSE TDR 的來源代碼 91 保留在 `source_industry_code`，但不再錯誤寫入 `industry_code` 或映射成產業。
+- 官方代碼規則依據：
+  - TWSE 行情資訊傳輸作業手冊證券編碼規則：<https://www.twse.com.tw/docs1/data01/market/public_html/1030620-1030601626-2.pdf>
+  - TPEx 上櫃股票 IP 行情網路規格書附錄二：<https://dsp.tpex.org.tw/storage/eb_data/11303/1130500170-1.pdf>
+- 依官方編碼規則新增有限度商品種類分類：普通股、TDR、特別股、ETF、受益憑證、權證。只套用明確的市場別代碼格式；未符合已驗證格式者仍為 `unclassified`，不推測。
+- TWSE TDR 代碼規則納入 91 開頭六碼及歷史 9101–9299 四碼範圍；TPEx TDR 使用 91 開頭六碼；TPEx 特別股使用原股票代碼加第五碼 A–Y；TWSE ETF／受益憑證及權證依交易所手冊代碼格式判別。
+- 行情候選 universe 仍未自動提升為正式名單；只有經公司主檔、行情、商品種類與有效狀態交叉驗證後，才可進入正式選股母體。
+- 新增的 live smoke workflow 曾於 run 47652737093 成功取得並上傳 JSON／CSV artifact ID 15988768926。此 artifact 是本次代碼規則擴充前的基準快照，不能當作新 classifier 的驗收證據；新 classifier 需由後續 CI/live smoke 重新產生 artifact 驗證。
+- 歷史產業有效日期仍未取得，現行產業分類僅為最新主檔快照，不得用於過去日期的回測。
