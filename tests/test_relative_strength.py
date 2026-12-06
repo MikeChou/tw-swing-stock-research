@@ -21,8 +21,10 @@ class RelativeStrengthTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "non-adjusted"):
             calculate_relative_strength(raw, rows())
     def test_requires_61_common_sessions(self):
+        benchmark = rows()
+        benchmark[0]["trade_date"] = "2025-12-31"
         with self.assertRaisesRegex(ValueError, "overlap requires 61"):
-            calculate_relative_strength(rows(), rows()[1:])
+            calculate_relative_strength(rows(), benchmark)
     def test_peer_percentile_omits_invalid_and_short_peers(self):
         short = rows(count=30); raw = rows(); raw[0]["price_adjustment"] = "unadjusted"
         result = calculate_relative_strength(rows(.02), rows(.01),
