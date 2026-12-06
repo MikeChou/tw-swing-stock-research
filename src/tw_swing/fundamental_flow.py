@@ -13,6 +13,13 @@ TPEX_FLOW = "https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading"
 TWSE_REVENUE = "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
 TPEX_REVENUE = "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"
 
+# TPEx OpenAPI uses long English labels (including a deliberate space in one
+# label); TWSE T86 uses Chinese labels. Keep source-specific aliases explicit.
+TPEX_FOREIGN_NET = (
+    "Foreign Investors include Mainland Area Investors "
+    "(Foreign Dealers excluded)-Difference"
+)
+
 
 def _num(value: Any) -> float | None:
     if value is None:
@@ -27,9 +34,12 @@ def _num(value: Any) -> float | None:
 
 
 def _first(row: dict, aliases: tuple[str, ...]) -> Any:
+    # TPEx has some keys with leading/trailing whitespace. Strip key edges,
+    # but do not rewrite interior text: source labels are schema identifiers.
+    normalized = {str(key).strip(): value for key, value in row.items()}
     for key in aliases:
-        if key in row and row[key] not in (None, ""):
-            return row[key]
+        if key in normalized and normalized[key] not in (None, ""):
+            return normalized[key]
     return None
 
 
@@ -45,7 +55,6 @@ def _rows(payload: Any) -> list[dict]:
                 if value and isinstance(value[0], list):
                     headers = payload.get("fields") or payload.get("title") or []
                     return [dict(zip(headers, row)) for row in value] if headers else []
-        # TWSE T86 response: data rows are arrays and fields live in fields.
         fields = payload.get("fields") or payload.get("title") or []
         data = payload.get("data")
         if isinstance(fields, list) and isinstance(data, list) and data and isinstance(data[0], list):
@@ -61,16 +70,40 @@ def _normalize_flow(row: dict, market: str) -> dict | None:
     symbol = _first(row, ("證券代號", "股票代號", "代號", "SecuritiesCompanyCode", "Code", "代碼"))
     if symbol is None:
         return None
-    # Official field names vary between TWSE and TPEx. Keep each institution separate.
-    foreign = _pick_number(row, ("外陸資買賣超股數(不含外資自營商)", "外資及陸資買賣超股數", "外資買賣超", "ForeignNet", "外陸資買賣超"))
-    trust = _pick_number(row, ("投信買賣超股數", "投信買賣超", "InvestmentTrustNet"))
-    dealer = _pick_number(row, ("自營商買賣超股數", "自營商買賣超", "DealerNet"))
+
+    if market == "TPEX":
+        foreign_aliases = (
+            TPEX_FOREIGN_NET,
+            "ForeignInvestorsInclude MainlandAreaInvestors-Difference",
+            "ForeignNet",
+        )
+        trust_aliases = ("SecuritiesInvestmentTrustCompanies-Difference", "InvestmentTrustNet")
+        dealer_aliases = ("Dealers-Difference", "DealerNet")
+        total_aliases = ("TotalDifference",)
+    else:
+        foreign_aliases = (
+            "外陸資買賣超股數(不含外資自營商)",
+            "外資及陸資買賣超股數",
+            "外資買賣超",
+            "ForeignNet",
+            "外陸資買賣超",
+        )
+        trust_aliases = ("投信買賣超股數", "投信買賣超", "InvestmentTrustNet")
+        dealer_aliases = ("自營商買賣超股數", "自營商買賣超", "DealerNet")
+        total_aliases = ("三大法人買賣超股數",)
+
+    foreign = _pick_number(row, foreign_aliases)
+    trust = _pick_number(row, trust_aliases)
+    dealer = _pick_number(row, dealer_aliases)
+    total = _pick_number(row, total_aliases)
     if foreign is None and trust is None and dealer is None:
-        # Preserve raw row for schema inspection, but do not mark it usable.
         return {"market": market, "symbol": str(symbol).strip(), "usable": False, "raw": row}
-    return {"market": market, "symbol": str(symbol).strip(), "foreign_net": foreign,
-            "trust_net": trust, "dealer_net": dealer,
-            "usable": all(v is not None for v in (foreign, trust, dealer))}
+    return {
+        "market": market, "symbol": str(symbol).strip(),
+        "foreign_net": foreign, "trust_net": trust, "dealer_net": dealer,
+        "total_net": total,
+        "usable": all(v is not None for v in (foreign, trust, dealer)),
+    }
 
 
 def _normalize_revenue(row: dict, market: str) -> dict | None:
@@ -79,17 +112,20 @@ def _normalize_revenue(row: dict, market: str) -> dict | None:
         return None
     yoy = _pick_number(row, ("營業收入-去年同月增減(%)", "去年同月增減(%)", "營業收入年增率", "YoY"))
     period = _first(row, ("資料年月", "年月", "資料日期", "Date"))
-    return {"market": market, "symbol": str(symbol).strip(), "period": str(period or ""),
-            "revenue_yoy_pct": yoy, "usable": yoy is not None, "raw": row}
+    return {
+        "market": market, "symbol": str(symbol).strip(), "period": str(period or ""),
+        "revenue_yoy_pct": yoy, "usable": yoy is not None, "raw": row,
+    }
 
 
 def collect_flow_and_revenue(trade_date: str) -> dict:
     roc = f"{int(trade_date[:4])-1911}{trade_date[5:7]}{trade_date[8:10]}"
-    flow_payloads: dict[str, Any] = {}
+    schemas: dict[str, Any] = {}
     errors: dict[str, str] = {}
     urls = {
-        "TWSE": TWSE_FLOW_BASE + "?" + urlencode({"date": trade_date.replace("-", ""),
-                    "selectType": "ALLBUT0999", "response": "json"}),
+        "TWSE": TWSE_FLOW_BASE + "?" + urlencode({
+            "date": trade_date.replace("-", ""), "selectType": "ALLBUT0999", "response": "json"
+        }),
         "TPEX": TPEX_FLOW,
     }
     revenue_urls = {"TWSE": TWSE_REVENUE, "TPEX": TPEX_REVENUE}
@@ -100,9 +136,8 @@ def collect_flow_and_revenue(trade_date: str) -> dict:
             rows = _rows(payload)
             if not rows:
                 raise ValueError("empty_or_unrecognized_flow_schema")
-            flows[market] = [_normalize_flow(r, market) for r in rows]
-            flows[market] = [r for r in flows[market] if r]
-            flow_payloads[market] = {"row_count": len(rows), "sample_fields": list(rows[0].keys())}
+            flows[market] = [item for item in (_normalize_flow(r, market) for r in rows) if item]
+            schemas[market] = {"row_count": len(rows), "sample_fields": list(rows[0].keys())}
         except Exception as exc:
             errors[f"{market}_flow"] = f"{type(exc).__name__}: {exc}"
     for market, url in revenue_urls.items():
@@ -111,10 +146,12 @@ def collect_flow_and_revenue(trade_date: str) -> dict:
             if not rows:
                 raise ValueError("empty_or_unrecognized_revenue_schema")
             normalized = [_normalize_revenue(r, market) for r in rows]
-            revenues[market] = [r for r in normalized if r]
-            flow_payloads[f"{market}_revenue"] = {"row_count": len(rows), "sample_fields": list(rows[0].keys())}
+            revenues[market] = [item for item in normalized if item]
+            schemas[f"{market}_revenue"] = {"row_count": len(rows), "sample_fields": list(rows[0].keys())}
         except Exception as exc:
             errors[f"{market}_revenue"] = f"{type(exc).__name__}: {exc}"
-    return {"collected_at": datetime.utcnow().isoformat() + "Z", "trade_date": trade_date,
-            "roc_trade_date": roc, "flows": flows, "revenues": revenues,
-            "schemas": flow_payloads, "errors": errors}
+    return {
+        "collected_at": datetime.utcnow().isoformat() + "Z",
+        "trade_date": trade_date, "roc_trade_date": roc,
+        "flows": flows, "revenues": revenues, "schemas": schemas, "errors": errors,
+    }
