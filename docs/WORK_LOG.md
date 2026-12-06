@@ -283,3 +283,10 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 尚未執行外資中心 Supabase REST 真實查詢、尚未建立跨中心讀取器／fixture tests、未複製或匯入資料、未修改資料庫。
 - 評分模型五構面／六構面仍待正式決策；本次未擅自變更權重。下一步先做逐市場法人資料真實欄位及總額一致性驗收，再建立跨中心 contract tests。
 - PR #1 未合併、Production 未部署；所有雲端 migration 均未執行。
+
+
+### Session 007｜外資中心版本欄位位置校正
+
+- 再次比對外資中心 `lib/market.ts` 與 `app/api/cron/route.ts` 後確認：`snapshotSchemaVersion=10`、`scoreModelVersion` 位於合併日快照 `daily_snapshots.payload`；獨立市場表 `market_daily_snapshots.payload` 未內嵌版本欄位。
+- 已修正 `docs/FOREIGN_FLOW_CENTER_INTEGRATION.md`，避免對不存在的欄位設計錯誤驗證條件；文件校正 commit `51c57e4df989d7bb79458aff9ca838ac1e0adcca`。
+- Session 007 補充校正 commit `4a039c3d2a1467e3e34458d1b9fe78fd435c52fc`。
