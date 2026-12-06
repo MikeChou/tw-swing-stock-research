@@ -5,6 +5,7 @@ Callers must provide adjusted observations and validated benchmarks/peers.
 """
 from __future__ import annotations
 import math
+from datetime import date
 
 MIN_OBSERVATIONS = 61
 
@@ -22,6 +23,12 @@ def _validated_series(rows, label):
             raise ValueError(f"{label} contains invalid adjusted_close") from exc
         if not isinstance(day, str) or not math.isfinite(value) or value <= 0:
             raise ValueError(f"{label} contains invalid date or adjusted_close")
+        try:
+            parsed_day = date.fromisoformat(day)
+        except ValueError as exc:
+            raise ValueError(f"{label} contains invalid trade_date: {day}") from exc
+        if parsed_day.isoformat() != day:
+            raise ValueError(f"{label} contains non-canonical trade_date: {day}")
         if day in by_date:
             raise ValueError(f"{label} contains duplicate trade_date: {day}")
         by_date[day] = value
