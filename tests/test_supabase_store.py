@@ -40,6 +40,13 @@ class SupabaseRestStoreTests(unittest.TestCase):
         self.store.insert_append_only("index_history_records", [row])
         self.assertEqual(self.calls[0][0].get_header("Prefer"), "resolution=ignore-duplicates,return=minimal")
 
+    def test_stock_master_history_is_append_only(self):
+        row = {"history_id": "h1", "market": "TWSE", "symbol": "2330"}
+        self.store.insert_append_only("stock_master_history", [row])
+        request = self.calls[0][0]
+        self.assertIn("on_conflict=history_id", request.full_url)
+        self.assertEqual(request.get_header("Prefer"), "resolution=ignore-duplicates,return=minimal")
+
     def test_rejects_unknown_table_and_inconsistent_columns(self):
         with self.assertRaisesRegex(ValueError, "not enabled"):
             self.store.upsert("users", [{"id": 1}])
