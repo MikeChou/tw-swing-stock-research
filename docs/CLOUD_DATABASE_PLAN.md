@@ -64,9 +64,9 @@
 | DB-0 | 確認 Supabase 組織、Project 成本及 Free 方案可用性 | 明確確認組織、區域及費用；未確認不建立 |
 | DB-1 | 建立獨立 Project 與安全設定 | **已完成**：Efly Org、Tokyo、PostgreSQL 17、ACTIVE_HEALTHY；組織目前為 Free，未升級付費 |
 | DB-2 | 建立版本化 schema／migration | **初始版已完成**：9 張核心資料表；索引、主鍵、檢查約束及 RLS 已驗證；尚待後續 schema 擴充 |
-| DB-3 | SQLite 至 PostgreSQL 匯入器 | **第一版程式已建立，待 CI 測試**：環境變數取密鑰、批次 upsert／append-only、冪等衝突策略；尚未接入 GitHub Secrets |
-| DB-4 | 小樣本資料驗收 | 2330、3105各 876 筆行情；已驗證公司行動逐筆一致；指數樣本 64 個交易日逐日吻合 |
-| DB-5 | 備份與還原演練 | 匯出檔可重建樣本資料；記錄備份日期及雜湊 |
+| DB-3 | SQLite 至 PostgreSQL 匯入器 | **已完成第一版並通過 CI**：環境變數取密鑰、批次 upsert／append-only、有限重試；GitHub Actions Secrets 已設定 |
+| DB-4 | 小樣本資料驗收 | **已完成 bounded sample 上雲**：2330、3105各 876 筆行情，雲端筆數與日期邊界吻合；四組指數各 64 筆，合計 256 筆，雲端筆數驗證通過。公司行動完整性仍未認證 |
+| DB-5 | 備份與還原演練 | **工具與 workflow 已建立，執行中**：匯出三張樣本表至 SQLite，使用 SHA-256 驗證本地還原；GitHub artifact 僅短期保存，不視為永久備份 |
 | DB-6 | 擴大歷史回補與每日更新 | 先小批次，再全市場；每批有筆數、日期覆蓋及錯誤報告 |
 
 ## 7. 成本控制與目前限制
@@ -75,7 +75,7 @@
 - Free 專案可能因低活動而暫停，且沒有 Supabase 可下載的自動資料庫備份；因此必須建立外部匯出／SQLite 備份流程。
 - GitHub Actions artifacts 目前保留 14 天，只能作短期稽核證據。
 - 建立新 Supabase Project 前，須由使用者確認要使用的組織；即使預估為零費用，也先核對工具回報的實際成本。
-- 已建立雲端 Project 並部署初始 schema，但目前 9 張資料表均為空；尚未將 SQLite 歷史資料匯入雲端。
+- 已建立雲端 Project 並部署初始 schema；截至本次更新，已將第一批樣本匯入三張資料表，其餘資料表仍待後續階段回補。
 
 ## 8. 當前已驗證資料基礎
 
@@ -92,4 +92,4 @@
 - 已建立資料表：`stock_master`、`daily_prices`、`corporate_action_events`、`adjusted_daily_prices`、`index_history_records`、`institutional_flows`、`monthly_revenue`、`data_ingestion_runs`、`data_quality_checks`。
 - 驗證：9 張資料表均啟用 RLS，0 條 anon/authenticated policy；Supabase security/performance/health checks 均回報 complete，warning 以上問題 0。
 - 已新增 `src/tw_swing/supabase_store.py`：支援白名單資料表、批次寫入、upsert／append-only、有限重試；密鑰僅從環境變數讀取。
-- GitHub Actions 已設定 `SUPABASE_URL` 與 `SUPABASE_SECRET_KEY` secrets；不得讀取、列印或提交金鑰。\n- 已完成第一批真實資料上雲：`stock_master` 2 筆、`daily_prices` 1,752 筆（2330、3105各 876）、`index_history_records` 256 筆（四組指數各 64）。\n- 第一批匯入報告：GitHub Actions run `47642542989`，artifact `15984319355`；資料日期 2023-05-02 至 2026-12-04（個股），指數樣本 2026-09-01 至 2026-12-04。\n- 已新增 `scripts/backup_supabase_sample.py` 與手動 workflow `.github/workflows/supabase-sample-backup.yml`；尚未執行真實備份／還原演練。
+- GitHub Actions 已設定 `SUPABASE_URL` 與 `SUPABASE_SECRET_KEY` secrets；不得讀取、列印或提交金鑰。\n- 已完成第一批真實資料上雲：`stock_master` 2 筆、`daily_prices` 1,752 筆（2330、3105各 876）、`index_history_records` 256 筆（四組指數各 64）。\n- 第一批匯入報告：GitHub Actions run `47642542989`，artifact `15984319355`；資料日期 2023-05-02 至 2026-12-04（個股），指數樣本 2026-09-01 至 2026-12-04。\n- 已新增 `scripts/backup_supabase_sample.py` 與 workflow `.github/workflows/supabase-sample-backup.yml`；2026-12-06 正在執行真實備份／還原演練。
