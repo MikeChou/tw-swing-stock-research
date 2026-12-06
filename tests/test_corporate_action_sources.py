@@ -1,6 +1,6 @@
 import os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from tw_swing.corporate_action_sources import parse_twse_exright_results, parse_tpex_exright_prepost, parse_tpex_exright_results
+from tw_swing.corporate_action_sources import parse_twse_exright_results, parse_tpex_exright_prepost, parse_tpex_exright_results, parse_twse_capital_reduction_results, parse_tpex_capital_reduction_results
 
 
 class CorporateActionSourceTests(unittest.TestCase):
@@ -81,6 +81,47 @@ class CorporateActionSourceTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(ValueError, "missing required"):
             parse_tpex_exright_results(payload)
+
+    def test_twse_capital_reduction_result_maps_official_reference_price(self):
+        payload = {
+            "stat": "OK",
+            "fields": ["恢復買賣日期", "股票代號", "名稱", "停止買賣前收盤價格",
+                       "恢復買賣參考價", "漲停價格", "跌停價格", "開盤競價基準",
+                       "除權參考價", "減資原因", "詳細資料"],
+            "data": [["112/08/28", "2614", "東森", "14.90", "23.62", "25.95",
+                      "21.30", "23.60", "--", "彌補虧損", ""]],
+        }
+        row = parse_twse_capital_reduction_results(payload)[0]
+        self.assertEqual(row["effective_date"], "2023-08-28")
+        self.assertEqual(row["event_type"], "capital_reduction")
+        self.assertEqual(row["previous_close"], 14.90)
+        self.assertEqual(row["reference_price"], 23.62)
+        self.assertAlmostEqual(row["adjustment_factor"], 23.62 / 14.90)
+
+    def test_tpex_capital_reduction_result_maps_official_reference_price(self):
+        payload = {
+            "stat": "ok",
+            "tables": [{
+                "fields": ["恢復買賣日期", "股票代號", "名稱", "最後交易日之收盤價格",
+                           "減資恢復買賣開始日參考價格", "漲停價格", "跌停價格",
+                           "開始交易基準價", "除權參考價", "減資原因", "詳細資料"],
+                "data": [["1120710", "4192", "杏國", "17.80", "66.63", "73.20",
+                          "60.00", "66.60", "0.00", "彌補虧損", ""]],
+            }],
+        }
+        row = parse_tpex_capital_reduction_results(payload)[0]
+        self.assertEqual(row["effective_date"], "2023-07-10")
+        self.assertEqual(row["event_type"], "capital_reduction")
+        self.assertEqual(row["previous_close"], 17.80)
+        self.assertEqual(row["reference_price"], 66.63)
+        self.assertAlmostEqual(row["adjustment_factor"], 66.63 / 17.80)
+
+    def test_capital_reduction_parsers_reject_missing_official_prices(self):
+        twse = {"stat": "OK", "fields": ["恢復買賣日期", "股票代號", "停止買賣前收盤價格",
+                "恢復買賣參考價", "減資原因"],
+                "data": [["112/08/28", "2614", "", "23.62", "彌補虧損"]]}
+        with self.assertRaisesRegex(ValueError, "missing required"):
+            parse_twse_capital_reduction_results(twse)
 
 
 if __name__ == "__main__":
