@@ -269,3 +269,17 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 最新 PR #1 head 為 `2888f3fa88d4910ab7c530484c2438c44fcdf52d`，PR 仍 Draft/Open、未合併，mergeable=false。
 - 最新 head 的 CI run `47663487638`：tests job completed/success；security-master-live 尚在執行。Official Fundamental and Institutional Coverage run `47663487635`、Official Market Snapshot run `47663487610` 尚在執行，最終結果待回讀。
 - 本 Session 僅完成官方來源探測工具及規格文件；CSV下載、parser、跨年度資料驗收仍未完成。
+
+
+## 2026-12-06｜Session 007：雙中心同步啟動與外資資料整合契約
+
+- Session：[Session 007](SESSION_LOGS/2026-12-06-session-007.md)。
+- 依使用者 Q436 指示，同步核對研究中心及外資籌碼監測中心兩個 Repository、分支、PR 與 Actions。
+- 研究中心：`develop/mvp-core`；PR #1 Open/Draft/未合併；當時最新 CI run `47663534001`、Official Market Snapshot run `47663533918`、Official Fundamental and Institutional Coverage run `47663533871` 均 success。Production 未部署。
+- 外資中心：main head `edcb3d3dd2578fbece5f3d7a76f2b9dee5323b3c`；PR #8 Open/Draft；最新 Build and test run `47649133812` success。未修改外資中心。
+- 查核外資中心 `market_daily_snapshots` schema、RLS 及 `lib/market.ts`，確認 payload 的 topBuys/topSells 各最多 100 檔，不是完整逐股法人全集；可用於市場廣度、產業彙總及候選股交叉驗證，不可將名單外個股當作 0。
+- 新增 `docs/FOREIGN_FLOW_CENTER_INTEGRATION.md`，定義唯讀整合、schema version、日期與品質閘門、top-100 使用限制及後續測試順序；文件 commit `4467345bbe54d789aba97b9e21e9959172c7016d`。
+- 新增 Session 007 紀錄 commit `0700d330237ec44d2919c981632977802ac22ce2`。
+- 尚未執行外資中心 Supabase REST 真實查詢、尚未建立跨中心讀取器／fixture tests、未複製或匯入資料、未修改資料庫。
+- 評分模型五構面／六構面仍待正式決策；本次未擅自變更權重。下一步先做逐市場法人資料真實欄位及總額一致性驗收，再建立跨中心 contract tests。
+- PR #1 未合併、Production 未部署；所有雲端 migration 均未執行。
