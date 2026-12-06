@@ -72,7 +72,7 @@ def _normalize(row: dict, market: str) -> dict:
     return {
         "market": market, "symbol": str(code).strip(), "name": str(name or "").strip(),
         "trade_date": trade_date, "open": _num(open_), "high": _num(high),
-        "low": _num(low), "close": _num(close_), "volume": _num(volume),
+        "low": _num(low), "close": _num(close), "volume": _num(volume),
         "turnover": _num(value), "change": _num(change),
     }
 
