@@ -1,79 +1,51 @@
-"""Audit real TWSE 2330 corporate-action factors against official daily prices.
-
-This is a bounded source-validation job, not a certification of complete event
-history. The exchange's TWT49U feed explicitly excludes some capital reductions.
-"""
+"""Audit TWSE 2330 official corporate actions across a multi-year price history."""
 from __future__ import annotations
 import json
 from tw_swing.collector import fetch_json
 from tw_swing.historical_prices import fetch_twse_monthly_history
 from tw_swing.corporate_action_sources import parse_twse_exright_results
 from tw_swing.corporate_actions import apply_backward_adjustment
+from tw_swing.corporate_action_audit import collect_monthly_prices, audit_official_events
 
-EVENT_URL = "https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=20231201&endDate=20240331&response=json"
+EVENT_URL = "https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=20230601&endDate=20261206&response=json"
+SYMBOL = "2330"
+PRICE_START_MONTH = "2023-05"
+PRICE_END_MONTH = "2026-12"
 
 
 def main():
     payload = fetch_json(EVENT_URL)
-    events = [row for row in parse_twse_exright_results(payload) if row["symbol"] == "2330"]
-    if not events:
-        raise SystemExit("No TWSE 2330 official corporate-action events returned for requested period")
-
-    months = sorted({event["effective_date"][:7] for event in events})
-    prices = []
-    for month in months:
-        prices.extend(fetch_twse_monthly_history("2330", month))
-    prices.sort(key=lambda row: row["trade_date"])
-
-    audited = []
-    for event in events:
-        prior = [row for row in prices if row["trade_date"] < event["effective_date"]]
-        if not prior:
-            raise SystemExit(f"Missing prior daily price for event {event['effective_date']}")
-        prior_row = prior[-1]
-        market_close = float(prior_row["close"])
-        official_previous = float(event["previous_close"])
-        difference = abs(market_close - official_previous)
-        if difference > 0.011:
-            raise SystemExit(
-                f"Previous-close mismatch {event['effective_date']}: "
-                f"daily={market_close}, TWT49U={official_previous}"
-            )
-        audited.append({
-            "market": "TWSE", "symbol": "2330",
-            "effective_date": event["effective_date"],
-            "previous_trade_date": prior_row["trade_date"],
-            "daily_close": market_close,
-            "official_previous_close": official_previous,
-            "official_reference_price": event["reference_price"],
-            "adjustment_factor": event["adjustment_factor"],
-            "previous_close_difference": difference,
-            "event_kind": event["event_kind"],
-            "validation": "passed",
-        })
-
+    events = [row for row in parse_twse_exright_results(payload)
+              if row["symbol"] == SYMBOL and row["effective_date"] >= "2023-06-01"]
+    prices = collect_monthly_prices(fetch_twse_monthly_history, SYMBOL,
+                                    PRICE_START_MONTH, PRICE_END_MONTH)
+    audited = audit_official_events(events, prices, SYMBOL, "TWSE")
     adjusted = apply_backward_adjustment(prices, events)
     summary = {
-        "source": EVENT_URL,
-        "symbol": "2330",
-        "event_count": len(audited),
-        "events": audited,
-        "raw_price_rows": len(prices),
-        "adjusted_price_rows": len(adjusted),
+        "market": "TWSE", "symbol": SYMBOL,
+        "event_source": EVENT_URL,
+        "event_query_range": ["2023-06-01", "2026-12-06"],
+        "price_month_range": [PRICE_START_MONTH, PRICE_END_MONTH],
+        "event_count": len(audited), "events": audited,
+        "raw_price_rows": len(prices), "adjusted_price_rows": len(adjusted),
         "price_range": [prices[0]["trade_date"], prices[-1]["trade_date"]],
-        "adjusted_rows_before_first_event": sum(
-            row["adjustment_factor"] != 1.0 for row in adjusted
-        ),
+        "monthly_coverage": len({row["source_period"] for row in prices}),
+        "price_history": [{
+            "trade_date": row["trade_date"], "raw_close": row["raw_close"],
+            "adjustment_factor": row["adjustment_factor"],
+            "adjusted_close": row["adjusted_close"],
+        } for row in adjusted],
         "event_history_completeness": "not_certified",
         "limitations": [
-            "TWT49U excludes capital reductions and stock splits in certain cases.",
-            "This sample audit does not certify full corporate-action coverage.",
-            "Do not use this output for full-market RS ranking."
+            "TWSE TWT49U excludes certain capital reductions and stock splits.",
+            "Special distributions, mergers and other nonstandard events require separate official-source reconciliation.",
+            "This bounded 2330 history is not a certification for all historical periods or other securities.",
+            "Do not enable full-market RS ranking from this sample audit alone."
         ],
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
-    if any(row["validation"] != "passed" for row in audited):
-        raise SystemExit("Corporate-action audit failed")
+    if len(audited) != len(events) or any(row["validation"] != "passed" for row in audited):
+        raise SystemExit("TWSE 2330 corporate-action audit failed")
 
 
 if __name__ == "__main__":
