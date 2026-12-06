@@ -1,5 +1,10 @@
 name: Supabase Sample Backup and Restore Drill
 on:
+  push:
+    branches: ["develop/mvp-core"]
+    paths:
+      - "scripts/backup_supabase_sample.py"
+      - ".github/workflows/supabase-sample-backup.yml"
   workflow_dispatch:
 permissions:
   contents: read
