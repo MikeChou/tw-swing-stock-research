@@ -3,11 +3,12 @@ from __future__ import annotations
 import json
 from tw_swing.collector import fetch_json
 from tw_swing.historical_prices import fetch_twse_monthly_history
-from tw_swing.corporate_action_sources import parse_twse_exright_results
+from tw_swing.corporate_action_sources import parse_twse_exright_results, parse_twse_capital_reduction_results
 from tw_swing.corporate_actions import apply_backward_adjustment
 from tw_swing.corporate_action_audit import collect_monthly_prices, audit_official_events
 
 EVENT_URL = "https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=20230601&endDate=20261206&response=json"
+REDUCTION_URL = "https://www.twse.com.tw/rwd/zh/reducation/TWTAUU?startDate=20230601&endDate=20261206&response=json"
 SYMBOL = "2330"
 PRICE_START_MONTH = "2023-05"
 PRICE_END_MONTH = "2026-12"
@@ -15,15 +16,21 @@ PRICE_END_MONTH = "2026-12"
 
 def main():
     payload = fetch_json(EVENT_URL)
-    events = [row for row in parse_twse_exright_results(payload)
-              if row["symbol"] == SYMBOL and row["effective_date"] >= "2023-06-01"]
+    ex_right_events = [row for row in parse_twse_exright_results(payload)
+                       if row["symbol"] == SYMBOL and row["effective_date"] >= "2023-06-01"]
+    reduction_payload = fetch_json(REDUCTION_URL)
+    reduction_events = [row for row in parse_twse_capital_reduction_results(reduction_payload)
+                        if row["symbol"] == SYMBOL and row["effective_date"] >= "2023-06-01"]
+    events = ex_right_events + reduction_events
     prices = collect_monthly_prices(fetch_twse_monthly_history, SYMBOL,
                                     PRICE_START_MONTH, PRICE_END_MONTH)
     audited = audit_official_events(events, prices, SYMBOL, "TWSE")
     adjusted = apply_backward_adjustment(prices, events)
     summary = {
         "market": "TWSE", "symbol": SYMBOL,
-        "event_source": EVENT_URL,
+        "event_sources": [EVENT_URL, REDUCTION_URL],
+        "ex_right_event_count": len(ex_right_events),
+        "capital_reduction_event_count": len(reduction_events),
         "event_query_range": ["2023-06-01", "2026-12-06"],
         "price_month_range": [PRICE_START_MONTH, PRICE_END_MONTH],
         "event_count": len(audited), "events": audited,
