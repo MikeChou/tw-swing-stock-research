@@ -167,7 +167,9 @@ def collect_security_masters() -> dict:
                     for row in rows
                 ),
                 "industry_name_dictionary_available": any(row["industry_name"] for row in rows),
-                "instrument_type_classification_complete": all(\n                    row["instrument_type"] != "unclassified" for row in rows\n                ),
+                "instrument_type_classification_complete": all(
+                    row["instrument_type"] != "unclassified" for row in rows
+                ),
                 "effective_history_available": False,
             }
         except Exception as exc:
@@ -178,5 +180,7 @@ def collect_security_masters() -> dict:
         "errors": errors,
         "complete_security_master": len(results) == 2,
         "point_in_time_industry_history": False,
-        "instrument_type_classification_complete": all(\n            block["instrument_type_classification_complete"] for block in results.values()\n        ) and len(results) == 2,
+        "instrument_type_classification_complete": all(
+            block["instrument_type_classification_complete"] for block in results.values()
+        ) and len(results) == 2,
     }
