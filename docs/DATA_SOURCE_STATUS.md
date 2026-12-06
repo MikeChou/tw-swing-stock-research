@@ -4,10 +4,10 @@
 
 | 市場 | 資料集 | 官方端點 | 目前狀態 |
 |---|---|---|---|
-| 上市（TWSE） | 每日行情快照 | `https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL` | 官方 Swagger 可查；本執行環境尚無法完成即時 HTTP 實測 |
-| 上櫃（TPEx） | 每日行情快照 | `https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes` | 官方 Swagger 可查；本執行環境尚無法完成即時 HTTP 實測 |
-| 上櫃（TPEx） | 三大法人日買賣 | `https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading` | 官方 Swagger 可查；本執行環境尚無法完成即時 HTTP 實測 |
-| 上市（TWSE） | 市場指數 | `https://openapi.twse.com.tw/v1/exchangeReport/MI_INDEX` | 官方 Swagger 可查；本執行環境尚無法完成即時 HTTP 實測 |
+| 上市（TWSE） | 每日行情快照 | `https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL` | 已由 GitHub Actions runner 於 2026-12-06 成功取得真實回應，交易資料日 2026-12-04（上市 1,395 筆原始列） |
+| 上櫃（TPEx） | 每日行情快照 | `https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes` | 已由 GitHub Actions runner 於 2026-12-06 成功取得真實回應，交易資料日 2026-12-04（上櫃 13,719 筆原始列） |
+| 上櫃（TPEx） | 三大法人日買賣 | `https://www.tpex.org.tw/openapi/v1/tpex_3insti_daily_trading` | 官方 Swagger 已確認端點；尚未完成法人資料實際欄位與交易日驗證 |
+| 上市（TWSE） | 市場指數 | `https://openapi.twse.com.tw/v1/exchangeReport/MI_INDEX` | 官方 Swagger 可查；本次尚未擷取指數資料 |
 
 ## 上線判準
 資料來源在正式啟用前，必須完成真實回應取得、欄位結構檢查、交易日期檢查、資料筆數檢查及異常值檢查。不可將 Swagger 文件中存在端點，等同於程式已成功串接。
@@ -18,3 +18,10 @@
 - 單一股票排除不得中斷整批作業。
 - 顯示忽略股數與排除原因供稽核。
 - 不設資料品質分數、不用品質扣分取代排除。
+
+## 2026-12-06 首次實測紀錄
+
+- TWSE 行情快照：資料日 2026-12-04，原始 1,395 列；普通股代碼初篩 1,091 列；OHLCV 通過 1,084 列，排除 7 列。
+- TPEx 行情快照：資料日 2026-12-04，原始 13,719 列；普通股代碼初篩 898 列；OHLCV 通過 865 列，排除 33 列。
+- 兩市場均成功取得，沒有 API 擷取錯誤。排名階段另有 1 列缺少漲跌或收盤價而不參與排序。
+- 首輪輸出 30 檔單日價量觀察清單。此清單不是完整波段評分，亦不構成買進建議。
