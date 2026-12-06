@@ -89,6 +89,7 @@ def build_verified_universe(snapshot: dict, security_masters: dict) -> dict:
     exclusions = []
     summary = {}
     for market, master_market in (("TWSE", "TWSE"), ("TPEX", "TPEx")):
+        normalized_market = master_market
         quote_block = quote_markets.get(market)
         master_block = master_markets.get(master_market)
         if quote_block is None or master_block is None:
@@ -108,12 +109,12 @@ def build_verified_universe(snapshot: dict, security_masters: dict) -> dict:
         raw_quotes = quote_block.get("rows")
         if not isinstance(raw_quotes, list):
             raise ValueError(f"{market}: quote rows must be a list")
-        validated = validate_daily_rows(raw_quotes, market)
+        validated = validate_daily_rows(raw_quotes, normalized_market)
         valid_quotes = {}
         for row in validated.accepted:
             symbol = str(row.get("symbol", "")).strip()
             if not symbol.isdigit() or len(symbol) != 4:
-                exclusions.append({"market": market, "symbol": symbol or "UNKNOWN",
+                exclusions.append({"market": normalized_market, "symbol": symbol or "UNKNOWN",
                                    "reason": "not_four_digit_quote"})
                 continue
             if symbol in valid_quotes:
@@ -124,7 +125,7 @@ def build_verified_universe(snapshot: dict, security_masters: dict) -> dict:
         quote_without_master = sorted(set(valid_quotes) - set(ordinary))
         master_without_quote = sorted(set(ordinary) - set(valid_quotes))
         for symbol in quote_without_master:
-            exclusions.append({"market": market, "symbol": symbol,
+            exclusions.append({"market": normalized_market, "symbol": symbol,
                                "reason": "not_confirmed_ordinary_share_in_official_master"})
         for item in validated.excluded:
             exclusions.append({"market": market, "symbol": item.symbol,
@@ -138,7 +139,7 @@ def build_verified_universe(snapshot: dict, security_masters: dict) -> dict:
                                    "reason": "missing_verified_industry_classification"})
                 continue
             securities.append({
-                "market": market,
+                "market": normalized_market,
                 "symbol": symbol,
                 "name": master.get("name") or quote.get("name"),
                 "industry_code": master["industry_code"],
