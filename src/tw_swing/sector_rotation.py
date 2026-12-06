@@ -6,7 +6,7 @@ from datetime import date
 def _snapshot_date(value,label):
  if not isinstance(value,str): raise ValueError(f"{label} as_of must be a canonical ISO date")
  try: parsed=date.fromisoformat(value)
- except ValueError as exc: raise ValueError(f"{label} as_of must be a real ISO date") from exc
+ except ValueError as exc: raise ValueError(f"{label} as_of must be a real ISO date in canonical YYYY-MM-DD form") from exc
  if parsed.isoformat()!=value: raise ValueError(f"{label} as_of must be a canonical ISO date")
  return parsed
 
