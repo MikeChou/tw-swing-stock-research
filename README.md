@@ -66,6 +66,7 @@ python scripts/build_observed_universe.py
 - [開發工作日誌](docs/WORK_LOG.md)：逐筆 Git commit 與主要驗收證據。
 - [資料來源狀態](docs/DATA_SOURCE_STATUS.md)：官方資料來源及欄位驗證紀錄。
 - [評分模型稽核](docs/SCORING_MODEL_AUDIT.md)：模型限制與正式化驗收路線。
+- [歷史證券主檔與產業有效日期規格](docs/POINT_IN_TIME_SECURITY_MASTER_SPEC.md)：point-in-time 版本與防止前視偏誤規則。
 
 
 ## 專案紀錄制度
