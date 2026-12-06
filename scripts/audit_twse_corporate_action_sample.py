@@ -22,7 +22,8 @@ def main():
     reduction_events = [row for row in parse_twse_capital_reduction_results(reduction_payload)
                         if row["symbol"] == SYMBOL and row["effective_date"] >= "2023-06-01"]
     events = ex_right_events + reduction_events
-    prices = collect_monthly_prices(lambda symbol, month: retry_transient(\n        lambda: fetch_twse_monthly_history(symbol, month)), SYMBOL,
+    prices = collect_monthly_prices(lambda symbol, month: retry_transient(
+        lambda: fetch_twse_monthly_history(symbol, month)), SYMBOL,
                                     PRICE_START_MONTH, PRICE_END_MONTH)
     audited = audit_official_events(events, prices, SYMBOL, "TWSE")
     adjusted = apply_backward_adjustment(prices, events)
