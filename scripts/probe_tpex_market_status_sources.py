@@ -1,0 +1,156 @@
+#!/usr/bin/env python3
+"""Read-only discovery probe for official TPEx market-status sources.
+
+Fetches the public Swagger document and the public altered-status HTML page.
+It only issues GET requests. It does not submit forms or write to any database.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sys
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+SWAGGER_URL = "https://www.tpex.org.tw/openapi/swagger.json"
+ALTERED_URL = "https://www.tpex.org.tw/zh-tw/mainboard/trading/info/altered.html"
+TARGETS = ("tpex_cmode", "tpex_spendi_history", "tpex_spendi_today")
+MAX_BYTES = 10 * 1024 * 1024
+
+
+def get(url: str) -> dict:
+    request = urllib.request.Request(
+        url,
+        headers={"User-Agent": "tw-swing-stock-research-readonly-probe/1.0",
+                 "Accept": "application/json,text/html,*/*"},
+        method="GET",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=25) as response:
+            body = response.read(MAX_BYTES + 1)
+            if len(body) > MAX_BYTES:
+                raise ValueError(f"response exceeded {MAX_BYTES} bytes: {url}")
+            return {
+                "url": url,
+                "status": response.status,
+                "content_type": response.headers.get("Content-Type"),
+                "bytes": len(body),
+                "sha256": hashlib.sha256(body).hexdigest(),
+                "body": body,
+            }
+    except (urllib.error.URLError, TimeoutError) as exc:
+        return {"url": url, "error": str(exc)}
+
+
+def compact_schema(schema):
+    if not isinstance(schema, dict):
+        return schema
+    return {k: schema[k] for k in ("type", "format", "description", "enum", "default", "example")
+            if k in schema}
+
+
+def main() -> int:
+    report = {
+        "observed_at": datetime.now(timezone.utc).isoformat(),
+        "policy": "GET only; no form submission; no database writes",
+        "swagger": {},
+        "operations": {},
+        "altered_page": {},
+    }
+
+    spec_result = get(SWAGGER_URL)
+    report["swagger"] = {k: v for k, v in spec_result.items() if k != "body"}
+    if "body" in spec_result:
+        try:
+            spec = json.loads(spec_result["body"].decode("utf-8-sig"))
+        except Exception as exc:
+            report["swagger"]["json_error"] = str(exc)
+            spec = None
+        if isinstance(spec, dict):
+            servers = spec.get("servers") or []
+            base_url = servers[0].get("url", "").rstrip("/") if servers else ""
+            paths = spec.get("paths") or {}
+            for path, methods in paths.items():
+                for method, operation in (methods or {}).items():
+                    if method.lower() != "get" or not isinstance(operation, dict):
+                        continue
+                    searchable = " ".join(str(operation.get(k, "")) for k in ("operationId", "summary", "description"))
+                    matches = [target for target in TARGETS if target.lower() in searchable.lower()]
+                    if not matches:
+                        # Some Swagger docs expose operation IDs only in the path.
+                        matches = [target for target in TARGETS if target.lower() in str(path).lower()]
+                    if not matches:
+                        continue
+                    parameters = []
+                    required = []
+                    for param in operation.get("parameters", []) or []:
+                        item = {
+                            "name": param.get("name"),
+                            "in": param.get("in"),
+                            "required": bool(param.get("required")),
+                            "schema": compact_schema(param.get("schema")),
+                            "description": param.get("description"),
+                        }
+                        parameters.append(item)
+                        if item["required"]:
+                            required.append(item["name"])
+                    item = {
+                        "operation_id": operation.get("operationId"),
+                        "summary": operation.get("summary"),
+                        "path": path,
+                        "base_url": base_url,
+                        "parameters": parameters,
+                        "responses": list((operation.get("responses") or {}).keys()),
+                        "required_parameters": required,
+                    }
+                    # Probe a real endpoint only when no required parameters are declared.
+                    if base_url and not required:
+                        endpoint = urllib.parse.urljoin(base_url + "/", path.lstrip("/"))
+                        result = get(endpoint)
+                        item["no_parameter_probe"] = {k: v for k, v in result.items() if k != "body"}
+                        if "body" in result:
+                            raw = result["body"]
+                            try:
+                                payload = json.loads(raw.decode("utf-8-sig"))
+                                item["payload_type"] = type(payload).__name__
+                                if isinstance(payload, list):
+                                    item["row_count"] = len(payload)
+                                    item["sample_keys"] = sorted(payload[0].keys()) if payload and isinstance(payload[0], dict) else []
+                                    item["sample_row"] = payload[0] if payload and isinstance(payload[0], dict) else None
+                                elif isinstance(payload, dict):
+                                    item["payload_keys"] = sorted(payload.keys())
+                                    item["payload_preview"] = payload
+                            except Exception:
+                                item["payload_preview"] = raw[:1000].decode("utf-8", "replace")
+                    report["operations"][matches[0]] = item
+
+    page = get(ALTERED_URL)
+    report["altered_page"] = {k: v for k, v in page.items() if k != "body"}
+    if "body" in page:
+        html = page["body"].decode("utf-8", "replace")
+        forms = []
+        for form in re.findall(r"<form\b[^>]*>.*?</form>", html, flags=re.I | re.S):
+            forms.append({
+                "attributes": re.search(r"<form\b([^>]*)>", form, flags=re.I).group(1),
+                "inputs": re.findall(r"<input\b[^>]*>", form, flags=re.I)[:50],
+                "select_names": re.findall(r"<select\b[^>]*name=[\"']?([\w-]+)", form, flags=re.I),
+            })
+        report["altered_page"]["forms"] = forms
+        report["altered_page"]["script_sources"] = re.findall(
+            r"<script[^>]+src=[\"']([^\"']+)", html, flags=re.I
+        )[:50]
+        report["altered_page"]["text_preview"] = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))[:2000]
+
+    Path("artifacts").mkdir(exist_ok=True)
+    out = Path("artifacts/tpex_market_status_probe.json")
+    out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(json.dumps(report, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
