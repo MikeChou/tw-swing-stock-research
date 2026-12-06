@@ -12,7 +12,7 @@ from math import isfinite
 from typing import Any
 
 
-SUPPORTED_EVENT_TYPES = {"cash_dividend", "stock_dividend", "cash_capital_increase", "ex_right_dividend"}
+SUPPORTED_EVENT_TYPES = {"cash_dividend", "stock_dividend", "cash_capital_increase", "ex_right_dividend", "capital_reduction"}
 
 
 def _positive_or_zero(name: str, value: Any) -> float:
