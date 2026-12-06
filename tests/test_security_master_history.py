@@ -9,6 +9,7 @@ from tw_swing.security_master_history import (
 class SecurityMasterHistoryTests(unittest.TestCase):
     def test_parse_roc_dates(self):
         self.assertEqual(parse_roc_date("1151205"), date(2026, 12, 5))
+        self.assertEqual(parse_roc_date("861009"), date(1997, 10, 9))
         self.assertEqual(parse_roc_date("20261205"), date(2026, 12, 5))
         self.assertIsNone(parse_roc_date(""))
 
