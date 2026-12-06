@@ -283,3 +283,40 @@ def parse_tpex_par_value_change_results(payload: Any) -> list[dict]:
             "raw_source_record": dict(zip(fields, row)),
         })
     return parsed
+
+
+def parse_twse_par_value_change_results(payload: Any) -> list[dict]:
+    """Parse TWSE TWTB8U official par-value change resumption reference prices."""
+    if not isinstance(payload, dict) or payload.get("stat") != "OK":
+        raise ValueError("TWSE TWTB8U response status is not OK")
+    fields, data = payload.get("fields"), payload.get("data")
+    if not isinstance(fields, list) or not isinstance(data, list):
+        raise ValueError("TWSE TWTB8U response is missing fields/data arrays")
+    required = ["恢復買賣日期", "股票代號", "停止買賣前收盤價格", "恢復買賣參考價"]
+    missing = [name for name in required if name not in fields]
+    if missing:
+        raise ValueError(f"TWSE TWTB8U missing columns: {missing}")
+    indexes = {name: fields.index(name) for name in fields}
+    parsed = []
+    for row_number, row in enumerate(data):
+        if not isinstance(row, list) or len(row) < len(fields):
+            raise ValueError(f"TWSE TWTB8U malformed row {row_number}")
+        symbol = str(row[indexes["股票代號"]]).strip()
+        if not symbol:
+            continue
+        previous = _number(row[indexes["停止買賣前收盤價格"]], "previous_close", required=True)
+        reference = _number(row[indexes["恢復買賣參考價"]], "reference_price", required=True)
+        if previous <= 0 or reference <= 0:
+            raise ValueError(f"TWSE TWTB8U invalid prices in row {row_number}")
+        parsed.append({
+            "market": "TWSE", "symbol": symbol,
+            "effective_date": _roc_chinese_date(row[indexes["恢復買賣日期"]]),
+            "event_type": "par_value_change",
+            "event_kind": "par_value_change",
+            "previous_close": previous, "reference_price": reference,
+            "adjustment_factor": reference / previous,
+            "source_endpoint": "https://www.twse.com.tw/rwd/zh/change/TWTB8U",
+            "source_record_type": "official_daily_result",
+            "raw_source_record": dict(zip(fields, row)),
+        })
+    return parsed
