@@ -1,0 +1,32 @@
+name: Official Special Corporate Action Source Probe
+on:
+  push:
+    branches: [develop/mvp-core]
+    paths:
+      - "scripts/probe_special_corporate_action_sources.py"
+      - ".github/workflows/special-corporate-action-source-probe.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe official capital reduction and split result sources
+        env:
+          PYTHONPATH: src
+        run: |
+          mkdir -p artifacts
+          python scripts/probe_special_corporate_action_sources.py | tee artifacts/special_corporate_action_source_probe.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: special-corporate-action-source-probe
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
