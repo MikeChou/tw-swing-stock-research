@@ -358,3 +358,11 @@
 - 查得除權息事件 3 筆、減資事件 0 筆、面額變更事件 0 筆；3 筆除權息前收盤價交叉核對差異均為 0.00 元。
 - 44 個月份、876 筆日行情成功產生完整的 raw／factor／adjusted 對照；Artifact ID 15982583418，保留 14 天。
 - `event_history_completeness` 仍為 `not_certified`；其他非標準公司行動仍需完成來源盤點。
+
+
+### TWSE 2330 三類公司行動整合驗收
+
+- GitHub Actions TWSE 2330 Corporate Action Audit run #7（ID 47638695159）成功，整合 TWT49U、TWTAUU、TWTB8U 三個官方結果來源。
+- 查得除權息事件 14 筆、減資事件 0 筆、面額變更事件 0 筆；14 筆事件的官方前收盤價交叉核對差異均為 0.00 元。
+- 44 個月份、876 筆日行情成功產生 raw／factor／adjusted 對照；Artifact ID 15983525636，保留 14 天。
+- `event_history_completeness` 仍為 `not_certified`，尚未把這項有限期間/已知來源驗收擴大宣稱為所有公司行動的完整認證。
