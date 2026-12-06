@@ -147,7 +147,7 @@ def main() -> int:
 
     # Follow first-party scripts referenced by the altered page to discover its public GET data route.
     for src in report.get("altered_page", {}).get("script_sources", []):
-        if not any(name in src for name in ("tables.js", "global.js")):
+        if not any(name in src for name in ("tables.js", "global.js", "main.js")):
             continue
         script_url = urllib.parse.urljoin(ALTERED_URL, src)
         js = get(script_url)
