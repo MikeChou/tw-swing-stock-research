@@ -1,6 +1,6 @@
 import os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from tw_swing.corporate_action_sources import parse_twse_exright_results, parse_tpex_exright_prepost
+from tw_swing.corporate_action_sources import parse_twse_exright_results, parse_tpex_exright_prepost, parse_tpex_exright_results
 
 
 class CorporateActionSourceTests(unittest.TestCase):
@@ -44,6 +44,35 @@ class CorporateActionSourceTests(unittest.TestCase):
             parse_tpex_exright_prepost([{"ExRrightsExDividendDate": "1151126"}])
         with self.assertRaisesRegex(ValueError, "missing effective date"):
             parse_tpex_exright_prepost([{"SecuritiesCompanyCode": "6523"}])
+
+
+    def test_tpex_official_result_uses_exchange_reference_price(self):
+        payload = {
+            "stat": "ok", "date": "20231201~20240331",
+            "tables": [{
+                "fields": ["除權息日期", "代號", "名稱", "除權息前收盤價", "除權息參考價", "權/息"],
+                "data": [["113/03/18", "3105", "穩懋", "133.00", "131.00", "息"]],
+            }],
+        }
+        row = parse_tpex_exright_results(payload)[0]
+        self.assertEqual(row["market"], "TPEx")
+        self.assertEqual(row["symbol"], "3105")
+        self.assertEqual(row["effective_date"], "2024-03-18")
+        self.assertEqual(row["previous_close"], 133.0)
+        self.assertEqual(row["reference_price"], 131.0)
+        self.assertAlmostEqual(row["adjustment_factor"], 131.0 / 133.0)
+        self.assertEqual(row["source_record_type"], "official_daily_result")
+
+    def test_tpex_official_result_rejects_empty_or_missing_prices(self):
+        with self.assertRaisesRegex(ValueError, "no populated result table"):
+            parse_tpex_exright_results({"stat": "ok", "tables": [{"fields": [], "data": []}]})
+        payload = {
+            "stat": "ok",
+            "tables": [{"fields": ["除權息日期", "代號", "名稱", "除權息前收盤價", "除權息參考價", "權/息"],
+                        "data": [["113/03/18", "3105", "穩懋", "", "131.0", "息"]]}],
+        }
+        with self.assertRaisesRegex(ValueError, "missing required"):
+            parse_tpex_exright_results(payload)
 
 
 if __name__ == "__main__":
