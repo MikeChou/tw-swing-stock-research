@@ -221,3 +221,16 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 新增測試：`tests/test_security_master_history.py`
 - PR #1：仍 Draft/Open；head `f8217c32`；CI run 47655174163 執行中，尚待最終結果。
 - 未合併、未部署、未對 Supabase 執行 migration。
+
+
+## 2026-12-06｜Session 005：歷史證券交易狀態來源盤點
+
+- Session：[Session 005](SESSION_LOGS/2026-12-06-session-005.md)。
+- 新增 `docs/HISTORICAL_SECURITY_STATUS_SOURCE_INVENTORY.md`，盤點 TWSE 暫停交易（TWTAWU）、變更交易（TWT85U）、處置公告，以及 TPEx 變更交易／分盤／管理股票／停止交易歷史查詢入口。
+- TPEx 官方頁面標示資料自民國97-04-09起提供，民國94年6月至97-04-08另有歷史查詢入口，並提供 CSV 匯出。
+- 明確區分停牌、恢復交易、變更交易方法、分盤交易、處置、下市、轉板及代碼異動；公告日、擷取日、生效日分欄。
+- 新增來源盤點文件 commit：`7a8db0584be26d9ac0f4b79fee9f35921ab95bfa`；Session 005 commit：`41c60a3e454ec3416e69283c8f3085b1f4f404c8`。
+- 新文件 push 觸發 Official Fundamental and Institutional Coverage run `47661744453`，查詢時 queued；未宣稱成功。
+- 最新分支 head／PR head 尚未能交叉確認；前次 SHA `ec6ceb2` 對應 CI run `47655343637` 成功，但不代表最新 head CI。
+- PR #1 維持 Draft/Open，未合併；未部署 Production；未執行 Supabase migration。
+- 下一步：實測 TWSE API 參數與歷史回應、下載 TPEx CSV 建立跨年度 fixtures，再開發 parser 與 dry-run 品質報告。
