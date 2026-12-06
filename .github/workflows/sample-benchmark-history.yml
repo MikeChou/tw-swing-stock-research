@@ -1,0 +1,33 @@
+name: Sample Benchmark History Backfill
+on:
+  push:
+    branches: [develop/mvp-core]
+    paths:
+      - "src/tw_swing/index_backfill.py"
+      - "scripts/backfill_sample_benchmark_history.py"
+      - ".github/workflows/sample-benchmark-history.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sample-benchmark-backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Backfill exact index sessions from active sample securities
+        env:
+          PYTHONPATH: src
+        run: |
+          set -o pipefail
+          python scripts/backfill_sample_benchmark_history.py | tee artifacts/sample_benchmark_history_console.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sample-benchmark-history
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
