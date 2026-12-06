@@ -52,6 +52,8 @@ def parse_twse_exright_results(payload: Any) -> list[dict]:
             continue
         previous = _number(row[index["除權息前收盤價"]], "previous_close", required=True)
         reference = _number(row[index["除權息參考價"]], "reference_price", required=True)
+        if previous <= 0 or reference <= 0:
+            raise ValueError(f"TWSE TWT49U invalid prices in row {row_number}")
         parsed.append({
             "market": "TWSE", "symbol": symbol,
             "effective_date": _roc_chinese_date(row[index["資料日期"]]),
