@@ -1,0 +1,33 @@
+name: TPEx 3105 Corporate Action Audit
+on:
+  push:
+    branches: [develop/mvp-core]
+    paths:
+      - "scripts/audit_tpex_corporate_action_sample.py"
+      - ".github/workflows/tpex-corporate-action-audit.yml"
+      - "src/tw_swing/corporate_action_sources.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit-sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Audit official TPEx adjustment factors against historical prices
+        env:
+          PYTHONPATH: src
+        run: |
+          mkdir -p artifacts
+          python scripts/audit_tpex_corporate_action_sample.py | tee artifacts/tpex_3105_corporate_action_audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tpex-3105-corporate-action-audit
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
