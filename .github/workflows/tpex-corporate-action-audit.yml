@@ -22,6 +22,7 @@ jobs:
         env:
           PYTHONPATH: src
         run: |
+          set -o pipefail
           mkdir -p artifacts
           python scripts/audit_tpex_corporate_action_sample.py | tee artifacts/tpex_3105_corporate_action_audit.json
       - uses: actions/upload-artifact@v4
