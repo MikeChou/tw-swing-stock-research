@@ -163,6 +163,30 @@ def main() -> int:
             js_item["excerpts"] = excerpts
         report["altered_page"].setdefault("first_party_scripts", []).append(js_item)
 
+    # The page's inline initializer exposes API_PATTERN + action=afterTrading/chtm.
+    # Probe both Gregorian and ROC date representations using GET only.
+    candidate_base = "https://www.tpex.org.tw/www/zh-tw/afterTrading/chtm"
+    candidates = []
+    for date_value in ("20261204", "1151204"):
+        candidate_url = candidate_base + "?" + urllib.parse.urlencode({"date": date_value, "response": "json"})
+        result = get(candidate_url)
+        item = {k: v for k, v in result.items() if k != "body"}
+        if "body" in result:
+            raw = result["body"]
+            try:
+                payload = json.loads(raw.decode("utf-8-sig"))
+                item["payload_type"] = type(payload).__name__
+                if isinstance(payload, dict):
+                    item["payload_keys"] = sorted(payload.keys())
+                    item["payload_preview"] = payload
+                elif isinstance(payload, list):
+                    item["row_count"] = len(payload)
+                    item["sample_row"] = payload[0] if payload else None
+            except Exception:
+                item["body_preview"] = raw[:1200].decode("utf-8", "replace")
+        candidates.append(item)
+    report["altered_page"]["candidate_data_probes"] = candidates
+
     Path("artifacts").mkdir(exist_ok=True)
     out = Path("artifacts/tpex_market_status_probe.json")
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
