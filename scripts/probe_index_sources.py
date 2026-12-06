@@ -35,10 +35,15 @@ def _describe(name, url):
                 if not isinstance(table, dict):
                     continue
                 data = table.get("data") or []
+                fields = table.get("fields") or []
+                label_index = 0 if fields else None
+                selected = [row for row in data if isinstance(row, list) and label_index is not None
+                            and any(token in str(row[label_index]) for token in
+                                    ("發行量加權", "加權股價", "櫃買指數", "TAIEX"))]
                 result["tables"].append({
-                    "title": table.get("title"), "fields": table.get("fields") or [],
-                    "row_count": len(data),
-                    "sample": data[0] if data else None,
+                    "title": table.get("title"), "fields": fields,
+                    "row_count": len(data), "sample": data[0] if data else None,
+                    "benchmark_rows": selected,
                 })
         else:
             result["sample"] = payload
