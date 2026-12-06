@@ -99,6 +99,7 @@ class SecurityMasterTests(unittest.TestCase):
         self.assertEqual(classify_instrument_type("TWSE", "0050")[0], "ETF")
         self.assertEqual(classify_instrument_type("TWSE", "00679B")[0], "ETF")
         self.assertEqual(classify_instrument_type("TWSE", "030001")[0], "warrant")
+        self.assertEqual(classify_instrument_type("TWSE", "03000P")[0], "warrant")
         self.assertEqual(classify_instrument_type("TPEx", "700001")[0], "warrant")
         self.assertEqual(classify_instrument_type("TPEx", "6123")[0], "ordinary_share")
 
