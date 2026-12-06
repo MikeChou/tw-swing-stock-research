@@ -29,11 +29,11 @@ def classify_instrument_type(market: str, symbol: str) -> tuple[str, str]:
             return "TDR", "classified_by_twse_official_security_code_rule"
         if len(code) == 5 and code[:4].isdigit() and code[4] in "AW":
             return "preferred_share", "classified_by_twse_official_security_code_rule"
-        if len(code) == 6 and code.isdigit() and code[:2] in {
+        if len(code) == 6 and code[:2] in {
             "03", "04", "05", "06", "07", "08"
         }:
             return "warrant", "classified_by_twse_official_security_code_rule"
-        if len(code) in (4, 6) and code.isdigit() and code.startswith("00"):
+        if len(code) in (4, 6) and code.startswith("00"):
             if code[2] in "56789":
                 return "ETF", "classified_by_twse_official_security_code_rule"
             return "fund_beneficiary_certificate", "classified_by_twse_official_security_code_rule"
