@@ -56,10 +56,23 @@ class CorporateActionMathTests(unittest.TestCase):
         self.assertAlmostEqual(result[1]["adjusted_close"], 90/1.1)
         self.assertAlmostEqual(result[2]["adjusted_close"], 85)
 
+
+    def test_capital_reduction_reference_factor_adjusts_prior_prices(self):
+        prices = [{"trade_date": "2023-07-07", "close": 17.80},
+                  {"trade_date": "2023-07-10", "close": 66.63}]
+        events = [{
+            "event_type": "capital_reduction", "effective_date": "2023-07-10",
+            "previous_close": 17.80, "reference_price": 66.63,
+        }]
+        result = apply_backward_adjustment(prices, events)
+        self.assertAlmostEqual(result[0]["adjustment_factor"], 66.63 / 17.80)
+        self.assertAlmostEqual(result[0]["adjusted_close"], 66.63)
+        self.assertEqual(result[1]["adjusted_close"], 66.63)
+
     def test_unsupported_event_blocks_adjustment(self):
         with self.assertRaisesRegex(ValueError, "unsupported corporate action"):
             apply_backward_adjustment([{"trade_date": "2026-01-01", "close": 10}],
-                [{"event_type": "capital_reduction", "effective_date": "2026-02-01",
+                [{"event_type": "stock_split", "effective_date": "2026-02-01",
                   "previous_close": 10, "reference_price": 5}])
 
     def test_invalid_values_fail_closed(self):
