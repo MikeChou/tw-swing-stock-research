@@ -301,3 +301,14 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 更新 `docs/SCORING_MODEL_AUDIT.md` commit `626ec2baecec1233d6735bd8167c4db4bb62c8a9`；新增 `docs/DECISION_LOG.md` DEC-004 commit `aa0fdf5f66f958c2be3a61a5fcd35e37ed599027`；Session 008 commit `4093532cd594ce87adc57cbf31d7ebedf14988c5`。
 - 本次未修改評分程式或測試；已查核現有 scoring.py，確認技術分數目前含均量比，risk 分項含 EPS／PE 及部分風險旗標。後續須先建立六模組資料字典，再拆分輸出層級；不自行創造新公式。
 - 未合併 PR #1、未部署 Production、未執行 Supabase migration。
+
+
+## 2026-12-06｜Session 009：依 v0.3 原定 S0–S6 盤點交付狀態
+
+- Session：[Session 009](SESSION_LOGS/2026-12-06-session-009.md)。
+- 使用者再次確認原定計畫優先；本次重新核對 v0.3 ODT、Session 008、GitHub 分支、PR、Actions 與實際程式／文件。
+- 新增 `docs/DELIVERY_STAGE_STATUS.md`，逐項對照 S0–S6 原定交付、目前可查證成果、未驗收缺口及階段依賴。
+- 結論：S0（三天 MVP）仍未整體驗收；S1 有當前主檔及分類字典基礎但缺歷史有效期間；S2 僅兩檔樣本歷史及已知公司行動驗證；S3–S5 有部分程式基礎但依賴資料尚未滿足；S6 尚未完成。
+- 同一 HEAD 的 CI #47665723977、Official Market Snapshot #47665723990、Official Fundamental and Institutional Coverage #47665723981 均 completed/success；只代表 workflow 成功，不等於 S0 完成。
+- PR #1 仍 Open／Draft、未合併；Production 未部署。本次未修改程式、未新增測試、未執行 Supabase migration。
+- 下一步回到 S0，優先核驗官方法人／月營收逐市場覆蓋、至少5檔端到端追溯、資料排除測試及網站核心畫面；S0 未驗收前不宣告進入 S1。
