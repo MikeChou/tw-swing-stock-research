@@ -205,6 +205,36 @@ def main() -> int:
         t89_item["text_preview"] = re.sub(r"\\s+", " ", re.sub(r"<[^>]+>", " ", t89_html))[:1800]
     report["t89_history_page"] = t89_item
 
+    # Probe the linked T89 date-range route with documented candidate parameter names.
+    t89_candidates = []
+    t89_endpoint = "https://www.tpex.org.tw/www/zh-tw/trading/cmode"
+    for params in (
+        {"startDate": "20260401", "endDate": "20261204", "response": "json"},
+        {"startDate": "115/04/01", "endDate": "115/12/04", "response": "json"},
+    ):
+        candidate_url = t89_endpoint + "?" + urllib.parse.urlencode(params)
+        result = get(candidate_url)
+        item = {k: v for k, v in result.items() if k != "body"}
+        if "body" in result:
+            raw = result["body"]
+            try:
+                payload = json.loads(raw.decode("utf-8-sig"))
+                item["payload_type"] = type(payload).__name__
+                if isinstance(payload, dict):
+                    item["payload_keys"] = sorted(payload.keys())
+                    item["response_date"] = payload.get("date")
+                    tables = payload.get("tables") or []
+                    if tables:
+                        item["table_date"] = tables[0].get("date")
+                        item["row_count"] = tables[0].get("totalCount", len(tables[0].get("data", [])))
+                        item["fields"] = tables[0].get("fields", [])
+                elif isinstance(payload, list):
+                    item["row_count"] = len(payload)
+            except Exception:
+                item["body_preview"] = raw[:1000].decode("utf-8", "replace")
+        t89_candidates.append(item)
+    report["t89_history_page"]["candidate_data_probes"] = t89_candidates
+
     Path("artifacts").mkdir(exist_ok=True)
     out = Path("artifacts/tpex_market_status_probe.json")
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
