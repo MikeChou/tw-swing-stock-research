@@ -8,8 +8,8 @@ on:
       - '.github/workflows/index-history-backfill.yml'
   workflow_dispatch:
     inputs:
-      start_date: {description: "Start date YYYY-MM-DD", required: true, default: "2026-12-02"}
-      end_date: {description: "End date YYYY-MM-DD", required: true, default: "2026-12-04"}
+      start_date: {description: "Start date YYYY-MM-DD", required: true, default: "2024-03-29"}
+      end_date: {description: "End date YYYY-MM-DD", required: true, default: "2024-03-29"}
 permissions:
   contents: read
 jobs:
@@ -22,7 +22,7 @@ jobs:
         with: {python-version: "3.12"}
       - name: Fetch a small date range with checkpoint and rate limiting
         env: {PYTHONPATH: src}
-        run: python scripts/backfill_index_history.py --start-date "${{ inputs.start_date || '2026-12-02' }}" --end-date "${{ inputs.end_date || '2026-12-04' }}" --db artifacts/index_history.sqlite --checkpoint artifacts/index_checkpoint.json --retries 2 --delay-seconds 1.0
+        run: python scripts/backfill_index_history.py --start-date "${{ inputs.start_date || '2024-03-29' }}" --end-date "${{ inputs.end_date || '2024-03-29' }}" --db artifacts/index_history.sqlite --checkpoint artifacts/index_checkpoint.json --retries 2 --delay-seconds 1.0
       - uses: actions/upload-artifact@v4
         if: always()
         with:
