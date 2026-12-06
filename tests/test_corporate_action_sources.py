@@ -1,6 +1,6 @@
 import os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from tw_swing.corporate_action_sources import parse_twse_exright_results, parse_tpex_exright_prepost, parse_tpex_exright_results, parse_twse_capital_reduction_results, parse_tpex_capital_reduction_results, parse_tpex_par_value_change_results
+from tw_swing.corporate_action_sources import parse_twse_exright_results, parse_tpex_exright_prepost, parse_tpex_exright_results, parse_twse_capital_reduction_results, parse_tpex_capital_reduction_results, parse_tpex_par_value_change_results, parse_twse_par_value_change_results
 
 
 class CorporateActionSourceTests(unittest.TestCase):
@@ -116,6 +116,22 @@ class CorporateActionSourceTests(unittest.TestCase):
         self.assertEqual(row["reference_price"], 66.63)
         self.assertAlmostEqual(row["adjustment_factor"], 66.63 / 17.80)
 
+
+
+    def test_twse_par_value_change_result_maps_official_reference_price(self):
+        payload = {
+            "stat": "OK",
+            "fields": ["恢復買賣日期", "股票代號", "名稱", "停止買賣前收盤價格",
+                       "恢復買賣參考價", "漲停價格", "跌停價格", "開盤競價基準", "詳細資料"],
+            "data": [["113/11/11", "8476", "台境", "58.80", "29.40",
+                      "32.30", "26.50", "29.40", ""]],
+        }
+        row = parse_twse_par_value_change_results(payload)[0]
+        self.assertEqual(row["effective_date"], "2024-11-11")
+        self.assertEqual(row["event_type"], "par_value_change")
+        self.assertEqual(row["previous_close"], 58.8)
+        self.assertEqual(row["reference_price"], 29.4)
+        self.assertAlmostEqual(row["adjustment_factor"], 0.5)
 
     def test_tpex_par_value_change_result_maps_official_reference_price(self):
         payload = {
