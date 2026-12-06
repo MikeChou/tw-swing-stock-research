@@ -290,3 +290,14 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 再次比對外資中心 `lib/market.ts` 與 `app/api/cron/route.ts` 後確認：`snapshotSchemaVersion=10`、`scoreModelVersion` 位於合併日快照 `daily_snapshots.payload`；獨立市場表 `market_daily_snapshots.payload` 未內嵌版本欄位。
 - 已修正 `docs/FOREIGN_FLOW_CENTER_INTEGRATION.md`，避免對不存在的欄位設計錯誤驗證條件；文件校正 commit `51c57e4df989d7bb79458aff9ca838ac1e0adcca`。
 - Session 007 補充校正 commit `4a039c3d2a1467e3e34458d1b9fe78fd435c52fc`。
+
+
+## 2026-12-06｜Session 008：Q437 評分架構決策核准
+
+- Session：[Session 008](SESSION_LOGS/2026-12-06-session-008.md)。
+- 使用者核准 DEC-004：保留六大研究分析模組（產業、法人籌碼、技術、量價、基本面、風險），第一版採五個計分項目（產業、基本面、法人籌碼、技術價量、估值與財務風險）。
+- 技術＋量價、估值＋風險僅合併計分；各模組原始指標、訊號、解釋與排除旗標仍需分開保留。
+- 暫沿用工程基準權重 20／25／20／20／15（合計 100）；未經回測，不視為正式投資權重。模型仍為 `0.1-provisional`。
+- 更新 `docs/SCORING_MODEL_AUDIT.md` commit `626ec2baecec1233d6735bd8167c4db4bb62c8a9`；新增 `docs/DECISION_LOG.md` DEC-004 commit `aa0fdf5f66f958c2be3a61a5fcd35e37ed599027`；Session 008 commit `4093532cd594ce87adc57cbf31d7ebedf14988c5`。
+- 本次未修改評分程式或測試；已查核現有 scoring.py，確認技術分數目前含均量比，risk 分項含 EPS／PE 及部分風險旗標。後續須先建立六模組資料字典，再拆分輸出層級；不自行創造新公式。
+- 未合併 PR #1、未部署 Production、未執行 Supabase migration。
