@@ -102,3 +102,25 @@ def audit_official_events(events: list[dict], prices: list[dict],
             "validation": "passed",
         })
     return audited
+
+
+def retry_transient(operation, attempts: int = 3, delay_seconds: float = 2.0,
+                    sleep=None):
+    """Retry transient network/transport failures; never hide schema or data errors."""
+    import time
+    from urllib.error import URLError
+
+    if not 1 <= attempts <= 5:
+        raise ValueError("attempts must be between 1 and 5")
+    if delay_seconds < 0:
+        raise ValueError("delay_seconds must be non-negative")
+    sleeper = sleep or time.sleep
+    last_error = None
+    for attempt in range(1, attempts + 1):
+        try:
+            return operation()
+        except (URLError, TimeoutError, ConnectionError, OSError) as exc:
+            last_error = exc
+            if attempt < attempts:
+                sleeper(delay_seconds * attempt)
+    raise last_error
