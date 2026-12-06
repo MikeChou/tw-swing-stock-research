@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import math
 import sqlite3
+from datetime import date
 from pathlib import Path
 from typing import Iterable
 
@@ -49,8 +50,12 @@ def _validate_row(row: dict) -> None:
         raise ValueError("historical price row missing required fields: " + ", ".join(missing))
     if row["market"] not in {"TWSE", "TPEx"}:
         raise ValueError(f"unsupported market: {row['market']}")
-    if len(str(row["trade_date"])) != 10 or str(row["trade_date"])[4:5] != "-":
-        raise ValueError(f"trade_date must be ISO YYYY-MM-DD: {row['trade_date']}")
+    try:
+        parsed_date = date.fromisoformat(str(row["trade_date"]))
+    except (TypeError, ValueError) as exc:
+        raise ValueError(f"trade_date must be a real ISO YYYY-MM-DD date: {row['trade_date']}") from exc
+    if parsed_date.isoformat() != str(row["trade_date"]):
+        raise ValueError(f"trade_date must be canonical ISO YYYY-MM-DD: {row['trade_date']}")
     if row["price_adjustment"] not in {"unadjusted", "adjusted"}:
         raise ValueError(f"invalid price_adjustment: {row['price_adjustment']}")
     for key in ("open", "high", "low", "close", "volume_shares", "turnover_twd"):
