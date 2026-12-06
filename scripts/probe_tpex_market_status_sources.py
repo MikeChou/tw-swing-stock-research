@@ -145,6 +145,24 @@ def main() -> int:
         )[:50]
         report["altered_page"]["text_preview"] = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))[:2000]
 
+    # Follow first-party scripts referenced by the altered page to discover its public GET data route.
+    for src in report.get("altered_page", {}).get("script_sources", []):
+        if not any(name in src for name in ("tables.js", "global.js")):
+            continue
+        script_url = urllib.parse.urljoin(ALTERED_URL, src)
+        js = get(script_url)
+        js_item = {k: v for k, v in js.items() if k != "body"}
+        if "body" in js:
+            js_text = js["body"].decode("utf-8", "replace")
+            needles = ("API_PATTERN", "afterTrading/chtm", "tables.init", "download")
+            excerpts = []
+            for needle in needles:
+                at = js_text.find(needle)
+                if at >= 0:
+                    excerpts.append({"needle": needle, "excerpt": js_text[max(0, at-350):at+900]})
+            js_item["excerpts"] = excerpts
+        report["altered_page"].setdefault("first_party_scripts", []).append(js_item)
+
     Path("artifacts").mkdir(exist_ok=True)
     out = Path("artifacts/tpex_market_status_probe.json")
     out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
