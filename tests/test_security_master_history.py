@@ -3,6 +3,7 @@ from datetime import date
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from tw_swing.security_master_history import (
     parse_roc_date, build_observation_records, point_in_time_record,
+    build_official_industry_change_record,
 )
 
 
@@ -47,6 +48,33 @@ class SecurityMasterHistoryTests(unittest.TestCase):
         self.assertIsNone(point_in_time_record(rows, "TWSE", "2330", "2024-06-30"))
         self.assertEqual(point_in_time_record(rows, "TWSE", "2330", "2024-07-01")["industry_code"], "24")
         self.assertIsNone(point_in_time_record(rows, "TWSE", "2330", "2025-01-01"))
+
+    def test_official_industry_change_uses_explicit_effective_date(self):
+        row = build_official_industry_change_record(
+            market="TPEx", symbol="1595", company_name="川寶科技股份有限公司",
+            old_industry_code="28", old_industry_name="電子零組件業",
+            new_industry_code="24", new_industry_name="半導體業",
+            effective_date="2026-06-01",
+            observed_at="2026-12-06T00:00:00+00:00",
+            source_endpoint="https://www.tpex.org.tw/storage/eb_data/11505/11502011171.html",
+            raw_payload={"notice_no":"11502011171"},
+        )
+        self.assertEqual(row["valid_from"], "2026-06-01")
+        self.assertEqual(row["effective_date_basis"], "official_effective_date")
+        self.assertEqual(row["industry_code"], "24")
+        self.assertEqual(row["observed_at"], "2026-12-06T00:00:00+00:00")
+        self.assertEqual(point_in_time_record([row], "TPEx", "1595", "2026-05-31"), None)
+        self.assertEqual(point_in_time_record([row], "TPEx", "1595", "2026-06-01")["industry_code"], "24")
+
+    def test_industry_change_without_real_change_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "must change"):
+            build_official_industry_change_record(
+                market="TPEx", symbol="1595", company_name="川寶",
+                old_industry_code="24", old_industry_name="半導體業",
+                new_industry_code="24", new_industry_name="半導體業",
+                effective_date="2026-06-01", observed_at="2026-12-06T00:00:00Z",
+                source_endpoint="https://example.invalid", raw_payload={},
+            )
 
     def test_overlapping_verified_intervals_are_rejected(self):
         base = {"market":"TWSE","symbol":"2330","effective_date_basis":"official_effective_date","valid_from":"2024-01-01","valid_to":None}
