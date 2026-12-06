@@ -189,3 +189,12 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 最新文件提交前 CI run `47651697961` 成功；PR 事件 CI run `47651701610` 測試步驟成功。
 - PR #1 仍 Draft／Open／未合併；GitHub 當時回報 mergeable=false，故不進行合併。
 - Session 002 最終驗收補記已同步至 [Session 002](SESSION_LOGS/2026-12-06-session-002.md)。
+
+## 11. Session 003｜全市場證券主檔與產業分類品質補強（2026-12-06）
+
+- Session：[Session 003](SESSION_LOGS/2026-12-06-session-003.md)。
+- 產業代碼單位數字補零、產業代碼覆蓋率與產業名稱映射率分開統計，未知代碼明確列出；分類完整必須每筆代碼及名稱均可確認。
+- 行情候選清單改以四碼行情候選命名，並將 instrument_type 明確標記 unclassified，避免把四碼候選當成已認證普通股。
+- Security master live smoke 改為單次擷取、匯出 JSON/CSV 快照 artifact，並記錄分類未知及歷史有效日期限制。
+- 修改：`security_master.py`、`test_security_master.py`、`smoke_security_master.py`、`security-master-smoke.yml`、`universe.py`、`test_universe.py`、`DATA_SOURCE_STATUS.md`。
+- 程式與測試已提交；最新 Actions 最終狀態待回讀。PR #1 維持 Draft／Open，未合併、未部署。
