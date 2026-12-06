@@ -111,10 +111,24 @@ def _normalize_revenue(row: dict, market: str) -> dict | None:
     if symbol is None:
         return None
     yoy = _pick_number(row, ("營業收入-去年同月增減(%)", "去年同月增減(%)", "營業收入年增率", "YoY"))
-    period = _first(row, ("資料年月", "年月", "資料日期", "Date"))
+    period = _first(row, ("資料年月", "年月"))
+    report_date = _first(row, ("出表日期", "資料日期", "Date"))
+    # Official current-revenue feeds expose the latest reported month, not a
+    # complete point-in-time history. Preserve both month and table date;
+    # never interpret the table date as the original filing/publication time.
+    period_text = str(period or "").strip()
+    period_iso = None
+    if len(period_text) == 5 and period_text.isdigit():
+        roc_year, month = int(period_text[:3]), int(period_text[3:])
+        if 1 <= month <= 12 and roc_year > 0:
+            period_iso = f"{roc_year + 1911:04d}-{month:02d}"
     return {
-        "market": market, "symbol": str(symbol).strip(), "period": str(period or ""),
-        "revenue_yoy_pct": yoy, "usable": yoy is not None, "raw": row,
+        "market": market, "symbol": str(symbol).strip(),
+        "period": period_text, "period_iso": period_iso,
+        "table_date": str(report_date or "").strip(),
+        "revenue_yoy_pct": yoy, "usable": yoy is not None and period_iso is not None,
+        "history_limitation": "latest_period_only_no_point_in_time_history",
+        "raw": row,
     }
 
 
