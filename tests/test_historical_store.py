@@ -44,6 +44,8 @@ class HistoricalPriceStoreTests(unittest.TestCase):
             self.store.upsert_rows([row(volume_shares=float("nan"))])
         with self.assertRaisesRegex(ValueError, "high is inconsistent"):
             self.store.upsert_rows([row(high=170.0)])
+        with self.assertRaisesRegex(ValueError, "real ISO"):
+            self.store.upsert_rows([row(trade_date="2026-02-30")])
         self.assertEqual(self.store.coverage(), [])
 
     def test_rejects_duplicate_keys_in_one_input_batch(self):
