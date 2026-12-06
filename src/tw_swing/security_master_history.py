@@ -12,17 +12,21 @@ from typing import Iterable
 
 
 def parse_roc_date(value: str | None) -> date | None:
-    """Parse ROC dates (YYYMMDD or YYYYMMDD) without guessing partial dates."""
+    """Parse ROC dates as YYYMMDD, YYMMDD, or Gregorian YYYYMMDD."""
     if value is None:
         return None
     raw = str(value).strip().replace("/", "").replace("-", "")
     if not raw:
         return None
-    if not raw.isdigit() or len(raw) != 7:
-        if raw.isdigit() and len(raw) == 8:
-            return date(int(raw[:4]), int(raw[4:6]), int(raw[6:8]))
+    if not raw.isdigit():
         raise ValueError(f"unsupported ROC date: {value}")
-    return date(int(raw[:3]) + 1911, int(raw[3:5]), int(raw[5:7]))
+    if len(raw) == 8:
+        return date(int(raw[:4]), int(raw[4:6]), int(raw[6:8]))
+    if len(raw) == 7:
+        return date(int(raw[:3]) + 1911, int(raw[3:5]), int(raw[5:7]))
+    if len(raw) == 6:
+        return date(int(raw[:2]) + 1911, int(raw[2:4]), int(raw[4:6]))
+    raise ValueError(f"unsupported ROC date: {value}")
 
 
 def build_observation_records(
