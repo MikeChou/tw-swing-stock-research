@@ -28,7 +28,8 @@ def _roc_chinese_date(value: Any) -> str:
         month_text, day_text = text.split("年", 1)[1].split("月", 1)
         day_text = day_text.split("日", 1)[0]
         return roc_date_to_iso(f"{int(year):03d}{int(month_text):02d}{int(day_text):02d}")
-    return roc_date_to_iso(text)
+    compact = text.replace("/", "").replace("-", "").replace(" ", "")
+    return roc_date_to_iso(compact)
 
 
 def parse_twse_exright_results(payload: Any) -> list[dict]:
