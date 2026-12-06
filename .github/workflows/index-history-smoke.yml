@@ -5,6 +5,7 @@ on:
     branches: [develop/mvp-core]
     paths:
       - "src/tw_swing/index_history.py"
+      - "src/tw_swing/index_store.py"
       - "scripts/smoke_index_history.py"
       - ".github/workflows/index-history-smoke.yml"
 permissions:
