@@ -48,7 +48,17 @@ TWSE 交易制度頁面說明暫停及恢復交易的執行方式，事件日期
 - `tpex_spendi_history`：上櫃歷史公布暫停／恢復交易股票。
 - `tpex_spendi_today`：上櫃當日公布暫停／恢復交易股票。
 
-以上僅確認官方 Swagger 目錄列有操作名稱；本階段尚未成功取得 schema 的參數定義，也未直接請求 API 取得 payload。因此不能推定日期參數、回溯年限、欄位、是否可分頁或是否包含全部歷史紀錄。CSV 查詢頁與 OpenAPI 可能是不同資料管線，後續需以同日資料交叉核對。
+已由 GitHub Actions runner 直接取得 Swagger JSON（HTTP 200，476,923 bytes，SHA-256：05af7755d0d528626c104f7a8ccd7b00c6a0cf228d30bcb4669020e514eb0c7e），並對三個 API 發出 GET。
+
+- `tpex_spendi_history`：HTTP 200，372 筆；欄位含 `Date`、`DateOfSuspendedTrading`、`DateOfResumedTrading`、暫停／恢復時間。此次回應的 `Date` 值為民國115年，尚未證明跨年度歷史覆蓋。
+- `tpex_cmode`：HTTP 200，20 筆；欄位含 `AlteredTrading`、`PeriodicTrading`、`ManagedStock`、`MatchingFrequency`、`SuspensionOfTrading`。此次資料日為2026-12-04。
+- `tpex_spendi_today`：HTTP 200，但回應為一筆代碼、名稱及狀態欄位皆空白的列；不能視為有效事件。
+
+另從 altered 頁面 JavaScript 確認資料路徑 `/www/zh-tw/afterTrading/chtm`，日期查詢使用 `date` 參數。以 2026-12-04、2025-12-04、2024-12-04、2023-12-04 四個日期值發出 GET，四次皆 HTTP 200，但回應的 `date` 均為 20261204，`totalCount` 均為20；該路徑的日期參數在本次測試中未生效，不可用於歷史回補。
+
+altered 頁面另連結 T89「新增之變更交易證券」查詢頁，頁面標示資料自民國109年4月27日起提供。其候選日期區間路徑本次僅回傳 23 bytes 的 JSON `stat` 欄位，尚未形成可用資料，參數與路由仍待查。
+
+CSV 查詢頁與 OpenAPI 可能是不同資料管線，後續需以同日資料交叉核對。
 
 櫃買中心 FAQ 說明，上櫃公司財報申報後可能依規定調整交易方式，相關公告可由市場公告查詢。此類資訊須以公告內容及實施日期建立事件，不應僅憑現況名單推定歷史狀態。
 
