@@ -20,19 +20,46 @@ class FundamentalFlowTests(unittest.TestCase):
         self.assertEqual(result["total_net"], 1450)
         self.assertTrue(result["usable"])
 
+    def test_twse_official_t86_fields_normalize_exactly(self):
+        row = {
+            "證券代號": "2330",
+            "外陸資買賣超股數(不含外資自營商)": "12,000",
+            "投信買賣超股數": "-300",
+            "自營商買賣超股數": "200",
+            "三大法人買賣超股數": "11,900",
+        }
+        result = _normalize_flow(row, "TWSE")
+        self.assertEqual(result["foreign_net"], 12000)
+        self.assertEqual(result["trust_net"], -300)
+        self.assertEqual(result["dealer_net"], 200)
+        self.assertEqual(result["total_net"], 11900)
+        self.assertTrue(result["usable"])
+
     def test_missing_institution_field_is_not_zero_filled(self):
         result = _normalize_flow({"Code": "2330", "ForeignNet": "10"}, "TWSE")
         self.assertFalse(result["usable"])
         self.assertIsNone(result.get("trust_net"))
 
-    def test_revenue_yoy_normalizes(self):
+    def test_revenue_yoy_and_roc_period_normalize(self):
         result = _normalize_revenue({
             "公司代號": "2330", "資料年月": "11510",
+            "出表日期": "1151110",
             "營業收入-去年同月增減(%)": "12.5"
         }, "TWSE")
         self.assertEqual(result["revenue_yoy_pct"], 12.5)
         self.assertEqual(result["period"], "11510")
+        self.assertEqual(result["period_iso"], "2026-10")
+        self.assertEqual(result["table_date"], "1151110")
         self.assertTrue(result["usable"])
+        self.assertEqual(result["history_limitation"], "latest_period_only_no_point_in_time_history")
+
+    def test_revenue_without_valid_period_is_not_usable(self):
+        result = _normalize_revenue({
+            "公司代號": "2330", "資料年月": "bad",
+            "營業收入-去年同月增減(%)": "12.5"
+        }, "TWSE")
+        self.assertFalse(result["usable"])
+        self.assertIsNone(result["period_iso"])
 
     def test_twse_array_table_rows(self):
         self.assertEqual(_rows({"fields": ["代號"], "data": [["2330"]]}), [{"代號": "2330"}])
