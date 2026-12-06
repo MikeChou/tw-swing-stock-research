@@ -25,7 +25,7 @@ def fetch_table(base_url: str, key: str, table: str) -> list[dict]:
     rows: list[dict] = []
     offset = 0
     while True:
-        query = urlencode({"select": "*", "order": "1", "limit": str(PAGE_SIZE)})
+        query = urlencode({"select": "*", "limit": str(PAGE_SIZE)})
         url = f"{base_url.rstrip('/')}/rest/v1/{table}?{query}"
         request = Request(url, headers={
             "apikey": key,
