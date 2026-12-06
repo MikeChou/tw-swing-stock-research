@@ -63,7 +63,8 @@ def main() -> None:
     fields = [
         "market", "symbol", "name", "company_name", "industry_code", "industry_name",
         "industry_dictionary_version", "instrument_type", "listing_status", "listing_date",
-        "source_report_date", "source_endpoint", "fetched_at",
+        "source_report_date", "unified_business_no", "effective_from", "effective_to",
+        "source_endpoint", "fetched_at",
     ]
     with (artifacts / "security_master_snapshot.csv").open(
         "w", newline="", encoding="utf-8-sig"
