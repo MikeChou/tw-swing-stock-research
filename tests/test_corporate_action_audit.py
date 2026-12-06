@@ -1,9 +1,27 @@
 import os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from tw_swing.corporate_action_audit import iter_months, collect_monthly_prices, audit_official_events
+from tw_swing.corporate_action_audit import iter_months, collect_monthly_prices, audit_official_events, retry_transient
 
 
 class CorporateActionAuditTests(unittest.TestCase):
+    def test_retry_transient_recovers_after_temporary_network_failure(self):
+        calls = {"count": 0}
+        def operation():
+            calls["count"] += 1
+            if calls["count"] < 3:
+                raise TimeoutError("temporary network timeout")
+            return "ok"
+        self.assertEqual(retry_transient(operation, attempts=3, sleep=lambda _: None), "ok")
+        self.assertEqual(calls["count"], 3)
+
+    def test_retry_transient_does_not_retry_schema_or_data_errors(self):
+        calls = {"count": 0}
+        def operation():
+            calls["count"] += 1
+            raise ValueError("schema drift")
+        with self.assertRaisesRegex(ValueError, "schema drift"):
+            retry_transient(operation, attempts=3, sleep=lambda _: None)
+        self.assertEqual(calls["count"], 1)
     def test_iter_months_crosses_year_boundary(self):
         self.assertEqual(iter_months("2023-11", "2024-02"),
                          ["2023-11", "2023-12", "2024-01", "2024-02"])
