@@ -1,9 +1,10 @@
 import os, sys, unittest
+from datetime import date, timedelta
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from tw_swing.relative_strength import calculate_relative_strength
 
 def rows(growth=.01, count=61):
-    return [{"trade_date": f"2026-01-{i+1:02d}", "adjusted_close": 100 * (1+growth)**i,
+    return [{"trade_date": (date(2026, 1, 1) + timedelta(days=i)).isoformat(), "adjusted_close": 100 * (1+growth)**i,
              "price_adjustment": "adjusted"} for i in range(count)]
 
 class RelativeStrengthTests(unittest.TestCase):
