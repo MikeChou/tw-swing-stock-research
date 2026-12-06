@@ -9,7 +9,7 @@
 
 預定 Project 名稱：`tw-swing-stock-research`  
 預定區域：`ap-northeast-1`（Tokyo；Supabase 支援區域之一）  
-目前狀態：獨立 Supabase Project 已建立並為 ACTIVE_HEALTHY；初始 schema 已部署及驗證；尚未匯入正式歷史資料。Project ref：`jtubwbybyzyiyohromgc`。
+目前狀態：獨立 Supabase Project 已建立並為 ACTIVE_HEALTHY；初始 schema 已部署；2026-12-06 已完成兩檔股票及指數 bounded sample 真實資料上雲與雲端筆數／日期驗證。Project ref：`jtubwbybyzyiyohromgc`。
 
 ## 2. 資料流架構
 
@@ -92,4 +92,4 @@
 - 已建立資料表：`stock_master`、`daily_prices`、`corporate_action_events`、`adjusted_daily_prices`、`index_history_records`、`institutional_flows`、`monthly_revenue`、`data_ingestion_runs`、`data_quality_checks`。
 - 驗證：9 張資料表均啟用 RLS，0 條 anon/authenticated policy；Supabase security/performance/health checks 均回報 complete，warning 以上問題 0。
 - 已新增 `src/tw_swing/supabase_store.py`：支援白名單資料表、批次寫入、upsert／append-only、有限重試；密鑰僅從環境變數讀取。
-- 尚未建立 GitHub Actions 寫入 Secret、尚未匯入任何歷史行情／公司行動／指數資料；不可將 schema 完成視為資料上雲完成。
+- GitHub Actions 已設定 `SUPABASE_URL` 與 `SUPABASE_SECRET_KEY` secrets；不得讀取、列印或提交金鑰。\n- 已完成第一批真實資料上雲：`stock_master` 2 筆、`daily_prices` 1,752 筆（2330、3105各 876）、`index_history_records` 256 筆（四組指數各 64）。\n- 第一批匯入報告：GitHub Actions run `47642542989`，artifact `15984319355`；資料日期 2023-05-02 至 2026-12-04（個股），指數樣本 2026-09-01 至 2026-12-04。\n- 已新增 `scripts/backup_supabase_sample.py` 與手動 workflow `.github/workflows/supabase-sample-backup.yml`；尚未執行真實備份／還原演練。
