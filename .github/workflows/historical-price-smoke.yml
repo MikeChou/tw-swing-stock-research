@@ -1,0 +1,40 @@
+name: TWSE Historical Price Smoke Test
+on:
+  push:
+    branches: ["develop/**"]
+    paths:
+      - "src/tw_swing/historical_prices.py"
+      - "scripts/smoke_historical_prices.py"
+      - ".github/workflows/historical-price-smoke.yml"
+  workflow_dispatch:
+    inputs:
+      symbol:
+        description: "TWSE listed stock code"
+        required: true
+        default: "2330"
+      year_month:
+        description: "Month in YYYY-MM"
+        required: true
+        default: "2026-12"
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch one real official historical month
+        env:
+          SYMBOL: ${{ inputs.symbol || '2330' }}
+          YEAR_MONTH: ${{ inputs.year_month || '2026-12' }}
+        run: python scripts/smoke_historical_prices.py "$SYMBOL" "$YEAR_MONTH"
+      - name: Upload historical price evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: twse-historical-price-smoke
+          path: artifacts/twse_historical_smoke.json
+          retention-days: 14

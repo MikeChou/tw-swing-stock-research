@@ -1,0 +1,223 @@
+# 台股波段選股與投資策略研究中心｜開發工作日誌
+
+更新日期：2026-12-06  
+紀錄分支：`develop/mvp-core`  
+用途：保存可追溯的開發工作、修正、測試與交付證據，作為專案延續及驗收依據。
+
+## 1. 紀錄原則與範圍
+
+本日誌以 Git commit 歷史作為逐項工作紀錄的主要依據。每一筆 commit 都保留日期、短 SHA 與提交訊息；完整差異可由 GitHub commit 頁面查看。測試及雲端作業另以 GitHub Actions run、artifact 與專題文件交叉佐證。
+
+本日誌不宣稱逐字保存每一次終端機命令、臨時研究思路或未提交的草稿。未形成 commit、workflow run 或文件證據的臨時操作，可能無法事後完整還原。未來每個有意義工作單位應留下 commit；每次重要測試應留下 run/artifact；重大決策另記於決策紀錄。
+
+## 2. 目前主要專題文件
+
+- `README.md`：產品定位、核心原則、目前狀態及使用方式。
+- `docs/DATA_SOURCE_STATUS.md`：官方資料來源探勘、欄位驗證、歷史資料擷取與品質紀錄。
+- `docs/CLOUD_DATABASE_PLAN.md`：Supabase 架構、資料表、階段、備份與安全規劃。
+- `docs/SCORING_MODEL_AUDIT.md`：評分模型稽核、資料限制及正式化路線。
+- `docs/PEER_COMPARISON_SPEC.md`：同儕比較規格。
+
+## 3. 目前已知重要驗收證據
+
+- Supabase 第一批樣本資料上雲：Actions run [47642542989](https://github.com/MikeChou/tw-swing-stock-research/actions/runs/47642542989)；2330、3105 各 876 筆行情，四組指數各 64 筆，另有兩筆樣本主檔。
+- Supabase 樣本備份與本地 SQLite 還原演練：[run 47644539021](https://github.com/MikeChou/tw-swing-stock-research/actions/runs/47644539021)；三張表的筆數及 SHA-256 還原比對通過。
+- 最近一次 CI 修正後成功：[run 47644775051](https://github.com/MikeChou/tw-swing-stock-research/actions/runs/47644775051)。
+- 正式分支保護：本專案尚未授權合併 PR 或部署 Production；PR 仍依使用者核准流程處理。
+
+## 4. Git 逐項工作紀錄
+
+以下按最新提交至較早提交排列。Git commit 是實際程式／文件變更的主要稽核線索；點選短 SHA 可在 GitHub repository 中查閱完整提交差異。
+
+| 提交時間（UTC） | Commit | 工作內容 |
+|---|---|---|
+| 2026-12-06 11:37:05 UTC | `48c29a44` | Remove premature cloud job until security master importer is correctly staged |
+| 2026-12-06 11:36:02 UTC | `e402e685` | Add gated cloud master refresh and backup restore verification to CI |
+| 2026-12-06 11:35:26 UTC | `4fa4b198` | Record successful Supabase sample backup and restore drill |
+| 2026-12-06 11:34:29 UTC | `ba81715e` | Fix backup pagination to use PostgREST offset query |
+| 2026-12-06 11:34:14 UTC | `4d83bf6c` | Correct cloud database phase status after verified sample ingestion |
+| 2026-12-06 11:33:53 UTC | `f4ea49a1` | Run sample backup and restore verification on workflow changes |
+| 2026-12-06 11:33:45 UTC | `769fc89c` | Record successful Supabase sample ingestion and backup drill readiness |
+| 2026-12-06 11:33:35 UTC | `579643c9` | Use stable PostgREST pagination without invalid order expression |
+| 2026-12-06 11:33:26 UTC | `e55fc799` | Add manual Supabase sample backup and restore drill |
+| 2026-12-06 11:33:23 UTC | `e0804208` | Add Supabase sample backup export and SQLite restore verification |
+| 2026-12-06 11:12:14 UTC | `f1fa77b4` | Fix sample ingestion schema mapping and verify stock master |
+| 2026-12-06 11:12:01 UTC | `d4a7916e` | Add staged Supabase sample history ingestion workflow |
+| 2026-12-06 11:11:58 UTC | `f40fd33a` | Add bounded Supabase sample history ingestion and verification |
+| 2026-12-06 10:46:06 UTC | `9c32efd3` | docs(db): document live Supabase database foundation |
+| 2026-12-06 10:46:03 UTC | `4355018b` | docs(db): record Supabase project and schema rollout status |
+| 2026-12-06 10:45:50 UTC | `a7b07ead` | test(db): add source path for unittest discovery |
+| 2026-12-06 10:45:45 UTC | `55c60ed3` | test(db): cover Supabase writer batching and safety |
+| 2026-12-06 10:45:42 UTC | `0bd627d0` | feat(db): add secure idempotent Supabase REST writer |
+| 2026-12-06 10:44:26 UTC | `c816ef1c` | feat(db): add initial private research database schema |
+| 2026-12-06 10:41:45 UTC | `01950254` | docs: record successful 64-session benchmark sample validation |
+| 2026-12-06 10:41:36 UTC | `49cf55f0` | docs: define cloud historical database rollout plan |
+| 2026-12-06 10:33:23 UTC | `dc35c0ea` | docs: record explicit-session benchmark backfill stage |
+| 2026-12-06 10:32:18 UTC | `0a50e163` | docs: refresh MVP status with audited sample histories and RS gate |
+| 2026-12-06 10:31:31 UTC | `70a90545` | fix: create artifact directory before benchmark workflow tee |
+| 2026-12-06 10:31:24 UTC | `0ab51e40` | ci: add sample benchmark history backfill workflow |
+| 2026-12-06 10:31:21 UTC | `d7bcf9ea` | feat: backfill 61+ exact benchmark sessions for sample securities |
+| 2026-12-06 10:31:08 UTC | `1a288387` | test: verify benchmark backfill uses explicit exchange session dates |
+| 2026-12-06 10:31:00 UTC | `147f188b` | feat: backfill benchmark indexes using verified market session dates |
+| 2026-12-06 10:30:30 UTC | `21a78b12` | docs: record TWSE 2330 three-source adjusted history audit |
+| 2026-12-06 10:30:03 UTC | `bb645dad` | docs: record TPEx 3105 three-source adjusted history audit |
+| 2026-12-06 10:29:32 UTC | `0c7dd4ee` | docs: record official reduction and par-value event sources |
+| 2026-12-06 10:29:19 UTC | `a7f2f00d` | feat: include TWSE par-value change events in adjusted history audit |
+| 2026-12-06 10:29:13 UTC | `b0e6efd7` | test: verify official TWSE par-value change parser |
+| 2026-12-06 10:29:07 UTC | `f88119ee` | feat: parse official TWSE par-value change results |
+| 2026-12-06 10:28:39 UTC | `a59f392f` | feat: include TPEx par-value change events in adjusted history audit |
+| 2026-12-06 10:28:27 UTC | `6f3e8c37` | test: store official par-value change event type |
+| 2026-12-06 10:28:21 UTC | `836a28ee` | test: verify par-value change backward adjustment factor |
+| 2026-12-06 10:28:16 UTC | `502ce4cc` | test: verify official TPEx par-value change parser |
+| 2026-12-06 10:28:09 UTC | `72075422` | feat: allow official par-value change events in adjusted prices |
+| 2026-12-06 10:28:06 UTC | `0f900900` | feat: allow official par-value change events in adjusted prices |
+| 2026-12-06 10:28:03 UTC | `6739e5f3` | feat: allow official par-value change events in adjusted prices |
+| 2026-12-06 10:27:57 UTC | `dc45518f` | feat: parse official TPEx par-value change results |
+| 2026-12-06 10:27:49 UTC | `13654403` | research: test alternate official TWSE par-value change result paths |
+| 2026-12-06 10:27:17 UTC | `a929fd70` | fix: correct multiline retry wrapper syntax in audit scripts |
+| 2026-12-06 10:27:14 UTC | `3996603a` | fix: correct multiline retry wrapper syntax in audit scripts |
+| 2026-12-06 10:27:06 UTC | `71eef82f` | fix: retry transient TPEx history audit transport errors |
+| 2026-12-06 10:27:00 UTC | `ad101f9a` | fix: retry transient TWSE history audit transport errors |
+| 2026-12-06 10:26:55 UTC | `da7a7762` | test: verify transient transport retry and fail-fast validation |
+| 2026-12-06 10:26:49 UTC | `742343f1` | feat: add bounded retry for transient official data transport failures |
+| 2026-12-06 10:26:12 UTC | `59f0cafb` | research: probe official TWSE and TPEx par-value change result sources |
+| 2026-12-06 10:25:47 UTC | `b224d147` | fix: propagate source probe script failures through tee |
+| 2026-12-06 10:25:37 UTC | `c7cabc8b` | fix: fail corporate action audit workflow when script errors |
+| 2026-12-06 10:25:33 UTC | `181f437b` | fix: fail corporate action audit workflow when script errors |
+| 2026-12-06 10:25:00 UTC | `0a3ea7f7` | fix: normalize slash-form ROC dates in TWSE reduction results |
+| 2026-12-06 10:24:30 UTC | `e40e45c0` | feat: include official TPEx capital reductions in adjusted history audit |
+| 2026-12-06 10:24:24 UTC | `fdccfeed` | feat: include official TWSE capital reductions in adjusted history audit |
+| 2026-12-06 10:24:11 UTC | `ca0ac888` | test: allow separate event types on one effective date |
+| 2026-12-06 10:24:05 UTC | `96f33cef` | fix: allow distinct corporate action types on the same date |
+| 2026-12-06 10:23:51 UTC | `f3cab3c7` | test: verify capital reduction backward adjustment factor |
+| 2026-12-06 10:23:45 UTC | `0703da97` | test: verify official capital reduction parsers |
+| 2026-12-06 10:23:37 UTC | `e3d4b143` | feat: allow official capital reduction events in adjusted history |
+| 2026-12-06 10:23:32 UTC | `322552f8` | feat: support official capital reduction adjustment factors |
+| 2026-12-06 10:23:27 UTC | `339b59fd` | feat: parse official TWSE and TPEx capital reduction results |
+| 2026-12-06 10:22:36 UTC | `b1cdd289` | docs: record strict RS history certification gate |
+| 2026-12-06 10:22:10 UTC | `da4bb981` | ci: add official special corporate action source probe |
+| 2026-12-06 10:22:07 UTC | `ea7df416` | research: probe official capital reduction and split result endpoints |
+| 2026-12-06 10:21:31 UTC | `3f8b1a49` | docs: record successful multi-year 2330 and 3105 audits |
+| 2026-12-06 10:20:48 UTC | `0990980f` | test: align invalid price assertions with parser validation |
+| 2026-12-06 10:20:32 UTC | `68f02143` | test: require certified histories before RS calculation |
+| 2026-12-06 10:20:29 UTC | `cf451ca1` | fix: block RS on uncertified corporate action or benchmark history |
+| 2026-12-06 10:19:58 UTC | `a6b212b8` | test: cover invalid TWSE corporate action prices |
+| 2026-12-06 10:19:53 UTC | `5f745a6d` | fix: reject non-positive TWSE official corporate action prices |
+| 2026-12-06 10:19:31 UTC | `1f6b55e1` | docs: record multi-year corporate action audit stage |
+| 2026-12-06 10:19:09 UTC | `df2c5d87` | feat: expand TPEx 3105 corporate action audit to full monthly history |
+| 2026-12-06 10:19:06 UTC | `4e467d31` | feat: expand TWSE 2330 corporate action audit to full monthly history |
+| 2026-12-06 10:18:40 UTC | `20b6b688` | test: cover corporate action history audit helpers |
+| 2026-12-06 10:18:37 UTC | `fcefef9c` | feat: add reusable full-period corporate action audit helpers |
+| 2026-12-06 10:14:55 UTC | `97553647` | docs: add swing scoring model audit and validation roadmap |
+| 2026-12-06 10:10:56 UTC | `d3e0711f` | docs: record verified TPEx 3105 corporate action audit |
+| 2026-12-06 10:10:15 UTC | `50678c90` | ci: trigger TPEx corporate action sample audit |
+| 2026-12-06 10:09:53 UTC | `aab4c63d` | ci: add TPEx corporate action audit workflow |
+| 2026-12-06 10:09:51 UTC | `e71969ce` | test: add TPEx 3105 official corporate action audit |
+| 2026-12-06 10:08:57 UTC | `0844be98` | test: extend TPEx corporate action audit window |
+| 2026-12-06 10:08:22 UTC | `d49932f2` | test: expose TPEx 3105 historical corporate action rows |
+| 2026-12-06 10:08:12 UTC | `cb9c1d63` | test: cover official TPEx corporate action parser |
+| 2026-12-06 10:07:56 UTC | `4c26ded9` | feat: parse official TPEx ex-right result records |
+| 2026-12-06 10:06:58 UTC | `0f2a4b14` | test: probe historical TPEx ex-dividend result endpoint |
+| 2026-12-06 10:06:39 UTC | `3a4411cc` | docs: record historical benchmark index smoke result |
+| 2026-12-06 10:05:57 UTC | `ddae880c` | test: verify historical benchmark index retrieval |
+| 2026-12-06 10:05:50 UTC | `b4b69d9d` | docs: record verified TWSE 2330 corporate action audit |
+| 2026-12-06 10:05:19 UTC | `d9be138b` | ci: add TWSE corporate action audit workflow |
+| 2026-12-06 10:05:15 UTC | `4ef93604` | test: add bounded TWSE 2330 corporate action audit |
+| 2026-12-06 10:04:24 UTC | `bfef8bbc` | test: probe historical TWSE corporate action results |
+| 2026-12-06 09:59:08 UTC | `2ab9a2c9` | docs: record extended historical archive smoke results |
+| 2026-12-06 09:58:08 UTC | `3af33eb9` | test: extend historical archive smoke through 2024-03 |
+| 2026-12-06 09:51:22 UTC | `cba663f9` | Record verified 2023 archive backfill evidence |
+| 2026-12-06 09:50:19 UTC | `df62d2cd` | Add 2023 archive history smoke for listed and OTC samples |
+| 2026-12-06 09:49:26 UTC | `fc83a3d2` | Add rate-limited small-batch security history smoke |
+| 2026-12-06 09:48:58 UTC | `c576f421` | Add total-return benchmark coverage readiness audit |
+| 2026-12-06 09:47:47 UTC | `29ae3702` | Set safe default dates for push-triggered index smoke |
+
+## 5. 後續工作日誌維護規則
+
+1. 每個可獨立驗收的工作單位完成後，先提交 Git commit，再更新本日誌。
+2. 日誌至少記錄：目的、實際變更、測試命令／workflow、測試結果、run/artifact、未解決問題及下一步。
+3. 失敗的測試也要記錄，不得只保留成功結果；修正後以新紀錄連結原失敗紀錄。
+4. 資料庫異動須記錄 migration、資料筆數、日期範圍、資料來源、品質檢查及備份狀態。
+5. 重大決策、權重調整、資料定義變更另記錄於決策紀錄，不以 commit message 取代決策理由。
+6. 不將「程式已寫」、「CI 通過」、「資料已上雲」、「已部署」混為同一狀態。
+7. 每次重要交付前，核對本日誌、README、資料來源狀態與雲端資料庫計畫的一致性。
+
+## 6. 目前紀錄完整性聲明
+
+截至 2026-12-06，本文件已匯入目前 `develop/mvp-core` 分支可取得的最近 100 筆 Git commits。這是可追溯的版本工作紀錄，不等同於逐分鐘、逐命令的完整操作錄影。後續會持續追加，不覆蓋舊紀錄。
+
+
+## 7. Session 工作階段索引
+
+本節索引依三層紀錄制度建立的逐次 Session 紀錄。每個 Session 文件保存該階段目標、執行過程、檔案變更、測試／失敗證據、未完成事項及下一步。
+
+| Session | 日期 | 主題 | 紀錄 |
+|---|---|---|---|
+| 001 | 2026-12-06 | 建立三層紀錄制度及重大決策紀錄 | [Session 001](SESSION_LOGS/2026-12-06-session-001.md) |
+
+## 8. 三層紀錄制度（2026-12-06 起生效）
+
+1. **Session 紀錄**：每次工作階段結束時新增 `docs/SESSION_LOGS/YYYY-MM-DD-session-NNN.md`，記錄可觀察、可驗證的工作過程。
+2. **總工作日誌**：本文件追加 Session 索引、主要成果及證據連結，不覆蓋舊紀錄。
+3. **重大決策紀錄**：於 [DECISION_LOG.md](DECISION_LOG.md) 保存決策、理由、影響、核准狀態及檢討條件。
+
+Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。成功、失敗、除錯、回退及未完成事項均須如實記錄。不得將 secrets 寫入紀錄；不宣稱逐字保存模型內部推理或無法查證的臨時操作。
+
+
+## 9. 新增共同規範：新對話啟動交接（2026-12-06）
+
+- 使用者已明確核准 DEC-003：每次新工作對話開場，必須提供本次流水號、前一工作階段最後一份 Session Log 直接連結、前次完成／未完成摘要及本次承接任務。
+- 開工前須重新核對前次 Session、最新 Git 分支與 commit、PR、Actions 結果及實際檔案狀態；不得只依賴記憶摘要。
+- 若前次 Session 無法取得，明確揭露並查找索引，不得虛構連結。
+- 每次工作結束更新 Session 與本日誌，將本次 Session 連結留給下一個新對話。
+- 規範已同步至 README 與 DECISION_LOG；本次操作證據與驗收結果見 Session 001 的追加紀錄及後續 commit。
+
+## 10. Session 002｜法人籌碼資料總額一致性品質閘門（2026-12-06）
+
+- Session 紀錄：[Session 002](SESSION_LOGS/2026-12-06-session-002.md)。
+- 依官方覆蓋 artifact（run `47648948223`，資料日 2026-12-04）核對上市法人 1,343 列、上櫃法人 889 列；兩市場樣本外資、投信、自營商分項加總均與官方三大法人總額一致。
+- 月營收上市 1,091 列（1,087 usable）、上櫃 898 列（893 usable）；9 檔缺年增率者維持排除，不補零。資料仍僅為最新一期快照，不具備歷史 point-in-time 可用性。
+- 新增法人資料總額一致性閘門：分項或官方總額缺漏、或合計差異超過 1 股時，該檔標記 unusable 並記錄 quality_issue。
+- 程式 commit：`7bc99987bd1aa589631005e437deb8bb6890c3db`；測試 commit：`84d9cb47d37b06cda5807118b34bdeb753a1ac3b`；資料來源文件 commit：`9132571d50bc7e876c48a7c8f9869963bfa65a5d`；Session commit：`86c156f7289adeb650dab5a97a4a55492af7b0ef`。
+- CI 單元測試 run `47651626033` 成功。法人／月營收 workflow run `47651626071` 的資料擷取與 artifact 上傳步驟成功，最終狀態待回讀；行情快照 run `47651625995` 當時仍在執行。
+- PR #1 維持 Draft／Open，未合併、未部署 Production。
+
+### Session 002 最終驗收補記
+
+- 官方法人／月營收覆蓋 run `47651626071` 成功；artifact `15988004099` 已實際下載檢查。TWSE 1,343 列及 TPEx 889 列法人資料全數 usable、reconciled，最大分項加總差異均為 0 股。
+- 新增總額核對後的官方行情快照 run `47651625995` 及法人覆蓋 run `47651626071` 均成功；後續最新文件提交觸發的對應官方工作流程當時仍在執行，未列為已成功。
+- 最新文件提交前 CI run `47651697961` 成功；PR 事件 CI run `47651701610` 測試步驟成功。
+- PR #1 仍 Draft／Open／未合併；GitHub 當時回報 mergeable=false，故不進行合併。
+- Session 002 最終驗收補記已同步至 [Session 002](SESSION_LOGS/2026-12-06-session-002.md)。
+
+## 11. Session 003｜全市場證券主檔與產業分類品質補強（2026-12-06）
+
+- Session：[Session 003](SESSION_LOGS/2026-12-06-session-003.md)。
+- 產業代碼單位數字補零、產業代碼覆蓋率與產業名稱映射率分開統計，未知代碼明確列出；分類完整必須每筆代碼及名稱均可確認。
+- 行情候選清單改以四碼行情候選命名，並將 instrument_type 明確標記 unclassified，避免把四碼候選當成已認證普通股。
+- Security master live smoke 改為單次擷取、匯出 JSON/CSV 快照 artifact，並記錄分類未知及歷史有效日期限制。
+- 修改：`security_master.py`、`test_security_master.py`、`smoke_security_master.py`、`security-master-smoke.yml`、`universe.py`、`test_universe.py`、`DATA_SOURCE_STATUS.md`。
+- 程式與測試已提交；最新 Actions 最終狀態待回讀。PR #1 維持 Draft／Open，未合併、未部署。
+
+- 補強 CI：將官方主檔即時 API 驗收接入既有 PR CI，避免僅存在於 feature branch 的獨立 workflow 無法觸發而形成假驗收；待 PR CI 兩個 jobs 及 artifact 完成後記錄結果。
+
+- Session 003 延伸：完成官方證券種類編碼規則研究及分類器第一版，涵蓋普通股、TDR、特別股、ETF、受益憑證、權證；未知格式維持 unclassified。TWSE 主檔產業代碼 91 的 10 列實際均為 DR/TDR，已改為保留來源原碼但不納入產業代碼。
+- 基準 live 主檔 run `47652737093` 成功（TWSE 1,098 列、TPEx 900 列，artifact `15988768926`）；該 artifact 是分類器擴充前快照，不能作為新版分類器驗收。新 classifier 等最新 CI/live smoke 結果。
+
+### Session 003 最終驗收補記
+
+- 最新驗收 artifact `15989207744`：TWSE 1,098 主檔（普通股 1,088、TDR 10），TPEx 900 主檔（普通股 900）；產業分類適用資料兩市場皆 100% 映射。
+- 2026-12-04 verified ordinary-share universe：上市 1,080、上櫃 865，合計 1,945 檔。已分別列出主檔無有效行情、行情未能確認為普通股及 OHLCV 無效的排除筆數。
+- CI run `47653608450` 的 tests 與 live security-master job 成功；PR CI run `47653613530` 的 tests 與 live-security-master 兩個 jobs 成功，158 tests passed。
+- 本次仍未合併 PR #1、未部署 Production。
+- Session：[Session 003](SESSION_LOGS/2026-12-06-session-003.md)。
+
+## 2026-12-06｜Session 004：歷史證券主檔與產業有效日期
+
+- Session：`docs/SESSION_LOGS/2026-12-06-session-004.md`
+- 官方來源研究與 point-in-time 規格：`docs/POINT_IN_TIME_SECURITY_MASTER_SPEC.md`
+- 新增 migration：`supabase/migrations/202612060002_stock_master_history.sql`（僅 develop，未套用雲端）
+- 新增模組：`src/tw_swing/security_master_history.py`
+- 新增測試：`tests/test_security_master_history.py`
+- PR #1：仍 Draft/Open；head `f8217c32`；CI run 47655174163 執行中，尚待最終結果。
+- 未合併、未部署、未對 Supabase 執行 migration。

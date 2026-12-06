@@ -1,0 +1,33 @@
+name: Official Index History Smoke
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop/mvp-core]
+    paths:
+      - "src/tw_swing/index_history.py"
+      - "src/tw_swing/index_store.py"
+      - "scripts/smoke_index_history.py"
+      - ".github/workflows/index-history-smoke.yml"
+permissions:
+  contents: read
+jobs:
+  smoke-index-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch and parse official daily benchmark indexes
+        env:
+          PYTHONPATH: src
+        run: python scripts/smoke_index_history.py
+      - name: Upload benchmark index evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-index-history-smoke
+          path: artifacts/index_history_smoke.json
+          if-no-files-found: warn
+          retention-days: 14

@@ -1,0 +1,33 @@
+name: TWSE 2330 Corporate Action Audit
+on:
+  push:
+    branches: [develop/mvp-core]
+    paths:
+      - "scripts/audit_twse_corporate_action_sample.py"
+      - ".github/workflows/twse-corporate-action-audit.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit-sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Audit official adjustment factors against historical prices
+        env:
+          PYTHONPATH: src
+        run: |
+          set -o pipefail
+          mkdir -p artifacts
+          python scripts/audit_twse_corporate_action_sample.py | tee artifacts/twse_2330_corporate_action_audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: twse-2330-corporate-action-audit
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14

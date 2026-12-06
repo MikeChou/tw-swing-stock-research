@@ -1,0 +1,43 @@
+name: CI
+on:
+  push:
+    branches: ["main", "develop/**"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+
+  security-master-live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify official TWSE and TPEx security masters
+        env:
+          PYTHONPATH: src
+        run: python scripts/smoke_security_master.py
+      - name: Upload verified security master snapshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: official-security-master-snapshot
+          path: |
+            artifacts/security_master_snapshot.json
+            artifacts/security_master_snapshot.csv
+            artifacts/verified_ordinary_share_universe.json
+            artifacts/verified_ordinary_share_universe.csv
+          if-no-files-found: error
+          retention-days: 14

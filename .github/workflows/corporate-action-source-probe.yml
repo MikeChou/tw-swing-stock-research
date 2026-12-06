@@ -1,0 +1,26 @@
+name: Official Corporate Action Source Probe
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [develop/mvp-core]
+    paths:
+      - "scripts/probe_corporate_action_sources.py"
+      - ".github/workflows/corporate-action-source-probe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  probe-sources:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probe official corporate action APIs
+        env:
+          PYTHONPATH: src
+        run: python scripts/probe_corporate_action_sources.py

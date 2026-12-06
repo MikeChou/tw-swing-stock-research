@@ -1,0 +1,55 @@
+name: Supabase Bounded Sample History Ingestion
+on:
+  push:
+    branches: ["develop/mvp-core"]
+    paths:
+      - "scripts/ingest_sample_history_to_supabase.py"
+      - ".github/workflows/supabase-sample-ingestion.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ingest-bounded-sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch 2330 and 3105 official daily history
+        env:
+          PYTHONPATH: src
+        run: |
+          set -euo pipefail
+          mkdir -p artifacts
+          python scripts/backfill_historical_prices.py \
+            --universe scripts/fixtures/backfill_smoke_universe.csv \
+            --start-month 2023-05 --end-month 2026-12 \
+            --db artifacts/security_history.sqlite \
+            --checkpoint artifacts/security_checkpoint.json \
+            --retries 3 --delay-seconds 0.5 | tee artifacts/security_backfill_console.json
+      - name: Fetch and validate sample benchmark history
+        env:
+          PYTHONPATH: src
+        run: |
+          set -euo pipefail
+          python scripts/backfill_sample_benchmark_history.py | tee artifacts/benchmark_backfill_console.json
+      - name: Upload sample history and verify cloud row counts
+        env:
+          PYTHONPATH: src
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          python scripts/ingest_sample_history_to_supabase.py \
+            --prices-db artifacts/security_history.sqlite \
+            --index-db artifacts/sample_benchmark_history.sqlite \
+            --report artifacts/supabase_sample_ingestion_report.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: supabase-bounded-sample-ingestion
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 30
