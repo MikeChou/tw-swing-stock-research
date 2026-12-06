@@ -167,7 +167,7 @@ def main() -> int:
     # Probe both Gregorian and ROC date representations using GET only.
     candidate_base = "https://www.tpex.org.tw/www/zh-tw/afterTrading/chtm"
     candidates = []
-    for date_value in ("20261204", "1151204"):
+    for date_value in ("20261204", "20251204", "20241204", "20231204"):
         candidate_url = candidate_base + "?" + urllib.parse.urlencode({"date": date_value, "response": "json"})
         result = get(candidate_url)
         item = {k: v for k, v in result.items() if k != "body"}
