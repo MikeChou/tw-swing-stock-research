@@ -90,7 +90,7 @@ class SecurityMasterTests(unittest.TestCase):
         self.assertFalse(result["point_in_time_industry_history"])
 
     def test_official_code_rules_classify_tdr_and_preferred_shares(self):
-        self.assertEqual(classify_instrument_type("TWSE", "9103")[0], "unclassified")
+        self.assertEqual(classify_instrument_type("TWSE", "9103")[0], "TDR")
         self.assertEqual(classify_instrument_type("TWSE", "910322")[0], "TDR")
         self.assertEqual(classify_instrument_type("TWSE", "9201")[0], "TDR")
         self.assertEqual(classify_instrument_type("TPEx", "6123A")[0], "preferred_share")
