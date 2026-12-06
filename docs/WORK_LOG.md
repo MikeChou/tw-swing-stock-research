@@ -200,3 +200,6 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 程式與測試已提交；最新 Actions 最終狀態待回讀。PR #1 維持 Draft／Open，未合併、未部署。
 
 - 補強 CI：將官方主檔即時 API 驗收接入既有 PR CI，避免僅存在於 feature branch 的獨立 workflow 無法觸發而形成假驗收；待 PR CI 兩個 jobs 及 artifact 完成後記錄結果。
+
+- Session 003 延伸：完成官方證券種類編碼規則研究及分類器第一版，涵蓋普通股、TDR、特別股、ETF、受益憑證、權證；未知格式維持 unclassified。TWSE 主檔產業代碼 91 的 10 列實際均為 DR/TDR，已改為保留來源原碼但不納入產業代碼。
+- 基準 live 主檔 run `47652737093` 成功（TWSE 1,098 列、TPEx 900 列，artifact `15988768926`）；該 artifact 是分類器擴充前快照，不能作為新版分類器驗收。新 classifier 等最新 CI/live smoke 結果。
