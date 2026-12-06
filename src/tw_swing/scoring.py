@@ -1,4 +1,5 @@
 from dataclasses import dataclass, asdict
+from math import isfinite
 from typing import Any
 from .indicators import sma, rsi, macd
 
@@ -39,10 +40,13 @@ def score_stock(closes: list[float], volumes: list[float], *, sector_rs20: float
                 dealer_net_20, pe, eps]
     if any(value is None for value in required):
         raise ValueError("missing_required_scoring_input")
-    if any(not isinstance(value, (int, float)) for value in closes + volumes):
-        raise ValueError("non_numeric_price_history")
+    numeric_inputs = closes + volumes + required + ([sector_breadth] if sector_breadth is not None else [])
+    if any(not isinstance(value, (int, float)) or not isfinite(value) for value in numeric_inputs):
+        raise ValueError("non_finite_or_non_numeric_scoring_input")
     if any(value <= 0 for value in closes) or any(value < 0 for value in volumes):
         raise ValueError("invalid_price_or_volume")
+    if sector_breadth is not None and not 0 <= sector_breadth <= 1:
+        raise ValueError("sector_breadth_out_of_range")
 
     flags: list[str] = []
     ma20, ma60 = sma(closes, 20), sma(closes, 60)
@@ -85,9 +89,10 @@ def score_stock(closes: list[float], volumes: list[float], *, sector_rs20: float
     if closes[-1] < recent_high and closes[-2] >= recent_high:
         flags.append("突破後跌回區間／假突破風險")
 
-    total = round(sector_score + fundamental_score + flow_score + technical_score + _clip(risk_score, 15), 2)
+    risk_score = _clip(risk_score, 15)
+    total = round(sector_score + fundamental_score + flow_score + technical_score + risk_score, 2)
     return Score(total, round(sector_score, 2), round(fundamental_score, 2),
-                 round(flow_score, 2), round(technical_score, 2), round(_clip(risk_score, 15), 2),
+                 round(flow_score, 2), round(technical_score, 2), round(risk_score, 2),
                  flags, {"ma20": ma20, "ma60": ma60, "rsi14": rsi14,
                          "macd": macd_values, "volume_ratio20": volume_ratio,
                          "flow5": flow5, "flow20": flow20, "model_version": "0.1-provisional"})
