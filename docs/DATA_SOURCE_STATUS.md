@@ -224,3 +224,12 @@
 - 探勘日期固定為 2026-12-04（已知交易日），只記錄真實回應的 payload 結構、欄位、筆數及樣本，不先假設 parser 欄位。
 - 此工作流程是來源驗證，不會把最新五筆資料誤認為完整歷史資料，也不會把某日空資料補成指數 0。
 - 待 runner artifact 證實兩市場日期參數與欄位後，再建立標準化指數 parser、歷史儲存及 61 交易日覆蓋檢查；在此之前 RS benchmark 仍維持阻擋。
+
+
+## 大盤基準指數真實來源與報酬口徑（2026-12-06）
+
+- GitHub Actions runner 對 2026-12-04 實際探勘 TWSE MI_INDEX、TPEx indexSummary 與 TPEx tpex_index。TWSE MI_INDEX 回傳價格指數及 TWSE 報酬指數表；TPEx indexSummary 回傳上櫃價格指數及報酬指數表；TPEx OpenAPI tpex_index 本次僅回傳 4 列，不能單獨滿足 61 日歷史需求。
+- 真實欄位確認：TWSE 價格表使用「指數／收盤指數」，報酬表使用「報酬指數／收盤指數」；目標列分別為「發行量加權股價指數」與「發行量加權股價報酬指數」。TPEx indexSummary 價格及報酬表分別使用「指數／收市指數」與「報酬指數／收市指數」，目標列均為「櫃買指數」。
+- 個股採後復權價格比較大盤時，benchmark 優先採交易所報酬指數；原始價格指數不冒充報酬指數。
+- 新增指數 parser、來源日期核對、原始來源證據雜湊及單日 runner smoke workflow。待真實 parser smoke 通過後，再接入指數歷史儲存與逐日回補。
+- 本階段來源探勘已成功；parser 的真實 runner smoke 與至少 61 個共同交易日覆蓋仍待驗證，benchmark 尚未接入正式 RS 排名。
