@@ -18,15 +18,17 @@ def validate(market: str, rows: list[dict], expected_symbol: str, expected_indus
     sample = next(row for row in rows if row["symbol"] == expected_symbol)
     if sample["industry_name"] != expected_industry:
         raise RuntimeError(f"{market}: sample industry mismatch: {sample['industry_name']}")
-    code_count = sum(bool(row["industry_code"]) for row in rows)
-    mapped_count = sum(bool(row["industry_name"]) for row in rows)
+    industry_applicable = [row for row in rows if row["instrument_type"] != "TDR"]
+    code_count = sum(bool(row["industry_code"]) for row in industry_applicable)
+    mapped_count = sum(bool(row["industry_name"]) for row in industry_applicable)
     return {
         "market": market,
         "row_count": len(rows),
+        "industry_applicable_count": len(industry_applicable),
         "industry_code_count": code_count,
-        "industry_code_coverage": round(code_count / len(rows), 4),
+        "industry_code_coverage": round(code_count / len(industry_applicable), 4),
         "industry_name_mapped_count": mapped_count,
-        "industry_name_mapping_ratio": round(mapped_count / len(rows), 4),
+        "industry_name_mapping_ratio": round(mapped_count / len(industry_applicable), 4),
         "unknown_industry_codes": sorted({
             row["industry_code"] for row in rows
             if row["industry_code"] and not row["industry_name"]
@@ -46,7 +48,6 @@ def validate(market: str, rows: list[dict], expected_symbol: str, expected_indus
         "source_report_dates": sorted({
             row["source_report_date"] for row in rows if row["source_report_date"]
         }),
-        "instrument_type_classification_complete": False,
         "point_in_time_industry_history": False,
     }
 
