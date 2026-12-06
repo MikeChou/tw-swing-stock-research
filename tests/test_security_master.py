@@ -94,7 +94,13 @@ class SecurityMasterTests(unittest.TestCase):
         self.assertEqual(classify_instrument_type("TWSE", "910322")[0], "TDR")
         self.assertEqual(classify_instrument_type("TWSE", "9201")[0], "TDR")
         self.assertEqual(classify_instrument_type("TPEx", "6123A")[0], "preferred_share")
-        self.assertEqual(classify_instrument_type("TPEx", "6123")[0], "unclassified")
+        self.assertEqual(classify_instrument_type("TPEx", "6123")[0], "ordinary_share")
+        self.assertEqual(classify_instrument_type("TWSE", "2330")[0], "ordinary_share")
+        self.assertEqual(classify_instrument_type("TWSE", "0050")[0], "ETF")
+        self.assertEqual(classify_instrument_type("TWSE", "00679B")[0], "ETF")
+        self.assertEqual(classify_instrument_type("TWSE", "030001")[0], "warrant")
+        self.assertEqual(classify_instrument_type("TPEx", "700001")[0], "warrant")
+        self.assertEqual(classify_instrument_type("TPEx", "6123")[0], "ordinary_share")
 
     def test_twse_tdr_industry_marker_is_not_mapped_as_industry(self):
         row = parse_twse_security_master([{
