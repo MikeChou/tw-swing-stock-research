@@ -1,5 +1,11 @@
 name: Official Index History Backfill
 on:
+  push:
+    branches: [develop/mvp-core]
+    paths:
+      - 'src/tw_swing/index_backfill.py'
+      - 'scripts/backfill_index_history.py'
+      - '.github/workflows/index-history-backfill.yml'
   workflow_dispatch:
     inputs:
       start_date: {description: "Start date YYYY-MM-DD", required: true, default: "2026-12-02"}
