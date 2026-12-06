@@ -181,3 +181,11 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 程式 commit：`7bc99987bd1aa589631005e437deb8bb6890c3db`；測試 commit：`84d9cb47d37b06cda5807118b34bdeb753a1ac3b`；資料來源文件 commit：`9132571d50bc7e876c48a7c8f9869963bfa65a5d`；Session commit：`86c156f7289adeb650dab5a97a4a55492af7b0ef`。
 - CI 單元測試 run `47651626033` 成功。法人／月營收 workflow run `47651626071` 的資料擷取與 artifact 上傳步驟成功，最終狀態待回讀；行情快照 run `47651625995` 當時仍在執行。
 - PR #1 維持 Draft／Open，未合併、未部署 Production。
+
+### Session 002 最終驗收補記
+
+- 官方法人／月營收覆蓋 run `47651626071` 成功；artifact `15988004099` 已實際下載檢查。TWSE 1,343 列及 TPEx 889 列法人資料全數 usable、reconciled，最大分項加總差異均為 0 股。
+- 新增總額核對後的官方行情快照 run `47651625995` 及法人覆蓋 run `47651626071` 均成功；後續最新文件提交觸發的對應官方工作流程當時仍在執行，未列為已成功。
+- 最新文件提交前 CI run `47651697961` 成功；PR 事件 CI run `47651701610` 測試步驟成功。
+- PR #1 仍 Draft／Open／未合併；GitHub 當時回報 mergeable=false，故不進行合併。
+- Session 002 最終驗收補記已同步至 [Session 002](SESSION_LOGS/2026-12-06-session-002.md)。
