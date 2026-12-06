@@ -1,4 +1,5 @@
 """Audit TPEx 3105 official corporate-action factors against historical prices."""
+# The query window is intentionally broad to include every observed sample event.
 from __future__ import annotations
 import json
 from tw_swing.collector import fetch_json
