@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from .collector import fetch_json
+from .industry_codes import INDUSTRY_DICTIONARY_VERSION, industry_name
 
 TWSE_MASTER_URL = "https://openapi.twse.com.tw/v1/opendata/t187ap03_L"
 TPEX_MASTER_URL = "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O"
@@ -54,7 +55,8 @@ def _parse_rows(payload: Any, market: str, endpoint: str, fetched_at: str) -> li
             "company_name": company_name,
             "industry_code": industry_code,
             # The master supplies a numeric code, not a verified label dictionary.
-            "industry_name": None,
+            "industry_name": industry_name(market, industry_code),
+            "industry_dictionary_version": INDUSTRY_DICTIONARY_VERSION,
             "instrument_type": "unclassified",
             "listing_status": "present_in_current_official_master",
             "listing_date": listing_date,
@@ -97,7 +99,7 @@ def collect_security_masters() -> dict:
                 "rows": rows,
                 "industry_code_coverage": sum(bool(row["industry_code"]) for row in rows),
                 "industry_classification_complete": all(row["industry_code"] for row in rows),
-                "industry_name_dictionary_available": False,
+                "industry_name_dictionary_available": True,
                 "effective_history_available": False,
             }
         except Exception as exc:
