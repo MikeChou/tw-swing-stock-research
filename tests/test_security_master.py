@@ -78,8 +78,7 @@ class SecurityMasterTests(unittest.TestCase):
             {"market": "TWSE", "symbol": "1234", "industry_code": "99", "industry_name": None},
             {"market": "TWSE", "symbol": "5678", "industry_code": "24", "industry_name": "半導體業"},
         ]
-        with patch.object(master, "fetch_twse_security_master", return_value=rows), \\
-             patch.object(master, "fetch_tpex_security_master", return_value=rows):
+        with patch.object(master, "fetch_twse_security_master", return_value=rows), patch.object(master, "fetch_tpex_security_master", return_value=rows):
             result = master.collect_security_masters()
         twse = result["markets"]["TWSE"]
         self.assertFalse(twse["industry_classification_complete"])
