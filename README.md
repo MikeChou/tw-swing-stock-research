@@ -15,7 +15,7 @@ Taiwan Stock Swing Trading Research Center
 ## 目前狀態
 目前為 MVP 核心程式骨架。已完成 TWSE／TPEx 官方行情來源、歷史行情擷取與 SQLite 儲存模組；2330（上市）與 3105（上櫃）已完成 2023-05 至 2026-12 的 44 個月、各 876 筆樣本歷史行情，並整合除權息、減資及變更面額三類官方結果來源，已知事件逐筆與前一交易日收盤價核對通過。此為兩檔有限期間樣本驗收，事件歷史完整性仍標記 not_certified。RS 計算已增加硬性認證閘門，未認證個股或基準指數不得進入 RS20／RS60；2026-09-01 至 2026-12-04 的樣本基準指數回補已驗證：上市、上櫃各 64 個共同交易日，價格指數及報酬指數均逐日吻合，缺漏 0、非預期日期 0、失敗 0。此為兩檔樣本交易日驗證，並非全市場交易日曆認證。全市場歷史回補、所有特殊公司行動完整性、完整基本面／法人串接、正式 100 分排名回測及正式部署仍未完成。評分門檻未經歷史驗證，不可視為買進訊號。
 
-## 雲端歷史資料庫\n已建立獨立 Supabase Project（Tokyo／PostgreSQL 17），初始 9 張核心資料表與 RLS 已部署並通過安全檢查；目前資料表仍為空，尚未匯入歷史資料。資料庫架構、階段狀態與驗收標準見 [雲端資料庫建置計畫](docs/CLOUD_DATABASE_PLAN.md)。\n\n## 開發與測試
+## 雲端歷史資料庫\n已建立獨立 Supabase Project（Tokyo／PostgreSQL 17），初始 9 張核心資料表與 RLS 已部署並通過安全檢查；第一批 bounded sample 已上雲：2330、3105 各 876 筆日行情、四組指數合計 256 筆，以及兩筆樣本證券主檔；樣本備份與本地 SQLite 還原演練亦已通過。其餘資料集與全市場歷史回補仍待完成。資料庫架構、階段狀態與驗收標準見 [雲端資料庫建置計畫](docs/CLOUD_DATABASE_PLAN.md)。\n\n## 開發與測試
 ```bash
 python -m unittest discover -s tests -v
 ```
@@ -56,3 +56,9 @@ python scripts/build_observed_universe.py
 ```
 
 輸出為 `artifacts/observed_universe.json` 與 CSV。此清單只代表當日官方行情快照中出現的四碼普通股候選，不是完整證券主檔；不會把當日未出現的股票推定為下市，也不會猜測產業分類。正式證券主檔及產業分類需另外取得並核驗 TWSE、TPEx 官方來源。
+
+
+## 開發紀錄與稽核
+- [開發工作日誌](docs/WORK_LOG.md)：逐筆 Git commit 與主要驗收證據。
+- [資料來源狀態](docs/DATA_SOURCE_STATUS.md)：官方資料來源及欄位驗證紀錄。
+- [評分模型稽核](docs/SCORING_MODEL_AUDIT.md)：模型限制與正式化驗收路線。
