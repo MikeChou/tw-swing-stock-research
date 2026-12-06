@@ -67,7 +67,7 @@ def calculate_relative_strength(stock_rows, benchmark_rows, peer_rows=None):
                 if len(overlap) < MIN_OBSERVATIONS:
                     continue
                 aligned = {day: peer[day] for day in overlap}
-                metrics[str(symbol)] = {h: _period_return(aligned, h) for h in (20,  60)}
+                metrics[str(symbol)] = {f"return_{h}": _period_return(aligned, h) for h in (20, 60)}
             except (ValueError, TypeError):
                 continue
         for horizon in (20, 60):
