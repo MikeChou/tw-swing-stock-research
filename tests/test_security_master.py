@@ -7,31 +7,42 @@ from tw_swing.security_master import (
 
 
 class SecurityMasterTests(unittest.TestCase):
-    def test_twse_maps_official_chinese_fields_and_keeps_market(self):
+    def test_twse_maps_actual_chinese_fields(self):
         rows = parse_twse_security_master([{
             "出表日期": "1151204", "公司代號": "2330", "公司名稱": "台灣積體電路製造股份有限公司",
-            "公司簡稱": "台積電", "產業別": "半導體業", "上市日期": "861009",
+            "公司簡稱": "台積電", "產業別": "24", "上市日期": "861009",
+            "營利事業統一編號": "22099131",
         }], fetched_at="2026-12-06T00:00:00+00:00")
-        self.assertEqual(rows[0]["market"], "TWSE")
-        self.assertEqual(rows[0]["symbol"], "2330")
-        self.assertEqual(rows[0]["industry_name"], "半導體業")
-        self.assertEqual(rows[0]["effective_from"], None)
-        self.assertEqual(rows[0]["source_endpoint"], TWSE_MASTER_URL)
+        row = rows[0]
+        self.assertEqual(row["market"], "TWSE")
+        self.assertEqual(row["symbol"], "2330")
+        self.assertEqual(row["name"], "台積電")
+        self.assertEqual(row["company_name"], "台灣積體電路製造股份有限公司")
+        self.assertEqual(row["industry_code"], "24")
+        self.assertIsNone(row["industry_name"])
+        self.assertEqual(row["listing_date"], "861009")
+        self.assertEqual(row["source_endpoint"], TWSE_MASTER_URL)
 
-    def test_tpex_uses_independent_market_and_endpoint(self):
+    def test_tpex_maps_actual_english_fields(self):
         rows = parse_tpex_security_master([{
-            "公司代號": "3105", "公司名稱": "穩懋半導體股份有限公司", "產業別": "半導體業",
-            "上櫃日期": "960312",
+            "Date": "1151201", "SecuritiesCompanyCode": "6123",
+            "CompanyName": "上奇科技股份有限公司", "CompanyAbbreviation": "上奇",
+            "SecuritiesIndustryCode": "30", "DateOfListing": "0910123",
+            "UnifiedBusinessNo.": "86123456",
         }])
-        self.assertEqual(rows[0]["market"], "TPEx")
-        self.assertEqual(rows[0]["symbol"], "3105")
-        self.assertEqual(rows[0]["source_endpoint"], TPEX_MASTER_URL)
+        row = rows[0]
+        self.assertEqual(row["market"], "TPEx")
+        self.assertEqual(row["symbol"], "6123")
+        self.assertEqual(row["name"], "上奇")
+        self.assertEqual(row["industry_code"], "30")
+        self.assertEqual(row["unified_business_no"], "86123456")
+        self.assertEqual(row["source_endpoint"], TPEX_MASTER_URL)
 
     def test_missing_required_fields_fail_closed(self):
         with self.assertRaisesRegex(ValueError, "company code"):
             parse_twse_security_master([{"公司名稱": "無代碼"}])
         with self.assertRaisesRegex(ValueError, "company name"):
-            parse_tpex_security_master([{"公司代號": "3105"}])
+            parse_tpex_security_master([{"SecuritiesCompanyCode": "3105"}])
 
     def test_empty_or_wrong_payload_fails_closed(self):
         for payload in ([], {}, None):
@@ -45,6 +56,13 @@ class SecurityMasterTests(unittest.TestCase):
         ]
         with self.assertRaisesRegex(ValueError, "duplicate company code"):
             parse_twse_security_master(payload)
+
+    def test_non_numeric_industry_code_is_not_silently_accepted(self):
+        with self.assertRaisesRegex(ValueError, "invalid industry code"):
+            parse_tpex_security_master([{
+                "SecuritiesCompanyCode": "3105", "CompanyName": "穩懋",
+                "SecuritiesIndustryCode": "半導體",
+            }])
 
 
 if __name__ == "__main__":
