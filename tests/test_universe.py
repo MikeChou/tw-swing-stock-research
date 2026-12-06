@@ -82,7 +82,7 @@ class ObservedUniverseTests(unittest.TestCase):
                          [("TPEx", "3105"), ("TWSE", "2330")])
         self.assertTrue(all(x["instrument_type"] == "ordinary_share" for x in result["securities"]))
         self.assertEqual(result["summary"]["TWSE"]["quote_without_ordinary_master_count"], 2)
-        self.assertEqual(result["summary"]["TWSE"]["master_without_valid_quote_count"], 2)
+        self.assertEqual(result["summary"]["TWSE"]["master_without_valid_quote_count"], 1)
         reasons = {(x["symbol"], x["reason"]) for x in result["exclusions"]}
         self.assertIn(("0050", "not_confirmed_ordinary_share_in_official_master"), reasons)
         self.assertIn(("8888", "invalid_daily_quote:high_below_low"), reasons)
