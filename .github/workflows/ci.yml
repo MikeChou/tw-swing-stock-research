@@ -17,3 +17,38 @@ jobs:
           python-version: "3.12"
       - name: Run unit tests
         run: python -m unittest discover -s tests -v
+
+  cloud-maintenance:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop/mvp-core'
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Refresh complete official security master snapshots
+        env:
+          PYTHONPATH: src
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          python scripts/ingest_security_master_to_supabase.py
+      - name: Export Supabase sample and verify local restore
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          python scripts/backup_supabase_sample.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: supabase-cloud-maintenance-evidence
+          path: |
+            artifacts/supabase_security_master_report.json
+            artifacts/supabase_backup/
+          if-no-files-found: warn
+          retention-days: 30
