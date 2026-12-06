@@ -1,6 +1,6 @@
 import os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from tw_swing.universe import build_observed_universe
+from tw_swing.universe import build_observed_universe, build_verified_universe
 
 
 class ObservedUniverseTests(unittest.TestCase):
