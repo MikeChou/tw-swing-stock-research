@@ -246,3 +246,17 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 更新 `docs/HISTORICAL_SECURITY_STATUS_SOURCE_INVENTORY.md`，commit `258a454f6046389a50eb395e449a4d7912bc4b47`；新增 Session 006，commit `8163a4addaddfe692f9edd6acab394aebb8d9066`。
 - 本環境無法直接讀取 TPEx Swagger JSON，容器亦無法解析 TPEx 主機 DNS；因此本次未下載 CSV、未直接呼叫 API、未新增 parser 或測試。下一步應先透過 GitHub Actions runner 執行唯讀 GET 探測，保存 HTTP status、content-type、日期範圍、欄位與 SHA-256 artifact，再進入 parser 開發。
 - PR #1 未合併；Production 未部署；Supabase migration 未執行。
+
+
+## 2026-12-06｜Session 006：TPEx 歷史交易狀態 API 與 CSV 來源驗證（實測補記）
+
+- Session：[Session 006](SESSION_LOGS/2026-12-06-session-006.md)。
+- 新增唯讀探測程式 `scripts/probe_tpex_market_status_sources.py` 及 workflow `.github/workflows/tpex-market-status-source-probe.yml`；只執行公開 GET，不送出表單、不寫入資料庫。
+- 最新 probe run `47663251153` 成功；artifact `15993910332`，SHA-256 `61bc54cfc8fc79d5d1ece4088e8b5de470d1d516ab147f3178c06b76841c4700`，保留至 2026-12-20。
+- 官方 Swagger JSON HTTP 200，476,923 bytes；`tpex_spendi_history` 回傳372筆且本次 Date 欄位均為民國115年；`tpex_cmode` 回傳20筆、資料日2026-12-04；`tpex_spendi_today` 回傳一筆空白列。
+- altered 頁面實際資料路徑 `/www/zh-tw/afterTrading/chtm` 的 date 參數經 2026、2025、2024、2023 四個年度測試均回傳同一個 2026-12-04、20筆資料，故該路徑本次未證明支援歷史日期查詢。
+- T89「新增之變更交易證券」頁面標示自民國109-04-27起提供；本次候選日期區間路徑只回傳 stat-only JSON，尚未取得有效資料。
+- 更新來源盤點文件 commit：`5a89f55c9e9d978cb089bb18b69a412d2b0ee788`；Session 006 實測補記 commit：`02bd13d24218e463eb015e870a4f553b139c2956`。
+- 最新 PR #1 head：`02bd13d24218e463eb015e870a4f553b139c2956`，仍 Draft/Open、未合併，mergeable=false。該 head 的 CI run `47663394412`：tests job 已成功，security-master-live 仍執行中；Official Fundamental and Institutional Coverage run `47663394428`、Official Market Snapshot run `47663394411` 仍執行中，未宣稱整體成功。
+- 尚未成功下載 CSV、尚未建立 parser／跨年度 fixtures、未寫入 Supabase、未合併 PR、未部署 Production。
+- 下一步：查明 T89 日期區間查詢與 CSV 匯出請求格式；若其仍無法提供歷史資料，改由市場公告／官方公告逐筆建立可追溯事件來源，不以快照填補。
