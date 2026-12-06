@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from collections import Counter
 
+from .quality import validate_daily_rows
+
 
 def build_observed_universe(snapshot: dict) -> dict:
     markets = snapshot.get("markets")
@@ -70,6 +72,126 @@ def build_observed_universe(snapshot: dict) -> dict:
         "universe_type": "observed_four_digit_quote_candidates",
         "complete_security_master": False,
         "industry_classification_complete": False,
+        "securities": securities,
+        "summary": summary,
+        "exclusions": exclusions,
+    }
+
+
+def build_verified_universe(snapshot: dict, security_masters: dict) -> dict:
+    """Intersect valid daily quotes with official issuer masters and known ordinary shares."""
+    quote_markets = snapshot.get("markets")
+    master_markets = security_masters.get("markets")
+    if not isinstance(quote_markets, dict) or not isinstance(master_markets, dict):
+        raise ValueError("snapshot_and_security_master_markets_required")
+
+    securities = []
+    exclusions = []
+    summary = {}
+    for market, master_market in (("TWSE", "TWSE"), ("TPEX", "TPEx")):
+        quote_block = quote_markets.get(market)
+        master_block = master_markets.get(master_market)
+        if quote_block is None or master_block is None:
+            raise ValueError(f"{market}: quote and official master are both required")
+        trade_date = quote_block.get("trade_date")
+        if not trade_date:
+            raise ValueError(f"{market}: missing trade_date")
+        master_rows = master_block.get("rows")
+        if not isinstance(master_rows, list) or not master_rows:
+            raise ValueError(f"{market}: official master rows are missing")
+
+        ordinary = {
+            str(row.get("symbol", "")).strip(): row
+            for row in master_rows
+            if row.get("instrument_type") == "ordinary_share"
+        }
+        raw_quotes = quote_block.get("rows")
+        if not isinstance(raw_quotes, list):
+            raise ValueError(f"{market}: quote rows must be a list")
+        validated = validate_daily_rows(raw_quotes, market)
+        valid_quotes = {}
+        for row in validated.accepted:
+            symbol = str(row.get("symbol", "")).strip()
+            if not symbol.isdigit() or len(symbol) != 4:
+                exclusions.append({"market": market, "symbol": symbol or "UNKNOWN",
+                                   "reason": "not_four_digit_quote"})
+                continue
+            if symbol in valid_quotes:
+                raise ValueError(f"{market}: duplicate valid quote for {symbol}")
+            valid_quotes[symbol] = row
+
+        matched = sorted(set(ordinary) & set(valid_quotes))
+        quote_without_master = sorted(set(valid_quotes) - set(ordinary))
+        master_without_quote = sorted(set(ordinary) - set(valid_quotes))
+        for symbol in quote_without_master:
+            exclusions.append({"market": market, "symbol": symbol,
+                               "reason": "not_confirmed_ordinary_share_in_official_master"})
+        for item in validated.excluded:
+            exclusions.append({"market": market, "symbol": item.symbol,
+                               "reason": f"invalid_daily_quote:{item.reason}"})
+
+        for symbol in matched:
+            master = ordinary[symbol]
+            quote = valid_quotes[symbol]
+            if not master.get("industry_code") or not master.get("industry_name"):
+                exclusions.append({"market": market, "symbol": symbol,
+                                   "reason": "missing_verified_industry_classification"})
+                continue
+            securities.append({
+                "market": market,
+                "symbol": symbol,
+                "name": master.get("name") or quote.get("name"),
+                "industry_code": master["industry_code"],
+                "industry_name": master["industry_name"],
+                "industry_dictionary_version": master.get("industry_dictionary_version"),
+                "instrument_type": "ordinary_share",
+                "membership_status": "verified_in_official_master_and_daily_quote",
+                "snapshot_trade_date": trade_date,
+                "open": quote["open"], "high": quote["high"], "low": quote["low"],
+                "close": quote["close"], "volume": quote["volume"],
+                "turnover": quote.get("turnover"),
+                "source": quote.get("source"),
+            })
+        summary[master_market] = {
+            "trade_date": trade_date,
+            "official_master_rows": len(master_rows),
+            "ordinary_share_master_rows": len(ordinary),
+            "valid_daily_quote_rows": len(valid_quotes),
+            "verified_intersection": len(matched) - sum(
+                1 for symbol in matched
+                if not ordinary[symbol].get("industry_code")
+                or not ordinary[symbol].get("industry_name")
+            ),
+            "master_without_valid_quote_count": len(master_without_quote),
+            "quote_without_ordinary_master_count": len(quote_without_master),
+            "invalid_daily_quote_count": len(validated.excluded),
+            "industry_classification_complete": all(
+                row.get("instrument_type") == "TDR"
+                or (row.get("industry_code") and row.get("industry_name"))
+                for row in master_rows
+            ),
+            "instrument_type_classification_complete": all(
+                row.get("instrument_type") != "unclassified" for row in master_rows
+            ),
+        }
+
+    if not securities:
+        raise ValueError("no_verified_ordinary_share_intersection")
+    securities.sort(key=lambda row: (row["market"], row["symbol"]))
+    return {
+        "universe_type": "verified_ordinary_share_snapshot_intersection",
+        "complete_security_master": all(
+            len(master_markets.get(market, {}).get("rows", [])) > 0
+            for market in ("TWSE", "TPEx")
+        ),
+        "instrument_type_classification_complete": all(
+            summary[market]["instrument_type_classification_complete"]
+            for market in ("TWSE", "TPEx")
+        ),
+        "industry_classification_complete": all(
+            summary[market]["industry_classification_complete"]
+            for market in ("TWSE", "TPEx")
+        ),
         "securities": securities,
         "summary": summary,
         "exclusions": exclusions,
