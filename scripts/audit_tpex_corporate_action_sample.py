@@ -1,73 +1,51 @@
-"""Audit TPEx 3105 official corporate-action factors against historical prices."""
-# The query window is intentionally broad to include every observed sample event.
+"""Audit TPEx 3105 official corporate actions across a multi-year price history."""
 from __future__ import annotations
 import json
 from tw_swing.collector import fetch_json
 from tw_swing.historical_prices import fetch_tpex_monthly_history
 from tw_swing.corporate_action_sources import parse_tpex_exright_results
 from tw_swing.corporate_actions import apply_backward_adjustment
+from tw_swing.corporate_action_audit import collect_monthly_prices, audit_official_events
 
-EVENT_URL = "https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ?startDate=2023%2F01%2F01&endDate=2026%2F12%2F06&response=json"
+EVENT_URL = "https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ?startDate=2023%2F06%2F01&endDate=2026%2F12%2F06&response=json"
+SYMBOL = "3105"
+PRICE_START_MONTH = "2023-05"
+PRICE_END_MONTH = "2026-12"
 
 
 def main():
     payload = fetch_json(EVENT_URL)
-    events = [row for row in parse_tpex_exright_results(payload) if row["symbol"] == "3105"]
-    if not events:
-        raise SystemExit("No TPEx 3105 official corporate-action events returned")
-
-    audited, prices = [], []
-    for event in events:
-        month = event["effective_date"][:7]
-        month_rows = fetch_tpex_monthly_history("3105", month)
-        prices.extend(month_rows)
-        prior = [row for row in month_rows if row["trade_date"] < event["effective_date"]]
-        if not prior:
-            raise SystemExit(f"Missing prior TPEx 3105 daily price for {event['effective_date']}")
-        prior_row = prior[-1]
-        market_close = float(prior_row["close"])
-        official_previous = float(event["previous_close"])
-        difference = abs(market_close - official_previous)
-        if difference > 0.011:
-            raise SystemExit(
-                f"Previous-close mismatch {event['effective_date']}: "
-                f"daily={market_close}, TPEx={official_previous}"
-            )
-        audited.append({
-            "market": "TPEx", "symbol": "3105",
-            "effective_date": event["effective_date"],
-            "previous_trade_date": prior_row["trade_date"],
-            "daily_close": market_close,
-            "official_previous_close": official_previous,
-            "official_reference_price": event["reference_price"],
-            "adjustment_factor": event["adjustment_factor"],
-            "previous_close_difference": difference,
-            "event_kind": event["event_kind"],
-            "validation": "passed",
-        })
-
-    unique_prices = {row["trade_date"]: row for row in prices}
-    ordered_prices = [unique_prices[key] for key in sorted(unique_prices)]
-    adjusted = apply_backward_adjustment(ordered_prices, events)
+    events = [row for row in parse_tpex_exright_results(payload)
+              if row["symbol"] == SYMBOL and row["effective_date"] >= "2023-06-01"]
+    prices = collect_monthly_prices(fetch_tpex_monthly_history, SYMBOL,
+                                    PRICE_START_MONTH, PRICE_END_MONTH)
+    audited = audit_official_events(events, prices, SYMBOL, "TPEx")
+    adjusted = apply_backward_adjustment(prices, events)
     summary = {
-        "source": EVENT_URL,
-        "symbol": "3105",
-        "event_count": len(audited),
-        "events": audited,
-        "raw_price_rows": len(ordered_prices),
-        "adjusted_price_rows": len(adjusted),
-        "price_range": [ordered_prices[0]["trade_date"], ordered_prices[-1]["trade_date"]],
-        "adjusted_rows_before_first_event": sum(
-            row["adjustment_factor"] != 1.0 for row in adjusted
-        ),
+        "market": "TPEx", "symbol": SYMBOL,
+        "event_source": EVENT_URL,
+        "event_query_range": ["2023-06-01", "2026-12-06"],
+        "price_month_range": [PRICE_START_MONTH, PRICE_END_MONTH],
+        "event_count": len(audited), "events": audited,
+        "raw_price_rows": len(prices), "adjusted_price_rows": len(adjusted),
+        "price_range": [prices[0]["trade_date"], prices[-1]["trade_date"]],
+        "monthly_coverage": len({row["source_period"] for row in prices}),
+        "price_history": [{
+            "trade_date": row["trade_date"], "raw_close": row["raw_close"],
+            "adjustment_factor": row["adjustment_factor"],
+            "adjusted_close": row["adjusted_close"],
+        } for row in adjusted],
         "event_history_completeness": "not_certified",
         "limitations": [
-            "This audit covers only TPEx ex-right/ex-dividend calculation results.",
-            "Capital-reduction and other special corporate-action sources require separate reconciliation.",
-            "This sample does not certify full-market adjusted prices or RS readiness."
+            "TPEx exDailyQ verifies ex-right/ex-dividend reference prices only.",
+            "Capital reductions, stock splits, mergers and other special events require separate official-source reconciliation.",
+            "This bounded 3105 history is not a certification for all historical periods or other securities.",
+            "Do not enable full-market RS ranking from this sample audit alone."
         ],
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
+    if len(audited) != len(events) or any(row["validation"] != "passed" for row in audited):
+        raise SystemExit("TPEx 3105 corporate-action audit failed")
 
 
 if __name__ == "__main__":
