@@ -35,7 +35,8 @@ def _parse_rows(payload: Any, market: str, endpoint: str, fetched_at: str) -> li
         symbol = _value(row, "公司代號", "SecuritiesCompanyCode")
         company_name = _value(row, "公司名稱", "CompanyName")
         short_name = _value(row, "公司簡稱", "CompanyAbbreviation")
-        industry_code = _value(row, "產業別", "SecuritiesIndustryCode")
+        industry_code_raw = _value(row, "產業別", "SecuritiesIndustryCode")
+        industry_code = industry_code_raw.zfill(2) if industry_code_raw and industry_code_raw.isdigit() else industry_code_raw
         report_date = _value(row, "出表日期", "Date")
         listing_date = _value(row, "上市日期", "上櫃日期", "DateOfListing")
         business_no = _value(row, "營利事業統一編號", "UnifiedBusinessNo.")
@@ -98,8 +99,22 @@ def collect_security_masters() -> dict:
                 "row_count": len(rows),
                 "rows": rows,
                 "industry_code_coverage": sum(bool(row["industry_code"]) for row in rows),
-                "industry_classification_complete": all(row["industry_code"] for row in rows),
-                "industry_name_dictionary_available": True,
+                "industry_code_coverage_ratio": round(
+                    sum(bool(row["industry_code"]) for row in rows) / len(rows), 4
+                ),
+                "industry_name_mapped_count": sum(bool(row["industry_name"]) for row in rows),
+                "industry_name_mapping_ratio": round(
+                    sum(bool(row["industry_name"]) for row in rows) / len(rows), 4
+                ),
+                "unknown_industry_codes": sorted({
+                    row["industry_code"] for row in rows
+                    if row["industry_code"] and not row["industry_name"]
+                }),
+                "industry_classification_complete": all(
+                    row["industry_code"] and row["industry_name"] for row in rows
+                ),
+                "industry_name_dictionary_available": any(row["industry_name"] for row in rows),
+                "instrument_type_classification_complete": False,
                 "effective_history_available": False,
             }
         except Exception as exc:
@@ -110,4 +125,5 @@ def collect_security_masters() -> dict:
         "errors": errors,
         "complete_security_master": len(results) == 2,
         "point_in_time_industry_history": False,
+        "instrument_type_classification_complete": False,
     }
