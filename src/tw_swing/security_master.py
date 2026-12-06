@@ -26,7 +26,7 @@ def classify_instrument_type(market: str, symbol: str) -> tuple[str, str]:
     if market == "TWSE":
         # TWSE code rules: 91xxxx TDR; legacy 9201-9299 TDR codes remain.
         if (len(code) == 6 and code.startswith("91") and code.isdigit()) or (
-            len(code) == 4 and code.isdigit() and 9201 <= int(code) <= 9299
+            len(code) == 4 and code.isdigit() and 9101 <= int(code) <= 9299
         ):
             return "TDR", "classified_by_twse_official_security_code_rule"
     elif market == "TPEx":
