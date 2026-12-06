@@ -18,6 +18,9 @@ SOURCES = {
     "tpex_etf_split": "https://www.tpex.org.tw/www/zh-tw/bulletin/etfSplitRslt?startDate=2023%2F06%2F01&endDate=2026%2F12%2F06&response=json",
     "tpex_etf_reverse_split": "https://www.tpex.org.tw/www/zh-tw/bulletin/etfRvsRslt?startDate=2023%2F06%2F01&endDate=2026%2F12%2F06&response=json",
     "twse_par_value_change": "https://www.twse.com.tw/rwd/zh/announcement/change/TWTB8U?startDate=20230601&endDate=20261206&response=json",
+    "twse_par_value_change_short_path": "https://www.twse.com.tw/rwd/zh/change/TWTB8U?startDate=20230601&endDate=20261206&response=json",
+    "twse_par_value_change_legacy": "https://www.twse.com.tw/exchangeReport/TWTB8U?startDate=20230601&endDate=20261206&response=json",
+    "twse_par_value_change_announcement": "https://www.twse.com.tw/rwd/zh/announcement/TWTB8U?startDate=20230601&endDate=20261206&response=json",
     "tpex_par_value_change": "https://www.tpex.org.tw/www/zh-tw/bulletin/pvChgRslt?startDate=2023%2F06%2F01&endDate=2026%2F12%2F06&response=json",
 }
 
