@@ -128,14 +128,14 @@ def build_verified_universe(snapshot: dict, security_masters: dict) -> dict:
             exclusions.append({"market": normalized_market, "symbol": symbol,
                                "reason": "not_confirmed_ordinary_share_in_official_master"})
         for item in validated.excluded:
-            exclusions.append({"market": market, "symbol": item.symbol,
+            exclusions.append({"market": normalized_market, "symbol": item.symbol,
                                "reason": f"invalid_daily_quote:{item.reason}"})
 
         for symbol in matched:
             master = ordinary[symbol]
             quote = valid_quotes[symbol]
             if not master.get("industry_code") or not master.get("industry_name"):
-                exclusions.append({"market": market, "symbol": symbol,
+                exclusions.append({"market": normalized_market, "symbol": symbol,
                                    "reason": "missing_verified_industry_classification"})
                 continue
             securities.append({
