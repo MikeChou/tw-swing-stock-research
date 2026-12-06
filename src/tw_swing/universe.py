@@ -109,14 +109,16 @@ def build_verified_universe(snapshot: dict, security_masters: dict) -> dict:
         raw_quotes = quote_block.get("rows")
         if not isinstance(raw_quotes, list):
             raise ValueError(f"{market}: quote rows must be a list")
-        validated = validate_daily_rows(raw_quotes, normalized_market)
+        four_digit_quotes = [
+            row for row in raw_quotes
+            if str(row.get("symbol", "")).strip().isdigit()
+            and len(str(row.get("symbol", "")).strip()) == 4
+        ]
+        non_four_digit_quote_count = len(raw_quotes) - len(four_digit_quotes)
+        validated = validate_daily_rows(four_digit_quotes, normalized_market)
         valid_quotes = {}
         for row in validated.accepted:
             symbol = str(row.get("symbol", "")).strip()
-            if not symbol.isdigit() or len(symbol) != 4:
-                exclusions.append({"market": normalized_market, "symbol": symbol or "UNKNOWN",
-                                   "reason": "not_four_digit_quote"})
-                continue
             if symbol in valid_quotes:
                 raise ValueError(f"{market}: duplicate valid quote for {symbol}")
             valid_quotes[symbol] = row
@@ -151,12 +153,18 @@ def build_verified_universe(snapshot: dict, security_masters: dict) -> dict:
                 "open": quote["open"], "high": quote["high"], "low": quote["low"],
                 "close": quote["close"], "volume": quote["volume"],
                 "turnover": quote.get("turnover"),
-                "source": quote.get("source"),
+                "source": quote.get("source") or (
+                    "TWSE_STOCK_DAY_ALL" if normalized_market == "TWSE"
+                    else "TPEx_tpex_mainboard_daily_close_quotes"
+                ),
             })
         summary[master_market] = {
             "trade_date": trade_date,
             "official_master_rows": len(master_rows),
             "ordinary_share_master_rows": len(ordinary),
+            "raw_daily_quote_rows": len(raw_quotes),
+            "four_digit_quote_candidate_rows": len(four_digit_quotes),
+            "non_four_digit_quote_rows": non_four_digit_quote_count,
             "valid_daily_quote_rows": len(valid_quotes),
             "verified_intersection": len(matched) - sum(
                 1 for symbol in matched
