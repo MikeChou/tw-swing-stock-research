@@ -383,3 +383,14 @@
 - 新增 reconciliation_difference、reconciled 欄位供稽核；缺少總額、缺少任一分項及總額不一致均有獨立測試。
 - 月營收最新一期快照仍保留缺年增率個股的排除狀態，不將缺值補零；上市 4 檔、上櫃 5 檔樣本缺年增率。該來源仍明確標示 latest_period_only_no_point_in_time_history。
 - 本次程式與測試已提交至 develop/mvp-core；CI 單元測試 run 47651626033 成功。最新官方法人／月營收覆蓋 workflow run 47651626071 及行情快照 run 47651625995 當時仍執行中，待完成後再記錄最終結果。
+
+## 全市場證券主檔與產業分類工程補強（2026-12-06）
+
+- 上市官方公司主檔端點：`https://openapi.twse.com.tw/v1/opendata/t187ap03_L`；上櫃官方公司主檔端點：`https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O`。兩市場各自抓取、保留原始市場代碼及來源。
+- 更正前文舊紀錄：目前 parser 已將已知產業代碼映射成市場別產業名稱；但字典未知代碼仍為空值。過去文件稱「industry_name 暫留空」已不符合目前程式狀態。
+- 新增產業代碼補零正規化（例如 2 → 02），並將「有產業代碼」與「成功映射產業名稱」分開統計；未知代碼清單會明確列出，不再把字典可用性一律回報為 True。
+- `industry_classification_complete` 現在必須每筆同時具有代碼及已映射名稱；另列出代碼覆蓋率、名稱映射率、未知代碼。
+- 證券種類仍明確維持 `unclassified`。公司主檔與四碼行情候選清單都不足以單獨證明某一代碼是普通股；ETF、權證、TDR、特別股及其他商品的官方目錄交叉比對尚未完成。
+- 修正行情候選清單名稱及狀態：改為 `observed_four_digit_quote_candidates`，個股標記為 `observed_four_digit_quote_candidate_unclassified`，不得再誤讀成已確認普通股。
+- 官方證券主檔 smoke workflow 現在會把當次上市／上櫃主檔 JSON 與 CSV 一併保存成 artifact（14 天），並輸出產業代碼覆蓋、名稱映射、未知代碼及未完成分類聲明。
+- 尚未建立歷史有效日期版本；目前的產業分類只代表目前官方主檔快照，不可回填為過去產業分類用於歷史回測。
