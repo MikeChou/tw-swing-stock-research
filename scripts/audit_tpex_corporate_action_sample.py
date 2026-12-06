@@ -5,7 +5,7 @@ from tw_swing.collector import fetch_json
 from tw_swing.historical_prices import fetch_tpex_monthly_history
 from tw_swing.corporate_action_sources import parse_tpex_exright_results, parse_tpex_capital_reduction_results
 from tw_swing.corporate_actions import apply_backward_adjustment
-from tw_swing.corporate_action_audit import collect_monthly_prices, audit_official_events
+from tw_swing.corporate_action_audit import collect_monthly_prices, audit_official_events, retry_transient
 
 EVENT_URL = "https://www.tpex.org.tw/www/zh-tw/bulletin/exDailyQ?startDate=2023%2F06%2F01&endDate=2026%2F12%2F06&response=json"
 REDUCTION_URL = "https://www.tpex.org.tw/www/zh-tw/bulletin/revivt?startDate=2023%2F06%2F01&endDate=2026%2F12%2F06&response=json"
@@ -15,14 +15,14 @@ PRICE_END_MONTH = "2026-12"
 
 
 def main():
-    payload = fetch_json(EVENT_URL)
+    payload = retry_transient(lambda: fetch_json(EVENT_URL))
     ex_right_events = [row for row in parse_tpex_exright_results(payload)
                        if row["symbol"] == SYMBOL and row["effective_date"] >= "2023-06-01"]
-    reduction_payload = fetch_json(REDUCTION_URL)
+    reduction_payload = retry_transient(lambda: fetch_json(REDUCTION_URL))
     reduction_events = [row for row in parse_tpex_capital_reduction_results(reduction_payload)
                         if row["symbol"] == SYMBOL and row["effective_date"] >= "2023-06-01"]
     events = ex_right_events + reduction_events
-    prices = collect_monthly_prices(fetch_tpex_monthly_history, SYMBOL,
+    prices = collect_monthly_prices(lambda symbol, month: retry_transient(\n        lambda: fetch_tpex_monthly_history(symbol, month)), SYMBOL,
                                     PRICE_START_MONTH, PRICE_END_MONTH)
     audited = audit_official_events(events, prices, SYMBOL, "TPEx")
     adjusted = apply_backward_adjustment(prices, events)
