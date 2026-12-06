@@ -171,3 +171,13 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 若前次 Session 無法取得，明確揭露並查找索引，不得虛構連結。
 - 每次工作結束更新 Session 與本日誌，將本次 Session 連結留給下一個新對話。
 - 規範已同步至 README 與 DECISION_LOG；本次操作證據與驗收結果見 Session 001 的追加紀錄及後續 commit。
+
+## 10. Session 002｜法人籌碼資料總額一致性品質閘門（2026-12-06）
+
+- Session 紀錄：[Session 002](SESSION_LOGS/2026-12-06-session-002.md)。
+- 依官方覆蓋 artifact（run `47648948223`，資料日 2026-12-04）核對上市法人 1,343 列、上櫃法人 889 列；兩市場樣本外資、投信、自營商分項加總均與官方三大法人總額一致。
+- 月營收上市 1,091 列（1,087 usable）、上櫃 898 列（893 usable）；9 檔缺年增率者維持排除，不補零。資料仍僅為最新一期快照，不具備歷史 point-in-time 可用性。
+- 新增法人資料總額一致性閘門：分項或官方總額缺漏、或合計差異超過 1 股時，該檔標記 unusable 並記錄 quality_issue。
+- 程式 commit：`7bc99987bd1aa589631005e437deb8bb6890c3db`；測試 commit：`84d9cb47d37b06cda5807118b34bdeb753a1ac3b`；資料來源文件 commit：`9132571d50bc7e876c48a7c8f9869963bfa65a5d`；Session commit：`86c156f7289adeb650dab5a97a4a55492af7b0ef`。
+- CI 單元測試 run `47651626033` 成功。法人／月營收 workflow run `47651626071` 的資料擷取與 artifact 上傳步驟成功，最終狀態待回讀；行情快照 run `47651625995` 當時仍在執行。
+- PR #1 維持 Draft／Open，未合併、未部署 Production。
