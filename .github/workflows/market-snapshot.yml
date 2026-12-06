@@ -1,5 +1,7 @@
 name: Official Market Snapshot
 on:
+  push:
+    branches: ["develop/**"]
   workflow_dispatch:
   schedule:
     - cron: "30 10 * * 1-5"
