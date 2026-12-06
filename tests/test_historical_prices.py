@@ -33,6 +33,14 @@ class HistoricalPriceTests(unittest.TestCase):
         }
         self.assertEqual(parse_twse_stock_day(payload, "2330", "2026-12"), [])
 
+    def test_compact_roc_date_and_leading_spaces(self):
+        payload = {
+            "stat": "OK", "fields": FIELDS,
+            "data": [[" 1151202 ", "2", "2", "2", "2", "2", "2", "0", "1", ""]]
+        }
+        rows = parse_twse_stock_day(payload, "2330", "2026-12")
+        self.assertEqual(rows[0]["trade_date"], "2026-12-02")
+
     def test_missing_columns_fail_closed(self):
         with self.assertRaisesRegex(ValueError, "missing columns"):
             parse_twse_stock_day({"stat": "OK", "fields": ["日期"], "data": []}, "2330", "2026-12")
