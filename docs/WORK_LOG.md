@@ -260,3 +260,12 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 最新 PR #1 head：`02bd13d24218e463eb015e870a4f553b139c2956`，仍 Draft/Open、未合併，mergeable=false。該 head 的 CI run `47663394412`：tests job 已成功，security-master-live 仍執行中；Official Fundamental and Institutional Coverage run `47663394428`、Official Market Snapshot run `47663394411` 仍執行中，未宣稱整體成功。
 - 尚未成功下載 CSV、尚未建立 parser／跨年度 fixtures、未寫入 Supabase、未合併 PR、未部署 Production。
 - 下一步：查明 T89 日期區間查詢與 CSV 匯出請求格式；若其仍無法提供歷史資料，改由市場公告／官方公告逐筆建立可追溯事件來源，不以快照填補。
+
+
+### Session 006 文件校正與最新驗收狀態
+
+- 來源盤點文件已補正為實際探測結果，commit `2888f3fa88d4910ab7c530484c2438c44fcdf52d`；不再保留「尚未直接請求 API」的過時描述。
+- T89 日期區間探測 workflow run `47663251153` 成功，artifact `15993910332`；該候選請求回傳 stat-only JSON，尚不可用。
+- 最新 PR #1 head 為 `2888f3fa88d4910ab7c530484c2438c44fcdf52d`，PR 仍 Draft/Open、未合併，mergeable=false。
+- 最新 head 的 CI run `47663487638`：tests job completed/success；security-master-live 尚在執行。Official Fundamental and Institutional Coverage run `47663487635`、Official Market Snapshot run `47663487610` 尚在執行，最終結果待回讀。
+- 本 Session 僅完成官方來源探測工具及規格文件；CSV下載、parser、跨年度資料驗收仍未完成。
