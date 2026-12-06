@@ -198,3 +198,5 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - Security master live smoke 改為單次擷取、匯出 JSON/CSV 快照 artifact，並記錄分類未知及歷史有效日期限制。
 - 修改：`security_master.py`、`test_security_master.py`、`smoke_security_master.py`、`security-master-smoke.yml`、`universe.py`、`test_universe.py`、`DATA_SOURCE_STATUS.md`。
 - 程式與測試已提交；最新 Actions 最終狀態待回讀。PR #1 維持 Draft／Open，未合併、未部署。
+
+- 補強 CI：將官方主檔即時 API 驗收接入既有 PR CI，避免僅存在於 feature branch 的獨立 workflow 無法觸發而形成假驗收；待 PR CI 兩個 jobs 及 artifact 完成後記錄結果。
