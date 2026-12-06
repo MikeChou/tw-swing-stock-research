@@ -37,5 +37,7 @@ jobs:
           path: |
             artifacts/security_master_snapshot.json
             artifacts/security_master_snapshot.csv
+            artifacts/verified_ordinary_share_universe.json
+            artifacts/verified_ordinary_share_universe.csv
           if-no-files-found: error
           retention-days: 14
