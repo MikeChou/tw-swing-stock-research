@@ -22,7 +22,7 @@ class SecurityMasterTests(unittest.TestCase):
         self.assertEqual(row["industry_name"], "半導體業")
         self.assertEqual(row["listing_date"], "861009")
         self.assertEqual(row["source_endpoint"], TWSE_MASTER_URL)
-        self.assertEqual(row["instrument_type"], "unclassified")
+        self.assertEqual(row["instrument_type"], "ordinary_share")
 
     def test_tpex_maps_actual_english_fields(self):
         rows = parse_tpex_security_master([{
