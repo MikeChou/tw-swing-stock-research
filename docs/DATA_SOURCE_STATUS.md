@@ -330,3 +330,12 @@
 - TPEx 3105 多年度真實 runner run #3（ID 47637801833）成功：相同 44 個月、876 筆日行情、3 筆官方公司行動事件；3 筆事件價差均為 0.00 元。Artifact ID 15981918877。
 - 兩份 artifact 均輸出每日 `raw_close`、`adjustment_factor`、`adjusted_close`；歷史日期範圍為 2023-05-02 至 2026-12-04。Artifacts 僅保留 14 天，並非正式持久化資料庫。
 - 這次通過的是「已查得官方除權息事件的價格因子交叉驗證」，不是公司行動全集完整性認證。`event_history_completeness` 仍為 `not_certified`，因 TWSE TWT49U 與 TPEx exDailyQ 尚未涵蓋/排除所有減資、分割、合併及特殊分配事件；正式 RS20/RS60 仍維持阻擋。
+
+
+## RS 歷史認證硬性閘門（2026-12-06）
+
+- 修正 RS 計算器先前只檢查價格標記與 61 筆觀測，未檢查公司行動歷史完整性及基準指數歷史認證的缺口。
+- 個股序列現在必須逐列帶有 `event_history_completeness=certified`；基準指數序列必須逐列帶有 `benchmark_history_completeness=certified`。欄位缺漏或值非 certified 均阻擋計算。
+- 同儕個股也必須通過公司行動歷史認證；不合格同儕只排除，不補零。
+- 現有 2330／3105 多年度樣本雖已完成已知除權息事件的官方參考價核對，但仍標記 `not_certified`，因此無法誤入正式 RS。
+- CI #272 成功，132 tests passed；新增測試明確驗證未認證個股與基準序列都會被 RS 計算器拒絕。
