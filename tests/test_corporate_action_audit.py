@@ -30,6 +30,15 @@ class CorporateActionAuditTests(unittest.TestCase):
         self.assertEqual(result[0]["validation"], "passed")
         self.assertAlmostEqual(result[0]["adjustment_factor"], 0.98)
 
+    def test_different_event_types_on_same_date_are_both_validated(self):
+        prices = [{"trade_date": "2024-01-31", "close": 100.0}]
+        events = [
+            {"market": "TWSE", "symbol": "2330", "effective_date": "2024-02-01",
+             "event_type": "ex_right_dividend", "previous_close": 100.0, "reference_price": 99.0},
+            {"market": "TWSE", "symbol": "2330", "effective_date": "2024-02-01",
+             "event_type": "capital_reduction", "previous_close": 100.0, "reference_price": 101.0},
+        ]
+        self.assertEqual(len(audit_official_events(events, prices, "2330", "TWSE")), 2)
     def test_audit_fails_closed_on_price_mismatch(self):
         prices = [{"trade_date": "2024-01-31", "close": 99.0}]
         events = [{"market": "TPEx", "symbol": "3105", "effective_date": "2024-02-01",
