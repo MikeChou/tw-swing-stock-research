@@ -7,6 +7,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from tw_swing.security_master import fetch_twse_security_master, fetch_tpex_security_master
+from tw_swing.collector import collect_latest
+from tw_swing.universe import build_verified_universe
 
 
 def validate(market: str, rows: list[dict], expected_symbol: str, expected_industry: str) -> dict:
@@ -70,6 +72,18 @@ def main() -> None:
         row["instrument_type"] != "unclassified"
         for market_rows in masters["markets"].values() for row in market_rows
     )
+    quote_snapshot = collect_latest()
+    if quote_snapshot.get("errors") or not all(
+        market in quote_snapshot.get("markets", {}) for market in ("TWSE", "TPEX")
+    ):
+        raise RuntimeError(f"daily quote snapshot incomplete: {quote_snapshot.get('errors')}")
+    verified = build_verified_universe(quote_snapshot, masters)
+    masters["verified_universe_summary"] = {
+        "universe_type": verified["universe_type"],
+        "security_count": len(verified["securities"]),
+        "summary": verified["summary"],
+        "exclusion_count": len(verified["exclusions"]),
+    }
     artifacts = Path("artifacts")
     artifacts.mkdir(exist_ok=True)
     (artifacts / "security_master_snapshot.json").write_text(
@@ -89,9 +103,24 @@ def main() -> None:
         writer.writeheader()
         for market in ("TWSE", "TPEx"):
             writer.writerows(masters["markets"][market])
+    verified_fields = [
+        "market", "symbol", "name", "industry_code", "industry_name",
+        "industry_dictionary_version", "instrument_type", "membership_status",
+        "snapshot_trade_date", "open", "high", "low", "close", "volume", "turnover", "source",
+    ]
+    with (artifacts / "verified_ordinary_share_universe.csv").open(
+        "w", newline="", encoding="utf-8-sig"
+    ) as handle:
+        writer = csv.DictWriter(handle, fieldnames=verified_fields)
+        writer.writeheader()
+        writer.writerows(verified["securities"])
+    (artifacts / "verified_ordinary_share_universe.json").write_text(
+        json.dumps(verified, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print(json.dumps({
         "status": "passed",
         "markets": result,
+        "verified_universe": masters["verified_universe_summary"],
         "instrument_type_classification_complete": all(
             row["instrument_type"] != "unclassified"
             for market_rows in masters["markets"].values() for row in market_rows
@@ -100,6 +129,8 @@ def main() -> None:
         "outputs": [
             "artifacts/security_master_snapshot.json",
             "artifacts/security_master_snapshot.csv",
+            "artifacts/verified_ordinary_share_universe.json",
+            "artifacts/verified_ordinary_share_universe.csv",
         ],
     }, ensure_ascii=False, indent=2))
 
