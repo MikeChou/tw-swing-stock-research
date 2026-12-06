@@ -96,13 +96,33 @@ def _normalize_flow(row: dict, market: str) -> dict | None:
     trust = _pick_number(row, trust_aliases)
     dealer = _pick_number(row, dealer_aliases)
     total = _pick_number(row, total_aliases)
-    if foreign is None and trust is None and dealer is None:
-        return {"market": market, "symbol": str(symbol).strip(), "usable": False, "raw": row}
+    components = (foreign, trust, dealer)
+    components_present = all(value is not None for value in components)
+    total_present = total is not None
+    reconciliation_difference = (
+        foreign + trust + dealer - total
+        if components_present and total_present else None
+    )
+    reconciled = (
+        reconciliation_difference is not None
+        and abs(reconciliation_difference) <= 1
+    )
+    quality_issue = None
+    if not components_present:
+        quality_issue = "missing_institution_component"
+    elif not total_present:
+        quality_issue = "missing_official_total"
+    elif not reconciled:
+        quality_issue = "institution_total_mismatch"
+
     return {
         "market": market, "symbol": str(symbol).strip(),
         "foreign_net": foreign, "trust_net": trust, "dealer_net": dealer,
         "total_net": total,
-        "usable": all(v is not None for v in (foreign, trust, dealer)),
+        "reconciliation_difference": reconciliation_difference,
+        "reconciled": reconciled,
+        "usable": quality_issue is None,
+        "quality_issue": quality_issue,
     }
 
 
