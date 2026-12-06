@@ -70,6 +70,8 @@ python scripts/build_observed_universe.py
 
 ## 專案紀錄制度
 
+**新對話啟動交接規則（正式生效）**：每次開啟新的工作對話，開場必須列出本次對話流水號、前一工作階段最後一份 Session Log 的直接連結、前次完成／未完成狀態，以及本次承接任務。開始實際開發前，先讀取該 Session Log，並核對 Git 分支與最新 commit、PR、GitHub Actions 執行結果及工作目錄／檔案現況；不得只依賴舊摘要或假設前次狀態仍未改變。若找不到前次 Session Log，須明確說明並先補查可用紀錄，不得捏造連結。每次工作階段結束時，新增本次 Session Log、更新 WORK_LOG 索引，並在交接摘要中提供該紀錄的直接連結。
+
 自 2026-12-06 起，採用三層紀錄制度：
 1. [Session 工作紀錄](docs/SESSION_LOGS/)：逐次記錄工作階段目標、可驗證操作、變更、測試、錯誤修正及交接事項。
 2. [總工作日誌](docs/WORK_LOG.md)：彙整各 Session、主要成果與證據索引。
