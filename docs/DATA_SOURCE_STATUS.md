@@ -375,3 +375,11 @@
 - 每個市場的價格指數與報酬指數分開擷取，保留來源 payload hash、checkpoint、失敗原因及 SQLite artifact；回補後逐日比對 benchmark 日期集合與樣本個股交易日集合。
 - 新增測試涵蓋上市/上櫃獨立日期、週末/重複日期拒絕、checkpoint 續跑及錯誤隔離；CI #350、#352、#354、#355 已成功。
 - GitHub Actions Sample Benchmark History Backfill run #2（ID 47638901221）正在執行；run #1 是 workflow artifact 目錄修正前的重複測試，不作為驗收依據。尚未取得最終 benchmark artifact，故目前仍不得標示 61 日覆蓋完成。
+
+## 法人資料總額一致性閘門（2026-12-06）
+
+- 針對最新官方覆蓋 artifact（資料日 2026-12-04，run 47648948223）檢查：TWSE 1,343 列、TPEx 889 列；兩市場樣本的外資、投信、自營商淨額合計均與官方三大法人總額一致。
+- 新增逐檔品質條件：外資、投信、自營商三個分項及官方總額均須存在，且三分項加總與官方總額差異不得超過 1 股；否則該檔標示 unusable，附上具體 quality_issue，不得進入後續評分。
+- 新增 reconciliation_difference、reconciled 欄位供稽核；缺少總額、缺少任一分項及總額不一致均有獨立測試。
+- 月營收最新一期快照仍保留缺年增率個股的排除狀態，不將缺值補零；上市 4 檔、上櫃 5 檔樣本缺年增率。該來源仍明確標示 latest_period_only_no_point_in_time_history。
+- 本次程式與測試已提交至 develop/mvp-core；CI 單元測試 run 47651626033 成功。最新官方法人／月營收覆蓋 workflow run 47651626071 及行情快照 run 47651625995 當時仍執行中，待完成後再記錄最終結果。
