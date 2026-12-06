@@ -61,6 +61,7 @@ def parse_twse_exright_results(payload: Any) -> list[dict]:
             "adjustment_factor": reference / previous,
             "source_endpoint": "https://www.twse.com.tw/rwd/zh/exRight/TWT49U",
             "source_record_type": "official_daily_result",
+            "raw_source_record": dict(zip(fields, row)),
         })
     return parsed
 
@@ -92,5 +93,6 @@ def parse_tpex_exright_prepost(payload: Any) -> list[dict]:
             "previous_close": None, "reference_price": None,
             "source_endpoint": "https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost",
             "source_record_type": "official_upcoming_schedule",
+            "raw_source_record": dict(row),
         })
     return parsed
