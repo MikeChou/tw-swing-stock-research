@@ -101,3 +101,59 @@ def point_in_time_record(records: Iterable[dict], market: str, symbol: str, as_o
     if len(matches) > 1:
         raise ValueError("overlapping verified point-in-time intervals")
     return matches[0] if matches else None
+
+
+
+def build_official_industry_change_record(
+    *,
+    market: str,
+    symbol: str,
+    company_name: str,
+    old_industry_code: str,
+    old_industry_name: str,
+    new_industry_code: str,
+    new_industry_name: str,
+    effective_date: str,
+    observed_at: str,
+    source_endpoint: str,
+    raw_payload: dict,
+) -> dict:
+    """Normalize an explicitly announced industry change using its effective date."""
+    if market not in ("TWSE", "TPEx") or not symbol:
+        raise ValueError("industry change requires supported market and symbol")
+    start = date.fromisoformat(effective_date)
+    if old_industry_code == new_industry_code and old_industry_name == new_industry_name:
+        raise ValueError("industry change must change the classification")
+    payload = json.dumps(raw_payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    digest = hashlib.sha256(payload.encode("utf-8")).hexdigest()
+    history_id = hashlib.sha256(
+        f"{market}|{symbol}|{start.isoformat()}|{digest}".encode("utf-8")
+    ).hexdigest()
+    return {
+        "history_id": history_id,
+        "market": market,
+        "symbol": symbol,
+        "company_name": company_name,
+        "short_name": None,
+        "instrument_type": "ordinary_share",
+        "listing_status": "listed_or_otc_as_of_effective_date",
+        "listing_date": None,
+        "delisting_date": None,
+        "industry_code": new_industry_code,
+        "industry_name": new_industry_name,
+        "industry_dictionary_version": None,
+        "valid_from": start.isoformat(),
+        "valid_to": None,
+        "effective_date_basis": "official_effective_date",
+        "source_report_date": None,
+        "observed_at": observed_at,
+        "source_endpoint": source_endpoint,
+        "source_payload_sha256": digest,
+        "raw_payload": {
+            "announcement": raw_payload,
+            "previous_industry_code": old_industry_code,
+            "previous_industry_name": old_industry_name,
+            "new_industry_code": new_industry_code,
+            "new_industry_name": new_industry_name,
+        },
+    }
