@@ -8,7 +8,7 @@ def _validated_series(rows,label,allowed_adjustments=("adjusted",)):
  by_date={}
  for row in rows:
   day,close=row.get("trade_date"),row.get("adjusted_close")
-  if row.get("price_adjustment") not in allowed_adjustments: raise ValueError("unsupported price state")
+  if row.get("price_adjustment") not in allowed_adjustments: raise ValueError(f"{label} contains non-adjusted or unsupported price state")
   try: value=float(close)
   except (TypeError,ValueError) as exc: raise ValueError(f"{label} contains invalid adjusted_close") from exc
   if not isinstance(day,str) or not math.isfinite(value) or value<=0: raise ValueError(f"{label} contains invalid date or adjusted_close")
