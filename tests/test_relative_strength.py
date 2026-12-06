@@ -3,7 +3,7 @@ from datetime import date,timedelta
 sys.path.insert(0,os.path.join(os.path.dirname(__file__),"..","src"))
 from tw_swing.relative_strength import calculate_relative_strength
 def rows(growth=.01,count=61):
- return [{"trade_date":(date(2026,1,1)+timedelta(days=i)).isoformat(),"adjusted_close":100*(1+growth)**i,"price_adjustment":"adjusted"} for i in range(count)]
+ return [{"trade_date":(date(2026,1,1)+timedelta(days=i)).isoformat(),"adjusted_close":100*(1+growth)**i,"price_adjustment":"adjusted","event_history_completeness":"certified","benchmark_history_completeness":"certified"} for i in range(count)]
 class RelativeStrengthTests(unittest.TestCase):
  def test_calculates_20_and_60_session_returns(self):
   r=calculate_relative_strength(rows(.02),rows(.01)); self.assertEqual(r["observations"],61)
@@ -29,6 +29,15 @@ class RelativeStrengthTests(unittest.TestCase):
   self.assertIn("benchmark_return_20",calculate_relative_strength(rows(.02),benchmark))
   for row in benchmark: row["price_adjustment"]="index_level"
   with self.assertRaisesRegex(ValueError,"unsupported price state"): calculate_relative_strength(rows(.02),benchmark)
+ def test_requires_certified_corporate_action_and_benchmark_history(self):
+  stock=rows(); benchmark=rows(.01)
+  stock[0]["event_history_completeness"]="not_certified"
+  with self.assertRaisesRegex(ValueError,"stock history is not certified"):
+   calculate_relative_strength(stock,benchmark)
+  stock=rows(); benchmark=rows(.01)
+  benchmark[0]["benchmark_history_completeness"]="not_certified"
+  with self.assertRaisesRegex(ValueError,"benchmark history is not certified"):
+   calculate_relative_strength(stock,benchmark)
  def test_duplicate_dates_rejected(self):
   stock=rows(); stock[-1]["trade_date"]=stock[-2]["trade_date"]
   with self.assertRaisesRegex(ValueError,"duplicate"): calculate_relative_strength(stock,rows())
