@@ -24,6 +24,7 @@ UPSERT_TABLES = {
 APPEND_ONLY_TABLES = {
     "corporate_action_events": "event_id",
     "index_history_records": "record_id",
+    "stock_master_history": "history_id",
 }
 
 
