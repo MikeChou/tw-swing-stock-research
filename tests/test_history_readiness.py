@@ -1,4 +1,5 @@
 import os, sys, tempfile, unittest
+from datetime import date, timedelta
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 from tw_swing.historical_store import HistoricalPriceStore
 from tw_swing.history_readiness import audit_history_readiness
@@ -18,8 +19,8 @@ class HistoryReadinessTests(unittest.TestCase):
     def test_unadjusted_history_is_blocked_even_when_61_days_exist(self):
         with tempfile.TemporaryDirectory() as directory:
             store = HistoricalPriceStore(os.path.join(directory, "history.sqlite"))
-            rows = [row(f"2026-01-{day:02d}") for day in range(1, 29)]
-            rows += [row(f"2026-02-{day:02d}") for day in range(1, 34)]
+            start = date(2026, 1, 1)
+            rows = [row((start + timedelta(days=offset)).isoformat()) for offset in range(61)]
             store.upsert_rows(rows)
             result = audit_history_readiness(store, [{"market": "TWSE", "symbol": "2330"}])
             item = result["items"][0]
@@ -29,8 +30,8 @@ class HistoryReadinessTests(unittest.TestCase):
     def test_adjusted_history_with_minimum_days_is_ready(self):
         with tempfile.TemporaryDirectory() as directory:
             store = HistoricalPriceStore(os.path.join(directory, "history.sqlite"))
-            rows = [row(f"2026-01-{day:02d}", "adjusted") for day in range(1, 29)]
-            rows += [row(f"2026-02-{day:02d}", "adjusted") for day in range(1, 34)]
+            start = date(2026, 1, 1)
+            rows = [row((start + timedelta(days=offset)).isoformat(), "adjusted") for offset in range(61)]
             store.upsert_rows(rows)
             result = audit_history_readiness(store, [{"market": "TWSE", "symbol": "2330"}])
             self.assertTrue(result["items"][0]["rs20_rs60_ready"])
