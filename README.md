@@ -21,9 +21,26 @@ python -m unittest discover -s tests -v
 ```
 
 ## 目錄
-- `src/tw_swing/`：資料品質、指標、來源標準化、SQLite 歷史行情儲存與評分核心
+- `src/tw_swing/`：資料品質、指標、來源標準化、SQLite 歷史行情儲存、回補檢查點與評分核心
 - `tests/`：核心單元測試
 - `docs/`：資料來源與驗證狀態
 
 ## 資料來源狀態
 詳見 [資料來源狀態](docs/DATA_SOURCE_STATUS.md)。只有在真實取得回應、確認欄位結構、交易日期與筆數後，才可將來源標示為可正式使用。
+
+
+## 歷史行情回補（需明確執行）
+
+準備 UTF-8 CSV，欄位為 `market,symbol`，市場值使用 `TWSE` 或 `TPEx`。先預覽工作量：
+
+```bash
+python scripts/backfill_historical_prices.py --universe universe.csv --start-month 2023-12 --end-month 2026-12 --dry-run
+```
+
+確認股票數與月份數後，再執行回補：
+
+```bash
+python scripts/backfill_historical_prices.py --universe universe.csv --start-month 2023-12 --end-month 2026-12
+```
+
+工具採逐檔逐月、最多 3 次重試，成功後立即寫入 SQLite 並更新 checkpoint；中斷後可沿用同一資料庫與 checkpoint 接續。請先用少量股票測試，不要直接把整份全市場清單當成第一次正式回補。資料仍是未還原價格。
