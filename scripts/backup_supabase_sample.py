@@ -25,12 +25,11 @@ def fetch_table(base_url: str, key: str, table: str) -> list[dict]:
     rows: list[dict] = []
     offset = 0
     while True:
-        query = urlencode({"select": "*", "limit": str(PAGE_SIZE)})
+        query = urlencode({"select": "*", "limit": str(PAGE_SIZE), "offset": str(offset)})
         url = f"{base_url.rstrip('/')}/rest/v1/{table}?{query}"
         request = Request(url, headers={
             "apikey": key,
             "Authorization": f"Bearer {key}",
-            "Range": f"{offset}-{offset + PAGE_SIZE - 1}",
         })
         with urlopen(request, timeout=60) as response:
             page = json.loads(response.read().decode("utf-8"))
