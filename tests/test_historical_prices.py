@@ -57,7 +57,7 @@ class TpexHistoricalPriceTests(unittest.TestCase):
         payload = {
             "stat": "ok",
             "tables": [{
-                "fields": ["日 期", "成交仟股", "成交仟元", "開盤", "最高", "最低", "收盤", "漲跌", "筆數"],
+                "fields": ["日 期", "成交張數", "成交仟元", "開盤", "最高", "最低", "收盤", "漲跌", "筆數"],
                 "data": [["115/12/01", "13,313", "2,372,399", "177.00", "180.50", "174.00", "180.00", "5.00", "8046"]]
             }]
         }
@@ -69,7 +69,7 @@ class TpexHistoricalPriceTests(unittest.TestCase):
         self.assertEqual(row["turnover_twd"], 2372399000)
         self.assertEqual(row["close"], 180)
         self.assertEqual(row["price_adjustment"], "unadjusted")
-        self.assertEqual(row["source_volume_unit"], "thousand_shares")
+        self.assertEqual(row["source_volume_unit"], "lots")
 
     def test_tpex_compact_roc_date_and_month_filter(self):
         from tw_swing.historical_prices import parse_tpex_trading_stock
