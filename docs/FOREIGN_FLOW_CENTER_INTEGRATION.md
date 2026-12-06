@@ -57,7 +57,7 @@ Repository：`MikeChou/tw-foreign-flow-center`
 - 每筆資料的 `market`、`trade_date`、`fetched_at` 與 payload 內 `asOf` 一致。
 - `flow_status` 為 available，且股票數大於零；empty、缺日期或來源不可用均不得補零。
 - `quote_status` 僅在 matched 時，才可使用依成交量與收盤價估算的金額欄位。
-- payload schema version 必須明確辨識；未知版本採 fail-closed 並保留原始資料供人工檢查。
+- 若讀取 `daily_snapshots.payload`，必須檢查 `snapshotSchemaVersion` 與 `scoreModelVersion`；未知版本採 fail-closed。若只讀 `market_daily_snapshots.payload`，目前沒有內嵌版本欄位，須以已驗證欄位契約及固定 fixture 驗證，並保留原始 payload；未來可另提案由外資中心增補 schema version。
 - 上市、上櫃分別保存日期與狀態；不以其中一市場日期覆蓋另一市場日期。
 - 匯入結果保留 source repository、table、market、trade_date、fetched_at、schema version 及原始 payload hash。
 
