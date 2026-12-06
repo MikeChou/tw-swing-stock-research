@@ -65,6 +65,11 @@ def main() -> None:
         validate("TWSE", masters["markets"]["TWSE"], "2330", "半導體業"),
         validate("TPEx", masters["markets"]["TPEx"], "3105", "半導體業"),
     ]
+    masters["validation_summary"] = result
+    masters["instrument_type_classification_complete"] = all(
+        row["instrument_type"] != "unclassified"
+        for market_rows in masters["markets"].values() for row in market_rows
+    )
     artifacts = Path("artifacts")
     artifacts.mkdir(exist_ok=True)
     (artifacts / "security_master_snapshot.json").write_text(
