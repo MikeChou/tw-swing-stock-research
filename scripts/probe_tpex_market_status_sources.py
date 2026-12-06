@@ -18,6 +18,7 @@ from pathlib import Path
 
 SWAGGER_URL = "https://www.tpex.org.tw/openapi/swagger.json"
 ALTERED_URL = "https://www.tpex.org.tw/zh-tw/mainboard/trading/info/altered.html"
+T89_URL = "https://www.tpex.org.tw/zh-tw/mainboard/trading/day-trading/securities/change.html"
 TARGETS = ("tpex_cmode", "tpex_spendi_history", "tpex_spendi_today")
 MAX_BYTES = 10 * 1024 * 1024
 
@@ -186,6 +187,23 @@ def main() -> int:
                 item["body_preview"] = raw[:1200].decode("utf-8", "replace")
         candidates.append(item)
     report["altered_page"]["candidate_data_probes"] = candidates
+
+    # The official page links to a separate T89 history query; inspect its form without submitting it.
+    t89 = get(T89_URL)
+    t89_item = {k: v for k, v in t89.items() if k != "body"}
+    if "body" in t89:
+        t89_html = t89["body"].decode("utf-8", "replace")
+        t89_item["forms"] = [
+            {
+                "attributes": re.search(r"<form\\b([^>]*)>", form, flags=re.I).group(1),
+                "inputs": re.findall(r"<input\\b[^>]*>", form, flags=re.I)[:50],
+                "select_names": re.findall(r"<select\\b[^>]*name=[\\\"']?([\\w-]+)", form, flags=re.I),
+            }
+            for form in re.findall(r"<form\\b[^>]*>.*?</form>", t89_html, flags=re.I | re.S)
+        ]
+        t89_item["script_sources"] = re.findall(r"<script[^>]+src=[\\\"']([^\\\"']+)", t89_html, flags=re.I)[:50]
+        t89_item["text_preview"] = re.sub(r"\\s+", " ", re.sub(r"<[^>]+>", " ", t89_html))[:1800]
+    report["t89_history_page"] = t89_item
 
     Path("artifacts").mkdir(exist_ok=True)
     out = Path("artifacts/tpex_market_status_probe.json")
