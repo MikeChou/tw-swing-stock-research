@@ -23,8 +23,7 @@ def _number(value: Any, field: str, *, required: bool = False) -> float | None:
 def _roc_chinese_date(value: Any) -> str:
     text = str(value or "").strip()
     if "年" in text and "月" in text and "日" in text:
-        year, rest = text.split("年", 1)
-        month, day = rest.split("月", 1)[1].split("日", 1)[0], None
+        year = text.split("年", 1)[0]
         # Parse exact Chinese ROC date, rejecting malformed text.
         month_text, day_text = text.split("年", 1)[1].split("月", 1)
         day_text = day_text.split("日", 1)[0]
