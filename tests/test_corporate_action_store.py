@@ -66,6 +66,16 @@ class CorporateActionStoreTests(unittest.TestCase):
             self.store.insert_events([{"event": event(reference_price=None), "raw_payload": {}}])
         self.assertEqual(self.store.coverage(), [])
 
+
+    def test_par_value_change_event_is_accepted_and_preserved(self):
+        item = {"event": event(event_type="par_value_change", market="TPEx",
+                               previous_close=491.0, reference_price=49.1,
+                               adjustment_factor=0.1),
+                "raw_payload": {"證券代號": "6763", "恢復買賣開始參考價": "49.10"}}
+        self.store.insert_events([item])
+        saved = self.store.get_events(market="TPEx", symbol="2330")
+        self.assertEqual(saved[0]["event_type"], "par_value_change")
+
     def test_coverage_is_market_specific(self):
         self.store.insert_events([
             {"event": event(), "raw_payload": {"id": 1}},
