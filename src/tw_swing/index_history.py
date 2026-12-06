@@ -53,8 +53,8 @@ def parse_twse_index_day(payload, requested_date):
     return result
 
 def parse_tpex_index_day(payload, requested_date):
-    if not isinstance(payload, dict) or payload.get("stat") not in {"OK", "成功"}:
-        raise ValueError("TPEx indexSummary response status is not OK")
+    if not isinstance(payload, dict) or not str(payload.get("stat") or "").strip():
+        raise ValueError("TPEx indexSummary response has no status")
     actual = _iso_date(payload.get("date"))
     if actual != requested_date: raise ValueError(f"TPEx index date mismatch: requested {requested_date}, received {actual}")
     tables = payload.get("tables")
