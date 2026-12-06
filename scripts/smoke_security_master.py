@@ -38,6 +38,9 @@ def validate(market: str, rows: list[dict], expected_symbol: str, expected_indus
         "unclassified_instrument_count": sum(
             row["instrument_type"] == "unclassified" for row in rows
         ),
+        "instrument_type_classification_complete": all(
+            row["instrument_type"] != "unclassified" for row in rows
+        ),
         "expected_sample_found": expected_symbol,
         "sample_industry": sample["industry_name"],
         "source_report_dates": sorted({
@@ -55,7 +58,6 @@ def main() -> None:
             "TWSE": fetch_twse_security_master(),
             "TPEx": fetch_tpex_security_master(),
         },
-        "instrument_type_classification_complete": False,
         "point_in_time_industry_history": False,
     }
     result = [
@@ -84,7 +86,10 @@ def main() -> None:
     print(json.dumps({
         "status": "passed",
         "markets": result,
-        "instrument_type_classification_complete": False,
+        "instrument_type_classification_complete": all(
+            row["instrument_type"] != "unclassified"
+            for market_rows in masters["markets"].values() for row in market_rows
+        ),
         "point_in_time_industry_history": False,
         "outputs": [
             "artifacts/security_master_snapshot.json",
