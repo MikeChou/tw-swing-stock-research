@@ -44,3 +44,15 @@ python scripts/backfill_historical_prices.py --universe universe.csv --start-mon
 ```
 
 工具採逐檔逐月、最多 3 次重試，成功後立即寫入 SQLite 並更新 checkpoint；中斷後可沿用同一資料庫與 checkpoint 接續。請先用少量股票測試，不要直接把整份全市場清單當成第一次正式回補。資料仍是未還原價格。
+
+
+## 建立當日行情觀察清單
+
+先執行官方行情快照，再建立當日觀察清單：
+
+```bash
+python scripts/collect_and_rank.py
+python scripts/build_observed_universe.py
+```
+
+輸出為 `artifacts/observed_universe.json` 與 CSV。此清單只代表當日官方行情快照中出現的四碼普通股候選，不是完整證券主檔；不會把當日未出現的股票推定為下市，也不會猜測產業分類。正式證券主檔及產業分類需另外取得並核驗 TWSE、TPEx 官方來源。
