@@ -78,7 +78,7 @@ def build_official_adjusted_history(prices: list[dict], corporate_action_store,
         raise ValueError("no corporate-action records available; adjusted history is not certified")
     unsupported = [row for row in records
                    if row["event_type"] not in {"cash_dividend", "stock_dividend",
-                                                "cash_capital_increase", "ex_right_dividend", "capital_reduction"}]
+                                                "cash_capital_increase", "ex_right_dividend", "capital_reduction", "par_value_change"}]
     if unsupported:
         raise ValueError("unsupported corporate-action event blocks adjusted history")
     official = [row for row in records
