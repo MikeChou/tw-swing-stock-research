@@ -203,3 +203,11 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 
 - Session 003 延伸：完成官方證券種類編碼規則研究及分類器第一版，涵蓋普通股、TDR、特別股、ETF、受益憑證、權證；未知格式維持 unclassified。TWSE 主檔產業代碼 91 的 10 列實際均為 DR/TDR，已改為保留來源原碼但不納入產業代碼。
 - 基準 live 主檔 run `47652737093` 成功（TWSE 1,098 列、TPEx 900 列，artifact `15988768926`）；該 artifact 是分類器擴充前快照，不能作為新版分類器驗收。新 classifier 等最新 CI/live smoke 結果。
+
+### Session 003 最終驗收補記
+
+- 最新驗收 artifact `15989207744`：TWSE 1,098 主檔（普通股 1,088、TDR 10），TPEx 900 主檔（普通股 900）；產業分類適用資料兩市場皆 100% 映射。
+- 2026-12-04 verified ordinary-share universe：上市 1,080、上櫃 865，合計 1,945 檔。已分別列出主檔無有效行情、行情未能確認為普通股及 OHLCV 無效的排除筆數。
+- CI run `47653608450` 的 tests 與 live security-master job 成功；PR CI run `47653613530` 的 tests 與 live-security-master 兩個 jobs 成功，158 tests passed。
+- 本次仍未合併 PR #1、未部署 Production。
+- Session：[Session 003](SESSION_LOGS/2026-12-06-session-003.md)。
