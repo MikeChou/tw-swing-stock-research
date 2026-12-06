@@ -211,3 +211,13 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - CI run `47653608450` 的 tests 與 live security-master job 成功；PR CI run `47653613530` 的 tests 與 live-security-master 兩個 jobs 成功，158 tests passed。
 - 本次仍未合併 PR #1、未部署 Production。
 - Session：[Session 003](SESSION_LOGS/2026-12-06-session-003.md)。
+
+## 2026-12-06｜Session 004：歷史證券主檔與產業有效日期
+
+- Session：`docs/SESSION_LOGS/2026-12-06-session-004.md`
+- 官方來源研究與 point-in-time 規格：`docs/POINT_IN_TIME_SECURITY_MASTER_SPEC.md`
+- 新增 migration：`supabase/migrations/202612060002_stock_master_history.sql`（僅 develop，未套用雲端）
+- 新增模組：`src/tw_swing/security_master_history.py`
+- 新增測試：`tests/test_security_master_history.py`
+- PR #1：仍 Draft/Open；head `f8217c32`；CI run 47655174163 執行中，尚待最終結果。
+- 未合併、未部署、未對 Supabase 執行 migration。
