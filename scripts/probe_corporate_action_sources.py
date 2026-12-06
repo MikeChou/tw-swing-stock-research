@@ -6,7 +6,7 @@ from tw_swing.collector import fetch_json
 SOURCES = {
     "TWSE_dividend_distribution": "https://openapi.twse.com.tw/v1/opendata/t187ap45_L",
     "TWSE_exright_prepost": "https://openapi.twse.com.tw/v1/exchangeReport/TWT48U_ALL",
-    "TWSE_exright_daily": "https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=20261201&endDate=20261206&response=json",
+    "TWSE_exright_daily_2023Q4_2024Q1": "https://www.twse.com.tw/rwd/zh/exRight/TWT49U?startDate=20231201&endDate=20240331&response=json",
     "TPEx_exright_daily": "https://www.tpex.org.tw/openapi/v1/tpex_exright_daily",
     "TPEx_exright_prepost": "https://www.tpex.org.tw/openapi/v1/tpex_exright_prepost",
 }
