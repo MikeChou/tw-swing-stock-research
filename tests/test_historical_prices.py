@@ -50,9 +50,8 @@ if __name__ == "__main__":
     unittest.main()
 
 
-
 class TpexHistoricalPriceTests(unittest.TestCase):
-    def test_tpex_monthly_rows_normalize_thousand_units(self):
+    def test_tpex_lot_and_thousand_twd_units_are_normalized(self):
         from tw_swing.historical_prices import parse_tpex_trading_stock
         payload = {
             "stat": "ok",
@@ -70,6 +69,7 @@ class TpexHistoricalPriceTests(unittest.TestCase):
         self.assertEqual(row["close"], 180)
         self.assertEqual(row["price_adjustment"], "unadjusted")
         self.assertEqual(row["source_volume_unit"], "lots")
+        self.assertEqual(row["source_turnover_unit"], "thousand_twd")
 
     def test_tpex_compact_roc_date_and_month_filter(self):
         from tw_swing.historical_prices import parse_tpex_trading_stock
@@ -83,6 +83,7 @@ class TpexHistoricalPriceTests(unittest.TestCase):
         rows = parse_tpex_trading_stock(payload, "3105", "2026-12")
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["trade_date"], "2026-12-02")
+        self.assertEqual(rows[0]["volume_shares"], 1000)
 
     def test_tpex_missing_required_column_fails_closed(self):
         from tw_swing.historical_prices import parse_tpex_trading_stock
