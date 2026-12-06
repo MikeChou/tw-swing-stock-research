@@ -17,24 +17,39 @@ TPEX_MASTER_URL = "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O"
 
 
 def classify_instrument_type(market: str, symbol: str) -> tuple[str, str]:
-    """Classify only security types supported by explicit exchange code rules.
+    """Classify instrument types only where exchange code rules are explicit.
 
-    Unknown and legacy exceptions remain unclassified; never infer ordinary
-    shares from a four-digit code alone.
+    Anything outside the verified patterns remains unclassified.
     """
     code = str(symbol).strip().upper()
     if market == "TWSE":
-        # TWSE code rules: 91xxxx TDR; legacy 9201-9299 TDR codes remain.
         if (len(code) == 6 and code.startswith("91") and code.isdigit()) or (
             len(code) == 4 and code.isdigit() and 9101 <= int(code) <= 9299
         ):
             return "TDR", "classified_by_twse_official_security_code_rule"
+        if len(code) == 5 and code[:4].isdigit() and code[4] in "AW":
+            return "preferred_share", "classified_by_twse_official_security_code_rule"
+        if len(code) == 6 and code.isdigit() and code[:2] in {
+            "03", "04", "05", "06", "07", "08"
+        }:
+            return "warrant", "classified_by_twse_official_security_code_rule"
+        if len(code) in (4, 6) and code.isdigit() and code.startswith("00"):
+            if len(code) == 4 or code[2] in "56789":
+                return "ETF", "classified_by_twse_official_security_code_rule"
+            return "fund_beneficiary_certificate", "classified_by_twse_official_security_code_rule"
+        if len(code) == 4 and code.isdigit() and code[0] in "123456789":
+            return "ordinary_share", "classified_by_twse_official_security_code_rule"
     elif market == "TPEx":
-        # TPEx six-byte code rules: a fifth-byte A-Y denotes general preferred shares.
+        if (len(code) == 6 and code.startswith("91") and code.isdigit()) or (
+            len(code) == 4 and code.isdigit() and 9101 <= int(code) <= 9299
+        ):
+            return "TDR", "classified_by_tpex_official_security_code_rule"
         if len(code) == 5 and code[:4].isdigit() and code[4] in "ABCDEFGHIJKLMNOPQRSTUVWXY":
             return "preferred_share", "classified_by_tpex_official_security_code_rule"
-        if len(code) == 6 and code.startswith("91") and code.isdigit():
-            return "TDR", "classified_by_tpex_official_security_code_rule"
+        if len(code) == 6 and code[:2] in {"70", "71", "72", "73"}:
+            return "warrant", "classified_by_tpex_official_security_code_rule"
+        if len(code) == 4 and code.isdigit() and code[0] in "123456789":
+            return "ordinary_share", "classified_by_tpex_official_security_code_rule"
     else:
         raise ValueError(f"unsupported market: {market}")
     return "unclassified", "not_verified_by_official_instrument_catalog"
