@@ -350,3 +350,11 @@
 - 2330／3105 多年度稽核腳本已擴充為同時整合除權息、減資及面額變更三類官方結果；兩個整合後 runner 尚待最新提交的 artifact 驗收。
 - 稽核 workflow 已修正 shell pipeline `pipefail`，避免 Python 腳本失敗卻因 `tee` 回傳成功而產生假綠燈；官方資料擷取另加入有限次數的傳輸錯誤重試，資料/schema 錯誤不重試。
 - 仍未完成合併、分割、特殊分配及所有非標準公司行動的完整來源盤點；因此兩檔事件歷史完整性仍不得標記 certified，正式 RS20/RS60 繼續阻擋。
+
+
+### TPEx 3105 三類公司行動整合驗收
+
+- GitHub Actions TPEx 3105 Corporate Action Audit run #12（ID 47638639121）成功，使用除權息、減資恢復買賣及變更股票面額三個官方來源。
+- 查得除權息事件 3 筆、減資事件 0 筆、面額變更事件 0 筆；3 筆除權息前收盤價交叉核對差異均為 0.00 元。
+- 44 個月份、876 筆日行情成功產生完整的 raw／factor／adjusted 對照；Artifact ID 15982583418，保留 14 天。
+- `event_history_completeness` 仍為 `not_certified`；其他非標準公司行動仍需完成來源盤點。
