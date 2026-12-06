@@ -18,6 +18,8 @@
 | TWSE | 變更交易方法 | OpenAPI Swagger：/exchangeReport/TWT85U | 查詢變更交易證券資料 | 需實測日期參數、歷史涵蓋及欄位定義 |
 | TWSE | 公布處置股票 | OpenAPI Swagger：/announcement/punish | 處置資訊；應與法定交易狀態分開建模 | 處置股票不等於下市或停牌 |
 | TPEx | 變更交易、分盤交易、管理股票與停止交易資訊 | https://www.tpex.org.tw/zh-tw/mainboard/trading/info/altered.html | 查詢上櫃交易方式及狀態歷史；頁面標示資料自民國97-04-09起提供，另有民國94年6月至97-04-08查詢入口 | 需測試匯出內容、日期查詢及欄位；「管理股票」需與正式狀態分類區分 |
+| TPEx | OpenAPI tpex_cmode | https://www.tpex.org.tw/openapi/ | 官方 OpenAPI 中列有變更交易、分盤交易、管理股票與停止交易資訊 | 僅確認操作名稱存在；尚未取得 OpenAPI schema、參數及真實 payload |
+| TPEx | OpenAPI tpex_spendi_history | https://www.tpex.org.tw/openapi/ | 官方 OpenAPI 中列有歷史公布暫停／恢復交易股票 | 僅確認操作名稱存在；「history」不代表已確認跨年度完整性 |
 | TPEx | 市場公告 | 櫃買中心「公告及法規 > 市場公告 > 公告/通函查詢」 | 查找變更交易、停止及恢復交易公告 | 需逐筆保存公告與生效日期 |
 | TWSE | 交易制度說明 | https://www.twse.com.tw/zh/products/system/trading.html | 理解暫停／恢復交易執行規則 | 制度說明不是歷史事件清單 |
 
@@ -40,6 +42,13 @@ TWSE 交易制度頁面說明暫停及恢復交易的執行方式，事件日期
 - 資料自民國97年4月9日起提供。
 - 民國94年6月至97年4月8日資訊另有歷史查詢入口。
 - 可查詢資料日期並提供 CSV 匯出。
+
+櫃買中心 OpenAPI Swagger 另列出：
+- `tpex_cmode`：上櫃股票變更交易、分盤交易、管理股票與停止交易資訊。
+- `tpex_spendi_history`：上櫃歷史公布暫停／恢復交易股票。
+- `tpex_spendi_today`：上櫃當日公布暫停／恢復交易股票。
+
+以上僅確認官方 Swagger 目錄列有操作名稱；本階段尚未成功取得 schema 的參數定義，也未直接請求 API 取得 payload。因此不能推定日期參數、回溯年限、欄位、是否可分頁或是否包含全部歷史紀錄。CSV 查詢頁與 OpenAPI 可能是不同資料管線，後續需以同日資料交叉核對。
 
 櫃買中心 FAQ 說明，上櫃公司財報申報後可能依規定調整交易方式，相關公告可由市場公告查詢。此類資訊須以公告內容及實施日期建立事件，不應僅憑現況名單推定歷史狀態。
 
@@ -87,11 +96,13 @@ TWSE 交易制度頁面說明暫停及恢復交易的執行方式，事件日期
 - 變更交易方法不等於終止上市／上櫃。
 - 公告日期不必然等於生效日期。
 - 單一官方查詢頁面可查，不代表該來源涵蓋所有事件類型及全部歷史期間。
+- Swagger 列有名為 history 的操作，不等於其回溯期間已通過跨年度驗證。
 
 ## 7. 下一步工程工作
 
+- TPEx：取得官方 OpenAPI schema，確認 `tpex_cmode`、`tpex_spendi_history` 的路徑、參數、欄位與回溯限制；以至少兩個不同年度的請求驗證回應日期。
+- TPEx：下載 altered 頁面 CSV，建立跨年度樣本，確認資料欄位及歷史期間；再與 OpenAPI 及公告頁交叉核對。
 - TWSE：對 TWTAWU、TWT85U 及公告查詢入口執行真實 API／網頁回應探測，確認日期參數、欄位及歷史涵蓋。
-- TPEx：下載 altered 頁面 CSV，建立跨年度樣本，確認資料欄位及歷史期間；再與公告頁交叉核對。
 - 建立事件 parser fixtures 與 dry-run 報告，先不寫入 Supabase。
 - 歷史上市／上櫃、轉板、代碼異動及下市事件需另行建立來源矩陣，不以交易狀態頁面替代。
 - 正式資料回補及雲端 migration 前，先提交測試證據與完整性報告。
@@ -100,5 +111,6 @@ TWSE 交易制度頁面說明暫停及恢復交易的執行方式，事件日期
 
 - TWSE OpenAPI Swagger：https://openapi.twse.com.tw/
 - TWSE 交易制度介紹：https://www.twse.com.tw/zh/products/system/trading.html
+- TPEx OpenAPI Swagger：https://www.tpex.org.tw/openapi/
 - TPEx 變更交易、分盤交易、管理股票與停止交易資訊：https://www.tpex.org.tw/zh-tw/mainboard/trading/info/altered.html
 - TPEx 常見問題：https://www.tpex.org.tw/zh-tw/about/company/faq.html
