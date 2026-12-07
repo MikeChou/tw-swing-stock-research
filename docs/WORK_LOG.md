@@ -357,3 +357,5 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - PR 未合併、Production 未部署、Supabase migration 未執行。正式 100 分模型及候選排名尚未啟用。
 
 - 最終普通股範圍校正：排除 TDR 代碼後，API 再次驗證 HTTP 200、資料日 2026-12-04、1,945 檔普通股（上市 1,080、上櫃 865）；最終頁面 HTTP 200。初版 1,954 檔曾包含部分 TDR，已以最終數字取代。
+
+- 第二層一致性抽查：TWSE 1,080 筆、TPEx 865 筆均無重複代號、日期不一致、核心欄位缺漏或 OHLC 邏輯錯誤；此為單日快照抽查，非全歷史覆蓋率認證。
