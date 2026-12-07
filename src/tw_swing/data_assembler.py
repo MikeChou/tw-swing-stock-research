@@ -76,8 +76,11 @@ def assemble_score_inputs(*, securities: list[dict], prices: list[dict],
             if len(dates) < 60:
                 raise ValueError("insufficient_market_trade_calendar")
             target_dates = dates[-60:]
-            price_rows = {r.get("trade_date"): r for r in groups[key]["prices"]
-                          if r.get("trade_date") in target_dates}
+            selected_price_rows = [r for r in groups[key]["prices"] if r.get("trade_date") in target_dates]
+            price_dates = [r.get("trade_date") for r in selected_price_rows]
+            if len(price_dates) != len(set(price_dates)):
+                raise ValueError("duplicate_price_trade_date")
+            price_rows = {r.get("trade_date"): r for r in selected_price_rows}
             if set(price_rows) != set(target_dates):
                 raise ValueError("incomplete_60_session_price_history")
             ordered_prices = [price_rows[d] for d in target_dates]
@@ -94,6 +97,9 @@ def assemble_score_inputs(*, securities: list[dict], prices: list[dict],
                 raise ValueError("invalid_price_or_volume")
 
             flow_rows = [r for r in groups[key]["flows"] if r.get("trade_date") in dates[-20:] and _available(r, cutoff)]
+            flow_dates = [r.get("trade_date") for r in flow_rows]
+            if len(flow_dates) != len(set(flow_dates)):
+                raise ValueError("duplicate_institutional_trade_date")
             flow_by_date = {r.get("trade_date"): r for r in flow_rows}
             if len(flow_by_date) != 20 or set(flow_by_date) != set(dates[-20:]):
                 raise ValueError("incomplete_20_session_institutional_history")
@@ -132,7 +138,9 @@ def assemble_score_inputs(*, securities: list[dict], prices: list[dict],
             industry_rows = [r for r in groups[key]["industry"] if r.get("trade_date") == as_of_date and r.get("certified") is True]
             if not industry_rows:
                 raise ValueError("missing_certified_industry_relative_strength")
-            ind = industry_rows[-1]
+            if len(industry_rows) != 1:
+                raise ValueError("duplicate_certified_industry_snapshot")
+            ind = industry_rows[0]
             sector_rs20 = _number(ind.get("sector_rs20"), "sector_rs20")
             breadth = _number(ind.get("sector_breadth"), "sector_breadth")
             if not 0 <= breadth <= 1:
