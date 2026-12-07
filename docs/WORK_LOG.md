@@ -371,3 +371,14 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 程式 commit：`2413001108a15c0734f27bc777e5069711e1a546`；Preview deployment `dpl_UZ1QbS4NXPreL7XcbdyEQiQYSjwL`，狀態 READY。
 - 該 commit 的 Vercel check 查詢時仍為 pending；未取得完整 CI 成功證據。未合併 PR、未部署 Production、未執行資料庫 migration。
 - 下一步：法人與月營收來源真實欄位驗證，並接入至少 60 日有效歷史行情；S0 尚未驗收，正式評分仍關閉。
+
+
+## 2026-12-07｜Session 016：三大法人資料來源接入第一版
+
+- Session：[Session 016](SESSION_LOGS/2026-12-07-session-016.md)。
+- 新增 `api/institutional.js`，建立 TWSE T86 與 TPEx 逐股法人資料第一版 adapter；上市外資欄位指定為「不含外資自營商」淨買賣超，另保留投信、自營商及三大法人合計。
+- 個股明細新增法人籌碼顯示區，依個股行情日期讀取官方資料；找不到資料時顯示缺值，不視為零。
+- Preview deployment `dpl_EuTHgrtNMFn4oMs4xUgspsgGqvYM` 已 READY；URL：https://tw-swing-stock-research-o5d17d5vf-tw-foreign-flow-center.vercel.app/
+- 程式 commits：`ac198151`、`acc2d3f2`、`6bc0fc2b`、`aa040acc`。
+- 重要限制：尚未取得 Preview API 的真實 HTTP JSON 回應，故不能宣稱法人資料已成功接通或通過欄位驗收；TPEx payload、兩市場筆數、2330/3105 數值及第二層異常測試待完成。
+- 未修改正式評分公式，未啟用正式排名，未合併 PR、未部署 Production、未執行 Supabase migration。
