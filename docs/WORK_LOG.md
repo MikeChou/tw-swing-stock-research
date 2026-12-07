@@ -153,7 +153,7 @@
 
 | Session | 日期 | 主題 | 紀錄 |
 |---|---|---|---|
-| 021 | 2026-12-07 | Supabase 法人讀取閘門、20 日快照回補與 Inst5／Inst20 驗證 | [Session 021](SESSION_LOGS/2026-12-07-session-021.md) |
+| 022 | 2026-12-07 | Preview 個股明細異常診斷與技術指標缺值修正 | [Session 022](SESSION_LOGS/2026-12-07-session-022.md) |\n| 021 | 2026-12-07 | Supabase 法人讀取閘門、20 日快照回補與 Inst5／Inst20 驗證 | [Session 021](SESSION_LOGS/2026-12-07-session-021.md) |
 | 020 | 2026-12-07 | 法人快照實際上雲與 TPEx 3105 公司行動稽核 | [Session 020](SESSION_LOGS/2026-12-07-session-020.md) |
 | 014 | 2026-12-07 | 上市上櫃真實行情接入與主檔過濾驗證 | [Session 014](SESSION_LOGS/2026-12-07-session-014.md) |
 | 013 | 2026-12-07 | 第一版可操作選股介面 | [Session 013](SESSION_LOGS/2026-12-07-session-013.md) |
@@ -446,3 +446,15 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 最新 Preview READY：[dpl_2XZ1T9MhtVkgQK3qHsQZeZF4Bvn5](https://vercel.com/tw-foreign-flow-center/tw-swing-stock-research/2XZ1T9MhtVkgQK3qHsQZeZF4Bvn5)；https://tw-swing-stock-research-a9eucs52f-tw-foreign-flow-center.vercel.app/
 - 未合併 PR、未部署 Production；正式評分權重及進出場規則未變更。20 日回補不代表已完成全歷史資料或 S6 回測資料。
 - Inst5／Inst20 目前由 Supabase 日快照即時計算並使用 Vercel 5 分鐘 response cache；尚未建立獨立物化 aggregate table。每日正式 snapshot schedule 尚未在 default branch 啟動。
+
+
+## 2026-12-07｜Session 022：Preview 個股明細異常診斷與技術指標缺值修正
+
+- Session：[Session 022](SESSION_LOGS/2026-12-07-session-022.md)。
+- 核對最新 Preview deployment `dpl_7s2CMuXZiXK6thJfj5eJktJy6n16`，其 commit 為 `b28f0f9410d1cd888ff022a8359c09f82c04f81d`，狀態 READY。
+- 確認技術指標根因：`Number(null) === 0` 使缺失的 adjusted_close 被誤判為有效值，可能將整段價格序列變成 0。修正為必須完整、非空、有限且正數，否則使用 raw close；不代表公司行動調整價已認證。
+- 修正 commit：`4ab51e5604c1b3701ad09129edd08f1752e79e89`；新增 guard 測試 commit：`0dca78c7a76c6412c4a62d23e11b8a87810d42ef`；Session 文件 commit：`5f341dcc6131f7f3b61aa6380ab7b668d8bed1d8`。
+- 隔離 Node 測試 2/2 通過；完整 CI 及修正分支 Preview 尚待回讀。
+- Supabase SQL 重算 3105 最近 20 日：外資 +4,227,646、投信 +19,274,735、自營商 -915,298、合計 +22,587,083 股，與 Session 021 基準一致。2330 最近 20 日亦與 Session 021 基準一致；2026-12-04 日資料存在。
+- 3105 Inst20 截圖差異及 2330 載入中尚未取得 live API JSON／瀏覽器網路證據，根因未確認；Vercel Runtime Logs 回 403，執行環境無法解析 Preview 網域 DNS。不得將快取假說或截圖載入狀態當成已確認根因。
+- 本次未修改法人聚合、Supabase schema／資料、正式評分規則；未合併、未部署 Production。
