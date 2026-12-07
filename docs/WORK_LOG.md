@@ -153,7 +153,9 @@
 
 | Session | 日期 | 主題 | 紀錄 |
 |---|---|---|---|
-| 021 | 2026-12-07 | Supabase 法人讀取閘門、20 日快照回補與 Inst5／Inst20 驗證 | [Session 021](SESSION_LOGS/2026-12-07-session-021.md) |
+| 023 | 2026-12-07 | Preview 環境設定補齊與 CI 觸發修正 | [Session 023](SESSION_LOGS/2026-12-07-session-023.md) |
+|---|---|---|---|
+| 022 | 2026-12-07 | Preview 個股明細異常診斷與技術指標缺值修正 | [Session 022](SESSION_LOGS/2026-12-07-session-022.md) |\n| 021 | 2026-12-07 | Supabase 法人讀取閘門、20 日快照回補與 Inst5／Inst20 驗證 | [Session 021](SESSION_LOGS/2026-12-07-session-021.md) |
 | 020 | 2026-12-07 | 法人快照實際上雲與 TPEx 3105 公司行動稽核 | [Session 020](SESSION_LOGS/2026-12-07-session-020.md) |
 | 014 | 2026-12-07 | 上市上櫃真實行情接入與主檔過濾驗證 | [Session 014](SESSION_LOGS/2026-12-07-session-014.md) |
 | 013 | 2026-12-07 | 第一版可操作選股介面 | [Session 013](SESSION_LOGS/2026-12-07-session-013.md) |
@@ -446,3 +448,177 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 最新 Preview READY：[dpl_2XZ1T9MhtVkgQK3qHsQZeZF4Bvn5](https://vercel.com/tw-foreign-flow-center/tw-swing-stock-research/2XZ1T9MhtVkgQK3qHsQZeZF4Bvn5)；https://tw-swing-stock-research-a9eucs52f-tw-foreign-flow-center.vercel.app/
 - 未合併 PR、未部署 Production；正式評分權重及進出場規則未變更。20 日回補不代表已完成全歷史資料或 S6 回測資料。
 - Inst5／Inst20 目前由 Supabase 日快照即時計算並使用 Vercel 5 分鐘 response cache；尚未建立獨立物化 aggregate table。每日正式 snapshot schedule 尚未在 default branch 啟動。
+
+
+## 2026-12-07｜Session 022：Preview 個股明細異常診斷與技術指標缺值修正
+
+- Session：[Session 022](SESSION_LOGS/2026-12-07-session-022.md)。
+- 核對最新 Preview deployment `dpl_7s2CMuXZiXK6thJfj5eJktJy6n16`，其 commit 為 `b28f0f9410d1cd888ff022a8359c09f82c04f81d`，狀態 READY。
+- 確認技術指標根因：`Number(null) === 0` 使缺失的 adjusted_close 被誤判為有效值，可能將整段價格序列變成 0。修正為必須完整、非空、有限且正數，否則使用 raw close；不代表公司行動調整價已認證。
+- 修正 commit：`4ab51e5604c1b3701ad09129edd08f1752e79e89`；新增 guard 測試 commit：`0dca78c7a76c6412c4a62d23e11b8a87810d42ef`；Session 文件 commit：`5f341dcc6131f7f3b61aa6380ab7b668d8bed1d8`。
+- 隔離 Node 測試 2/2 通過；完整 CI 及修正分支 Preview 尚待回讀。
+- Supabase SQL 重算 3105 最近 20 日：外資 +4,227,646、投信 +19,274,735、自營商 -915,298、合計 +22,587,083 股，與 Session 021 基準一致。2330 最近 20 日亦與 Session 021 基準一致；2026-12-04 日資料存在。
+- 3105 Inst20 截圖差異及 2330 載入中尚未取得 live API JSON／瀏覽器網路證據，根因未確認；Vercel Runtime Logs 回 403，執行環境無法解析 Preview 網域 DNS。不得將快取假說或截圖載入狀態當成已確認根因。
+- 本次未修改法人聚合、Supabase schema／資料、正式評分規則；未合併、未部署 Production。
+
+- Draft PR #3 已建立，目標為 `feature/first-usable-dashboard`；修正分支 Preview `dpl_Hq8uqbVuEVdbiDVUmzgcf1tKhPkZ` READY。Vercel build/deployment completed，但瀏覽器與 API 驗收仍待完成。CI 因目前 workflow 未涵蓋 `fix/**` push、PR 只觸發 main，尚未自動執行；隔離 Node 測試 2/2 通過。
+
+
+## 2026-12-07｜Session 023：修正分支 Preview 環境設定補齊與 CI 觸發修正
+
+- Session：[Session 023](SESSION_LOGS/2026-12-07-session-023.md)。
+- 查明法人 API 失敗的直接設定缺口：Vercel 的 `SUPABASE_URL` 與 `SUPABASE_PUBLISHABLE_KEY` 僅綁定 `feature/first-usable-dashboard` Preview，未綁定修正分支 `fix/preview-detail-indicator-null-guard`。
+- 已將相同兩項設定新增為修正分支專屬 Preview env；未設定 Production，未使用 service-role key。
+- 新增 Preview deployment `dpl_9S7v9zcpmQ8hAuL5bxEzHyxjoFZn`（READY，commit `1c1e34f0b816d05d11678d761dadbb9cd22d7a71`）；再以 CI workflow 更新 commit `ab2344a21cc0393dc73a0706c356dda5d4ce4c63` 建立最新 Preview `dpl_AyYUjGWZJXX4qneHEpfLvqYuJqLc`，最終狀態待回讀。
+- 修正 CI 觸發：push 增加 `fix/**`；pull_request 增加 base `feature/first-usable-dashboard`。截至 Session 023，尚未取得對應 GitHub Actions run，未宣稱完整 CI 通過。
+- C549 三項問題：3105 技術指標 null guard 已提交且隔離 Node 測試 2/2 通過；3105 Inst20 與 2330 法人載入的 SQL 基準已確認，但 live API JSON 與瀏覽器 E2E 仍待驗收。
+- PR #3 維持 Draft／Open；未合併 main、未部署 Production、未修改 Supabase schema／資料、未修改正式評分權重或交易規則。
+
+
+## 2026-12-07｜Session 024：Preview API 與使用者截圖驗收
+
+- Session：[Session 024](SESSION_LOGS/2026-12-07-session-024.md)。
+- 2330 台積電：Preview API HTTP 200；Inst5 5/5、Inst20 20/20，missing_stock_dates=[]、errors=[]；日法人與 Inst5／Inst20 三項加總均正確。Inst20 外資 -158,355,228、投信 +25,605,974、自營商 +36,470,286、合計 -96,278,968 股，為完整 20 日結果，不能僅因數值大判定錯誤。
+- 3105 穩懋：Preview API HTTP 200；Inst5／Inst20 完整，數值與 SQL 基準及使用者截圖一致。技術指標截圖顯示 MA20 491.00、MA60 504.55、RSI14 54.45、MACD DIF 15.068、Signal 0.443、Histogram 14.625、VR20 73.4%。
+- C549 三項問題由截圖及 API 證據通過；2330 技術指標畫面未出現在截圖中，仍待驗收。
+- PR head `ed650d1c90d93d619c26099ec44955ec3a51f658` 的 GitHub Actions push run #637（ID `47770146742`）與 pull_request run #638（ID `47770153305`）均 completed／success；tests 與 security-master-live jobs 全部 success。
+- S0 整體仍未通過：五因子評分、候選排序、理由、觀察價、進場條件、風險控制及部位指引尚未完整交付。
+- PR #3 維持 Draft／Open；未合併、未部署 Production。
+
+
+
+## 2026-12-07｜Session 026：S0 資料組裝與 C549 回歸驗收
+
+- Session：[Session 026](SESSION_LOGS/2026-12-07-session-026.md)。
+- PR #6：https://github.com/MikeChou/tw-swing-stock-research/pull/6，Draft／Open；head `b480fb4895976663712364c568d0cab70a52689c`。程式 head `b480fb4895976663712364c568d0cab70a52689c` 的 PR CI run #684（ID `47779743604`）全部 jobs completed／success：Python、Node、官方 TWSE／TPEx security-master live smoke 與 snapshot artifact upload 均通過；後續文件更新 commit 的新 run 仍執行中。
+- C549：3105 Preview 65 日技術指標獨立重算與原截圖吻合；2330 Preview 65 日技術指標 API／獨立計算已完成，畫面仍待使用者確認；法人問題沿用 Session 024 API／畫面通過證據。
+- 新增嚴格 S0 資料組裝與前端歷史資料完整性閘門；缺資料／未認證／未來可得資料不進評分，不補零。
+- Supabase 只讀盤點：stock_master 2 檔且未分類；daily_prices 兩檔各 876 筆；institutional_flows 兩檔各 24 筆但 available_at 全為 NULL；monthly_revenue 0 筆；adjusted_daily_prices 0 筆。故五檔真實端到端正式評分尚不可行，需先補可信資料。
+- v0.3 Rev3M 定義為最近 3 個已公告月份年增率方向與變化，未提供唯一數值公式；本次不自行發明。
+- 未合併、未部署 Production、未改 schema／資料或權重。
+
+
+## 2026-12-07｜Session 027：2330 技術指標畫面驗收
+
+- 使用者提供 2330 Preview 截圖，65 個交易日；MA20 2217.50、MA60 2357.04、RSI14 48.21、MACD DIF -23.530、Signal -37.185、Histogram 13.655、VR20 73.6%。七項均成功顯示，C549 的 UI 呈現項目通過。
+- 與 Session 026 獨立重算相比，MA60、MACD DIF／Signal／Histogram 有小幅差異；MA20、RSI14、VR20 一致。尚未查明原因，須以同一 65 日 API payload、同一價格欄位與函式版本重現，不可直接歸因捨入或改公式迎合畫面。
+- 因此 UI 呈現驗收通過；數值一致性仍待追查。未改公式／資料庫／權重，未合併或 Production 部署。
+- Session：[027](SESSION_LOGS/2026-12-07-session-027.md)。
+
+
+## 2026-12-07｜Session 028：2330 數值根因與歷史日期前視偏誤修正
+
+- 以同一 Preview API 65 日資料重算，原始 close 得 MA60 2357.75／MACD DIF -23.679／Signal -37.402／Histogram 13.723；套用官方 2026-09-16 除息參考價 factor 0.9970607966457022 後，MA60 2357.04／DIF -23.530／Signal -37.185／Histogram 13.655，七項與使用者截圖全部吻合。先前差異是使用不同價格序列，不是公式錯誤。
+- 發現 `/api/history?to=2026-12-04` 回傳 2026-12-07、65 日，因 API 只用 end date 選月份，未過濾 end date 之後交易日，造成前視偏誤。
+- 已修正 API end-date filter；前端 historyReady/loadTechnical 嚴格要求最後交易日等於股票摘要 trade_date；新增 API 日期邊界測試及 requested date mismatch 測試。
+- 公司行動 UI 狀態改為分別呈現事件資料載入狀態與 coverage certification，避免把 status=ok 誤讀為覆蓋已認證。
+- GitHub Actions run #47782304628（head `0851811f76ee10365bc364c59dc956291f30943a`）全部通過：Python、Node、TWSE／TPEx live smoke、snapshot artifact upload。
+- Vercel Preview deployment 被每日 100 次 API deployment quota 阻擋（402）；不改付費方案、不部署 Production。舊 Preview commit 不含本次修正，待限額恢復再做真實 Preview 驗收。
+- Session：[028](SESSION_LOGS/2026-12-07-session-028.md)。PR #6 維持 Draft／Open，未合併。
+
+
+## 2026-12-07｜Session 029：S0 整合分支與重複資料防護
+
+- Session：[Session 029](SESSION_LOGS/2026-12-07-session-029.md)。
+- PR #6 是 PR #3 的後續分支，且已包含 PR #5 的 research output 程式與測試；已建立統一分支 `feature/s0-integrated-delivery`，從 PR #6 head 延伸，對 base `feature/first-usable-dashboard` ahead 48、behind 0。
+- 資料組裝新增價格交易日、法人交易日、產業快照重複檢查；新增三項測試，避免重複來源紀錄被 dict 靜默覆蓋。
+- 最新 CI run #47790967375 queued；尚待回讀，不宣稱通過。
+- 未合併 main、未部署 Production、未修改 Supabase schema／資料、權重或策略規則。
+
+
+## 2026-12-07｜Session 030：PR #7 建立與三層紀錄核對
+
+- Session：[Session 030](SESSION_LOGS/2026-12-07-session-030.md)。
+- 已建立統一 S0 Draft PR #7：`feature/s0-integrated-delivery` → `feature/first-usable-dashboard`；PR head `50264d85f292b29b5123ae5760137f4f9a02b316`，18 files changed，894 additions／8 deletions；GitHub 回報 mergeable=true，仍為 Draft／Open，未合併。
+- PR #7 整合 PR #3、#5、#6 已有程式；PR #3/#5/#6 均保留，不擅自關閉。
+- 最新 head 對應 Actions runs #47791082529、#47791055489 均 completed／success；run #47790967375（程式 commit）亦 completed／success。CI 通過不等於 Preview／真實五檔／S0 驗收通過。
+- 三層紀錄檢查：WORK_LOG 已索引 Session 029；DECISION_LOG 現有 DEC-001 至 DEC-005，未產生新的重大產品／架構決策，本次不新增決策編號；新增本 Session 作為本輪最新紀錄。
+- 未合併 main、未部署 Production、未更動 Supabase schema／資料、未修改 v0.3 權重及策略規則。
+- 下一步：進入三項產品交付工作：評分引擎與組裝器串接、首頁候選排名、個股研究摘要頁；真實股票資料缺口依 v0.3 排除規則處理，不再擴大成獨立資料研究工程。
+
+
+## 2026-12-07｜Session 031：S0 評分流程、API 與研究介面第一輪串接
+
+- Session：[Session 031](SESSION_LOGS/2026-12-07-session-031.md)。
+- 本輪完成三項核心交付：
+  1. 新增 `src/tw_swing/research_pipeline.py`，將 point-in-time `data_assembler` 與 `build_research_watchlist` 串接，保留來源排除、評分排除、逐市場統計及來源 provenance。
+  2. 新增 `api/research.py` serverless adapter：POST 接受標準化來源資料後呼叫 S0 pipeline；限制 2MB request body；缺少欄位／型態錯誤拒絕；GET 明確回覆 source adapter 尚未設定，不假裝已有資料庫即時候選。
+  3. `index.html` 新增獨立 S0 研究候選排名表及個股研究摘要區，呈現五構面、理由、觀察條件、風險與部位提示；只接受 API 真實評分輸出，不以單日行情／示範資料製造分數。
+- 新增 `tests/test_research_pipeline.py` 三項端到端邏輯測試（五檔上市上櫃混合、壞資料排除不阻擋好股票、limit 不影響合格總數）；新增 `tests/test_research_api_adapter.py` 驗證 API adapter 可匯入及 body size guard。
+- CI 初次測試發現測試 fixture 型態錯誤及浮點精度斷言錯誤，均已修正；最新程式／測試 head `c0a3cf6182117787cf6be42a114716d846caeb78` 的 Actions runs #47793854835（tests + live security master）及 #47793844932 尚在執行／排隊，未宣稱通過。
+- **重要未完成項目**：目前 API 只接受已標準化 POST payload；GET 的 Supabase source adapter 尚未設定。現有 Supabase schema／資料仍不足以支援真實五檔完整評分。UI 已清楚顯示此狀態；不可將五檔合成測試視為真實股票驗收。
+- PR #7 維持 Draft／Open；不合併 main、不部署 Production、不改 Supabase schema／資料、不改 v0.3 權重或規則。
+- 下一步：確認最新 CI；檢查 Vercel Python function 部署相容性與 Preview 限額；建立 Supabase normalized source reader（先讀 schema／現有 view，不自行假設 table 欄位）；串接 GET 後以真實股票驗證，並完成首頁及研究摘要畫面 Preview 驗收。
+
+
+## 2026-12-07｜Session 032：首頁研究摘要語法回歸修正與 CI 驗證
+
+- Session：[Session 032](SESSION_LOGS/2026-12-07-session-032.md)。
+- 在新增首頁 inline-script syntax test 後，CI 先後捕捉到研究摘要 renderer 的 HTML 字串引號錯誤；已修正 `index.html` 的 `showResearchDetail` 字串拼接，並保留語法測試。
+- 最新程式 HEAD：`4d98de52191783612cfed7d3fc3a5dfa9df10239`。
+- 最新 Actions run #47794403864：tests job completed／success（包含 189 項 Python tests、Node tests 及首頁 inline JavaScript syntax test）；security-master-live job 在紀錄時仍執行中，尚未宣稱整體 workflow success。
+- 新增交付仍為：pipeline assembly→scoring、POST API adapter、首頁候選排名及個股研究摘要 UI。正式 Supabase GET source reader 尚未接通；五檔真實股票驗收未完成。
+- PR #7 維持 Draft／Open；未合併 main、未部署 Production、未修改 Supabase schema／資料、v0.3 權重或策略規則。
+
+
+## 2026-12-07｜Session 033：Supabase 真實來源盤點、C549 回歸保留與資料就緒探針
+
+- Session：[Session 033](SESSION_LOGS/2026-12-07-session-033.md)。
+- 重新盤點實際 Supabase 專案 `jtubwbybyzyiyohromgc`，確認資料表筆數：stock_master 2、daily_prices 1,752、institutional_flows 47,008、monthly_revenue 0、adjusted_daily_prices 0、corporate_action_events 0；目前沒有 valuation_snapshots、industry_strength_snapshots 資料表。
+- TWSE 2330 與 TPEx 3105 的 daily_prices 各 876 筆，日期 2023-05-02 至 2026-12-04；stock_master 僅各 1 檔，instrument_type 均為 unclassified。
+- 2330、3105 各有 24 筆法人資料（2026-11-06 至 2026-12-04），但 available_at 24/24 均為 NULL。不得用 captured_at 代替 available_at，否則破壞 point-in-time 防前視原則。
+- Vercel 環境變數盤點：Supabase URL／Publishable Key 目前只設定於 `fix/preview-detail-indicator-null-guard` 與 `feature/first-usable-dashboard` 的 Preview branch scope；`feature/s0-integrated-delivery` 沒有對應設定。未複製、修改或揭露 secret，未改動其他分支設定。
+- 新增 `src/tw_swing/supabase_reader.py`：只讀檢查必要來源表筆數；缺表、空表、不可讀筆數均回報 blocker，不產生分數、不補零。
+- 更新 `api/research.py` GET：回傳即時來源就緒狀態；缺少 Preview env 時明確回報 `source_configuration_missing`；來源缺漏時回報 503 並保持 `scoring_enabled=false`。
+- 新增 `tests/test_supabase_reader.py`，測試未設定 URL／Publishable Key 時 fail-closed。
+- C549 回歸：本分支已保留 `api/history.js` 的 `trade_date <= requested end date` 截斷，以及 `historyReady()` 日期一致性閘門；`tests-js/history-window.test.js` 驗證 2026-12-04 請求不回傳 12/07；`tests-js/history-quality.test.js` 驗證技術指標拒絕日期不一致／partial／錯誤／重複／不足 60 日資料。公司行動調整後 2330 MA60/MACD 與使用者截圖一致的 C549 數值校正沿用 PR #6 文件證據，未改動計算公式。
+- 最新程式 HEAD `dc47029925cf14b6e3d037ff1235662dc17668d3`；Actions run #47795288202：tests job success、security-master-live job success、整體 completed/success。
+- 尚未完成：本分支 Preview env 缺失；月營收、估值、產業資料缺漏；法人 available_at 缺值；證券主檔尚未分類。故仍無法產生真實 S0 排名。沒有執行 schema migration、資料回填、PR merge 或 Production deployment。
+
+
+## 2026-12-07｜Session 034：可操作個股研究摘要與透明分項評分
+
+- Session：[Session 034](SESSION_LOGS/2026-12-07-session-034.md)。
+- 唯一交付目標：輸入股票代號／名稱，選取上市或上櫃股票，查看個股研究摘要與可驗證的初步分項評分。
+- 已將既有 Preview branch 的 Supabase URL／Publishable Key 以不輸出明文的方式複製至 `feature/s0-integrated-delivery` Preview scope；未設定 Production、未揭露 secret。
+- `index.html` 新增技術價量（20）與法人籌碼（20）分項評分顯示，沿用既有 provisional scorer 規則；只有技術資料完整、Inst5 5/5 與 Inst20 20/20 均完整時才計分。兩項皆完整才顯示 X/40；其餘 60 分明確標示未計算，不補零、不顯示 100 分總分。
+- 加入 `tests-js/partial-score.test.js`；C549 價格序列安全閘門加強：僅在 `event_history_completeness=certified` 時採用 adjusted_close，未認證時使用原始收盤價，保留歷史 end-date filter 與日期品質檢查。
+- Preview 部署 `d5f51a50b61c12fa3721d6687d7310dfe9dcbf18` READY；行情、法人、法人歷史、歷史行情 API 均完成 HTTP 實測。2330（2026-12-04）歷史 64 筆；Inst5 5/5、Inst20 20/20；初步分項為技術 13/20、法人 8/20、小計 21/40。此為分項結果，不是完整 100 分模型。
+- `/api/research` 回應 503／source_incomplete；完整 S0 排名尚未啟用，符合目前真實資料缺漏的 fail-closed 規則。
+- Actions run #783 success。run #787 因舊測試輔助程式未傳入新增的事件覆蓋參數而失敗；已於 `a55353303d8293c90429440227b821a2aefc3a1b` 修正測試並新增未認證公司行動不得使用還原價測試，run #791 當時仍 in_progress，待回讀。
+- Vercel 建立新部署遭 HTTP 402（每日 API deployment 免費額度已超限，需 24 小時後重試），故 Preview 仍是早於最後安全閘門修正的部署；不可宣稱最新程式已完成 Preview 驗收。
+- PR #7 維持 Draft／Open；未合併 main、未部署 Production、未修改 Supabase schema／資料、未改 v0.3 權重或策略規則。
+
+## 2026-12-07｜Session 035：修正 VR20 單位錯配與官方資料連線韌性
+
+- Session：[Session 035](SESSION_LOGS/2026-12-07-session-035.md)。
+- 修正個股摘要的 VR20 部分評分單位：指標本身以百分比輸出（100 = 1 倍），原評分卻用 1.2–3.0 比較；現改為 120–300，保留既有 1.2–3.0 倍條件與 +2 分，不改權重或策略。
+- 新增 VR20 120／300 邊界及 119.9／300.1 外側測試。
+- PR CI run #802（47799060203）之 Python／Node tests 成功；security-master-live 因 TPEx 官方端點 HTTP 525 暫時性 SSL handshake 錯誤失敗。已讀取 job log 確認不是 parser 欄位錯誤。
+- collector.fetch_json 加入有限重試：僅對暫時性 HTTP／網路／逾時錯誤重試，永久 4xx 不重試；新增對應單元測試。
+- 程式提交：9837ab3、81b40e5、aa257b0、8fba385；Session 文件提交 b4ae8c4。最新程式 HEAD：8fba385592108fa9005c0fc62216153e88a13256；Session 文件後續 commit：b4ae8c44ad138417aff77b32c64a90791d9b5742。
+- 最新修正的 Actions 尚待回讀；不得宣稱 CI 已通過。Vercel Preview 最新版本仍未部署驗收；PR #7 維持 Draft／Open，未合併 main、未部署 Production、未修改 Supabase schema／資料。
+
+
+## 2026-12-07｜Session 036：修復部分評分測試、最新 Preview 實測與 Supabase 讀取阻塞定位
+
+- Session：[Session 036](SESSION_LOGS/2026-12-07-session-036.md)。
+- 修正 `tests-js/partial-score.test.js` 的函式擷取器；最新 commit `51aaf92ca60b34f6cd204cc55f81ac572382cb99` 的 Actions run #815（push）與 #816（pull_request）均 completed／success。
+- 最新 Preview `dpl_2wyKvg3gXUsCkFpCTzeXcJuxhDWR` READY，commit `51aaf92`。首頁 HTTP 200；行情、法人與歷史 API 實測均 HTTP 200；2330 歷史 64 筆、截至 2026-12-04；法人資料 1,836 筆。
+- 市場日期仍需分開處理：TWSE 行情資料日 2026-12-04（1,080 檔），TPEX 行情資料日 2026-12-07（858 檔），不得把兩市場資料錯配成同一交易日。
+- `/api/research` 仍 HTTP 503／source_incomplete。唯讀 Supabase SQL 查得 stock_master 2、daily_prices 1,752、institutional_flows 47,008、monthly_revenue 0；上述前四表均啟用 RLS 但沒有 SELECT policy，故 Preview 使用 Publishable Key 的探針看不到資料列，錯回 0。這是權限可見性問題，不是表內資料不存在。
+- valuation_snapshots、industry_strength_snapshots 仍缺表，monthly_revenue 為空。尚未執行任何 Supabase policy/schema/data 變更；若採匿名 SELECT policy 或安全 view，需使用者先核准。
+- PR #7 維持 Draft／Open；未合併 main、未部署 Production、未修改 v0.3 權重或策略規則。
+
+
+## 2026-12-07｜Session 037：開通三張市場資料表唯讀權限，完成真實個股 40 分分項驗證
+
+- Session：[Session 037](SESSION_LOGS/2026-12-07-session-037.md)。
+- 依使用者核准，在 Supabase 專案 `jtubwbybyzyiyohromgc` 對 stock_master、daily_prices、institutional_flows 保留 RLS，對 anon 先 revoke all 再僅 grant SELECT，並各建一條 anon SELECT policy；anon INSERT／UPDATE／DELETE 均 false。未修改資料列、authenticated／service_role 權限或 Production。
+- 新增可重現 migration：`supabase/migrations/20261207110000_public_market_tables_anon_select_rls.sql`。
+- SQL 以 `SET LOCAL ROLE anon` 驗證可見筆數：stock_master 2、daily_prices 1,752、institutional_flows 47,008。Preview `/api/research` 也不再誤判這三張表為 0；正確回報月營收 0、估值與產業快照缺表、PIT／全市場覆蓋未認證，因此維持 503／source_incomplete／scoring_enabled=false。
+- 透過真實 Preview API 以 2026-12-04 為資料日測試 2330、3105，兩檔歷史行情各 64 筆，Inst5 5/5、Inst20 20/20 完整。依既有前端函式計算：2330 技術 13/20、法人 8/20、小計 21/40；3105 技術 13/20、法人 18/20、小計 31/40。這些是兩個已驗證分項，不是正式 100 分總分或買賣訊號。
+- 更新首頁資料就緒狀態，法人構面改為「部分資料」，說明可用 40 分分項與其餘 60 分未接通／未認證狀態。
+- 最新程式 commit `beee96d48806cd9567618a8dddf095d6f62a0bd5`；Actions run #823（push）、#824（pull_request）之 tests 與 security-master-live 均 completed／success。
+- 最新 Preview 部署遭 Vercel HTTP 402 `api-deployments-free-per-day`，需等每日額度重置；既有 Preview 已驗證資料權限與 API，UI 文案新 commit 尚待 Preview 部署。
+- PR #7 維持 Draft／Open；未合併 main、未部署 Production、未修改 v0.3 權重或策略規則。

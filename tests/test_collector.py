@@ -1,12 +1,34 @@
 import os
 import sys
 import unittest
+import io
+import urllib.error
+from unittest.mock import patch
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from tw_swing.collector import _normalize
+from tw_swing.collector import _normalize, fetch_json
 from tw_swing.rank_snapshot import build_snapshot_watchlist
 
 
 class CollectorTests(unittest.TestCase):
+    def test_fetch_json_retries_transient_cloudflare_error(self):
+        failure = urllib.error.HTTPError("https://example.test/data", 525, "SSL handshake failed", None, None)
+        success = io.BytesIO(b'{"ok":true}')
+        success.status = 200
+        with patch("tw_swing.collector.urllib.request.urlopen", side_effect=[failure, success]) as opener, \
+             patch("tw_swing.collector.time.sleep") as sleeper:
+            self.assertEqual(fetch_json("https://example.test/data"), {"ok": True})
+        self.assertEqual(opener.call_count, 2)
+        sleeper.assert_called_once_with(0.5)
+
+    def test_fetch_json_does_not_retry_permanent_client_error(self):
+        failure = urllib.error.HTTPError("https://example.test/data", 404, "Not Found", None, None)
+        with patch("tw_swing.collector.urllib.request.urlopen", side_effect=failure) as opener, \
+             patch("tw_swing.collector.time.sleep") as sleeper:
+            with self.assertRaises(urllib.error.HTTPError):
+                fetch_json("https://example.test/data")
+        opener.assert_called_once()
+        sleeper.assert_not_called()
+
     def test_twse_normalize(self):
         row = {"Code": "2330", "Name": "台積電", "Date": "1151204",
                "OpeningPrice": "1000", "HighestPrice": "1010", "LowestPrice": "990",

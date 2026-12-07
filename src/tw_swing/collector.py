@@ -1,6 +1,8 @@
 """Fetch latest official TWSE/TPEx quote snapshots and normalize them."""
 from __future__ import annotations
 import json
+import time
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 from typing import Any
@@ -13,10 +15,23 @@ HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; TWSwingResearch/0.1; +https:/
 
 def fetch_json(url: str, timeout: int = 30) -> Any:
     request = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        if response.status != 200:
-            raise RuntimeError(f"HTTP {response.status}: {url}")
-        payload = response.read()
+    transient_http = {408, 425, 429, 500, 502, 503, 504, 520, 521, 522, 523, 524, 525, 526}
+    payload = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                if response.status != 200:
+                    raise RuntimeError(f"HTTP {response.status}: {url}")
+                payload = response.read()
+            break
+        except urllib.error.HTTPError as exc:
+            if exc.code not in transient_http or attempt == 2:
+                raise
+            time.sleep(0.5 * (2 ** attempt))
+        except (urllib.error.URLError, TimeoutError, ConnectionError):
+            if attempt == 2:
+                raise
+            time.sleep(0.5 * (2 ** attempt))
     try:
         return json.loads(payload.decode("utf-8-sig"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:

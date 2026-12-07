@@ -442,3 +442,41 @@
 - 測試涵蓋六碼及七碼日期、快照不得回填歷史、官方產業異動生效日、半開區間及重疊區間拒絕。CI run 47655174163 當時仍執行中，尚未宣稱通過。
 - 當前 PR #1 head 為 `f8217c32cb091abce8d401f3deba9d703da5bc89`；PR 仍 Draft/Open。此次查詢 mergeable 回報 false，需待 GitHub 計算完成及 CI 結果確認後再檢查，不執行合併。
 - 重要限制：目前尚未自動回補歷年公告、尚未把歷史證據匯入資料庫、尚未完整建立下市櫃／轉板／代碼異動全集；不得宣稱已可進行完整無存活者偏誤歷史回測。
+
+
+## 2026-12-07 Supabase 實際資料庫盤點（S0 Preview）
+
+專案：`tw-swing-stock-research`（ref `jtubwbybyzyiyohromgc`）。以下為資料庫唯讀盤點結果，不是推估：
+
+| 資料表 | 筆數 | 說明 |
+|---|---:|---|
+| `stock_master` | 2 | TWSE 2330、TPEx 3105；兩筆 instrument_type 均為 unclassified |
+| `daily_prices` | 1,752 | 2330、3105 各 876 筆，2023-05-02 至 2026-12-04；未還原 OHLCV |
+| `institutional_flows` | 47,008 | 兩市場資料；但 2330、3105 各 24 筆資料的 available_at 全數 NULL |
+| `monthly_revenue` | 0 | 尚無營收資料 |
+| `adjusted_daily_prices` | 0 | 尚無通過認證的還原價格 |
+| `corporate_action_events` | 0 | 尚無公司行動事件資料 |
+| valuation snapshots | 不存在 | 目前 schema 無此來源表 |
+| industry strength snapshots | 不存在 | 目前 schema 無此來源表 |
+
+### C549 回歸驗證（必須持續保留）
+- 2330 公司行動調整後序列的 MA60=2357.04、MACD DIF=-23.530、Signal=-37.185、Histogram=13.655，與使用者截圖吻合；原始 close 序列的差異不可誤判為公式錯誤。
+- 歷史行情 API 必須依請求 end date 過濾資料；請求 `to=2026-12-04` 不得回傳 2026-12-07。首頁 `historyReady()` 必須要求最後交易日與所選股票快照日期一致。
+- 回歸測試：`tests-js/history-window.test.js`、`tests-js/history-quality.test.js`。
+
+### 資料使用限制
+- 法人資料 available_at 不可用 captured_at 代替；在可取得時間補正之前，point-in-time 評分應排除該資料。
+- 月營收、估值、產業相對強弱缺漏時不得以零、最新快照或推估值填補。
+- instrument_type=unclassified 不可直接視為已驗證普通股。
+- `feature/s0-integrated-delivery` 的 Preview scope 已建立 Supabase URL／Publishable Key，沿用既有可用 Preview branch 設定並以不輸出明文的方式複製；Production scope 未變更。此設定只恢復 Preview API 連線，不代表資料內容已達 S0 評分條件。
+- 結論：目前資料庫不具備真實 S0 全面評分的最低資料條件。應先補齊資料與可得時間證據，再開放評分；不以畫面有排名作為交付目標。
+
+
+## 2026-12-07 Session 034｜個股摘要與初步分項評分狀態
+
+- Preview 環境：`feature/s0-integrated-delivery` 已設定 Supabase URL／Publishable Key（Preview only）；Production 未設定或修改。
+- 實際 API：官方行情、單日法人、法人 5／20 日歷史、個股歷史行情均已在 Preview 測得 HTTP 200。
+- 2330（2026-12-04）：歷史行情 64 筆；法人 Inst5 5/5、Inst20 20/20；現階段可計算技術價量 13/20、法人籌碼 8/20，分項小計 21/40。這不是完整 100 分總分。
+- 公司行動事件覆蓋目前仍為 `not_certified`；程式已加強為只有 `event_history_completeness=certified` 才採用 adjusted_close，未認證時使用 raw close。完整公司行動認證仍待補足。
+- 月營收、估值與產業強弱來源資料仍缺漏；法人資料的 point-in-time available_at 仍有缺值問題，故完整 S0 排名持續停用並 fail-closed。
+- 新版 Preview 部署受 Vercel 每日 API deployment 額度限制（HTTP 402）尚未更新；現有 Preview 部署早於最後一輪價格認證閘門修正，須等額度恢復後再做最新版本 Preview 驗收。
