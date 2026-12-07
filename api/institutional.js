@@ -34,7 +34,7 @@ function normalizeRows(payload, market, date) {
   if(!fields.length||!rows.length)throw new Error(market+" 法人資料格式錯誤或無資料");
   const codeI=pickIndex(fields,[f=>f==="證券代號"||f==="代號"]);
   const nameI=pickIndex(fields,[f=>f==="證券名稱"||f==="名稱"]);
-  const foreignI=pickIndex(fields,[f=>f.includes("外陸資買賣超股數")&&!f.includes("外資自營商")&&!f.includes("外資及陸資買賣超股數") ,f=>f.includes("外資及陸資買賣超股數")&&!f.includes("外資自營商")]);
+  const foreignI=pickIndex(fields,[f=>f.includes("不含外資自營商")&&f.includes("買賣超股數"),f=>f.startsWith("外陸資")&&f.includes("買賣超股數")]);
   const trustI=pickIndex(fields,[f=>f.includes("投信買賣超股數")]);
   const dealerI=pickIndex(fields,[f=>f.includes("自營商買賣超股數")&&!f.includes("自行買賣")&&!f.includes("避險")]);
   const totalI=pickIndex(fields,[f=>f.includes("三大法人買賣超股數")]);
