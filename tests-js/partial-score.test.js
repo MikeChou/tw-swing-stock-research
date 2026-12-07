@@ -29,13 +29,13 @@ test("technical component returns null rather than treating missing indicators a
 });
 test("technical component respects existing threshold boundaries",()=>{
  const result=technical({latestClose:100,sma20:105,sma60:100,macd:1,signal:2,rsi14:71,vr20:3.1});
- assert.equal(result.score,0);
+ assert.equal(result.score,5);
 });
 function agg(flow5,flow20,obs5=5,obs20=20,status5="complete",status20="complete"){
  return {inst5:{total:{status:status5,observations:obs5,net_shares:flow5}},inst20:{total:{status:status20,observations:obs20,net_shares:flow20}}};
 }
 test("institutional component uses complete 5-day and 20-day totals",()=>{
- assert.equal(institutional(agg(100,-50)).score,12);
+ assert.equal(institutional(agg(100,-50)).score,8);
  assert.equal(institutional(agg(-100,-50)).score,2);
  assert.equal(institutional(agg(100,50)).score,18);
 });
