@@ -2,6 +2,10 @@ const SOURCES = {
   TWSE: "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL",
   TPEX: "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
 };
+const MASTER_SOURCES = {
+  TWSE: "https://openapi.twse.com.tw/v1/opendata/t187ap03_L",
+  TPEX: "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O"
+};
 const pick=(row,keys)=>{for(const k of keys){if(row[k]!==undefined&&row[k]!==null&&row[k]!=="")return row[k]}return null};
 const num=v=>{if(v===null||v===undefined)return null;const s=String(v).trim().replace(/,/g,"").replace(/%/g,"");if(!s||["-","--","N/A"].includes(s))return null;const n=Number(s);return Number.isFinite(n)?n:null};
 const rocDate=v=>{const s=String(v||"").trim();if(/^\d{7}$/.test(s))return (Number(s.slice(0,3))+1911)+"-"+s.slice(3,5)+"-"+s.slice(5,7);return s};
@@ -20,8 +24,21 @@ function normalize(row,market){
  const prev=close!==null&&change!==null?close-change:null;
  return {market,symbol:String(code).trim(),name:String(name||"").trim(),trade_date:date,open,high,low,close,volume,turnover,change,daily_change_pct:prev>0?Math.round(change/prev*100000)/1000:null,source:market==="TWSE"?"TWSE 官方 OpenAPI":"TPEx 官方 OpenAPI"};
 }
+async function getSecuritySet(market){
+ const response=await fetch(MASTER_SOURCES[market],{headers:{accept:"application/json"},cache:"no-store"});
+ if(!response.ok)throw new Error(market+" 主檔 HTTP "+response.status);
+ const raw=await response.json();
+ if(!Array.isArray(raw)||!raw.length)throw new Error(market+" 官方股票主檔格式錯誤或為空");
+ const codes=raw.map(row=>pick(row,market==="TWSE"?["公司代號","Code"]:["SecuritiesCompanyCode","公司代號","Code"]))
+  .filter(Boolean).map(x=>String(x).trim());
+ if(!codes.length)throw new Error(market+" 官方股票主檔缺少代號欄位");
+ return new Set(codes);
+}
 async function getMarket(market){
- const response=await fetch(SOURCES[market],{headers:{accept:"application/json"},cache:"no-store"});
+ const [response,stockCodes]=await Promise.all([
+  fetch(SOURCES[market],{headers:{accept:"application/json"},cache:"no-store"}),
+  getSecuritySet(market)
+ ]);
  if(!response.ok)throw new Error(market+" HTTP "+response.status);
  const raw=await response.json();
  if(!Array.isArray(raw)||!raw.length)throw new Error(market+" 回傳格式不是有效資料陣列");
@@ -30,8 +47,15 @@ async function getMarket(market){
  const dates=[...new Set(rows.map(x=>x.trade_date))].sort();
  const latest=dates[dates.length-1];
  const latestRows=rows.filter(x=>x.trade_date===latest);
- const valid=latestRows.filter(x=>x.close>0&&x.open>0&&x.high>=Math.max(x.open,x.close)&&x.low<=Math.min(x.open,x.close)&&x.volume>=0);
- return {market,trade_date:latest,source_count:latestRows.length,valid_count:valid.length,excluded_count:latestRows.length-valid.length,rows:valid};
+ const stockRows=latestRows.filter(x=>stockCodes.has(x.symbol));
+ const valid=stockRows.filter(x=>x.close>0&&x.open>0&&x.high>=Math.max(x.open,x.close)&&x.low<=Math.min(x.open,x.close)&&x.volume>=0&&x.turnover!==null);
+ return {
+  market,trade_date:latest,quote_source_count:latestRows.length,
+  official_stock_master_count:stockCodes.size,matched_stock_count:stockRows.length,
+  non_stock_excluded_count:latestRows.length-stockRows.length,
+  valid_count:valid.length,quality_excluded_count:stockRows.length-valid.length,
+  excluded_count:latestRows.length-valid.length,rows:valid
+ };
 }
 module.exports=async function handler(req,res){
  res.setHeader("Cache-Control","s-maxage=300, stale-while-revalidate=60");
