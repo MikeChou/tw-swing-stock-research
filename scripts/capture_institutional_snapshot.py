@@ -1,6 +1,6 @@
 """Capture official daily institutional flow snapshots into the private research database."""
 from __future__ import annotations
-import argparse, hashlib, json
+import argparse, hashlib, json, uuid
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 from urllib.parse import urlencode
@@ -137,7 +137,20 @@ def main():
     print(json.dumps({"phase":"validated_before_write","trade_date":day,"total_rows":len(all_rows),"markets":report},ensure_ascii=False))
     store=SupabaseRestStore.from_env()
     written=store.insert_append_only("institutional_flows",all_rows,batch_size=400)
-    output={"status":"passed","trade_date":day,"captured_at":captured,"total_rows":len(all_rows),"write":written,"markets":report,"date_discovery_attempts":errors,"missing_values":"preserved as absent rows; never converted to zero","availability":"available_at left NULL until official publication timestamp is independently verified"}
+    finished=datetime.now(timezone.utc).isoformat()
+    run_records=[]
+    for market, details in report.items():
+        run_records.append({
+            "run_id":str(uuid.uuid4()),"market":market,"data_date":day,
+            "started_at":captured,"finished_at":finished,"status":"succeeded",
+            "rows_read":details["source_rows"],"rows_inserted":details["validated_ordinary_rows"],
+            "rows_updated":0,"error_count":0,"code_version":__import__("os").environ.get("GITHUB_SHA","local"),
+            "report":{"captured_at":captured,"source_endpoint":TPEX if market=="TPEx" else TWSE,
+                      "validated_ordinary_rows":details["validated_ordinary_rows"],
+                      "unique_symbols":details["symbols"],"validation":"passed"}
+        })
+    run_write=store.upsert("data_ingestion_runs",run_records,batch_size=2)
+    output={"status":"passed","trade_date":day,"captured_at":captured,"total_rows":len(all_rows),"write":written,"run_markers":run_write,"markets":report,"date_discovery_attempts":errors,"missing_values":"preserved as absent rows; never converted to zero","availability":"available_at left NULL until official publication timestamp is independently verified","snapshot_visibility":"only rows linked by report.captured_at to succeeded data_ingestion_runs are eligible for research reads"}
     print(json.dumps(output,ensure_ascii=False,indent=2))
 
 if __name__=="__main__": main()
