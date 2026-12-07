@@ -574,3 +574,17 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - C549 回歸：本分支已保留 `api/history.js` 的 `trade_date <= requested end date` 截斷，以及 `historyReady()` 日期一致性閘門；`tests-js/history-window.test.js` 驗證 2026-12-04 請求不回傳 12/07；`tests-js/history-quality.test.js` 驗證技術指標拒絕日期不一致／partial／錯誤／重複／不足 60 日資料。公司行動調整後 2330 MA60/MACD 與使用者截圖一致的 C549 數值校正沿用 PR #6 文件證據，未改動計算公式。
 - 最新程式 HEAD `dc47029925cf14b6e3d037ff1235662dc17668d3`；Actions run #47795288202：tests job success、security-master-live job success、整體 completed/success。
 - 尚未完成：本分支 Preview env 缺失；月營收、估值、產業資料缺漏；法人 available_at 缺值；證券主檔尚未分類。故仍無法產生真實 S0 排名。沒有執行 schema migration、資料回填、PR merge 或 Production deployment。
+
+
+## 2026-12-07｜Session 034：可操作個股研究摘要與透明分項評分
+
+- Session：[Session 034](SESSION_LOGS/2026-12-07-session-034.md)。
+- 唯一交付目標：輸入股票代號／名稱，選取上市或上櫃股票，查看個股研究摘要與可驗證的初步分項評分。
+- 已將既有 Preview branch 的 Supabase URL／Publishable Key 以不輸出明文的方式複製至 `feature/s0-integrated-delivery` Preview scope；未設定 Production、未揭露 secret。
+- `index.html` 新增技術價量（20）與法人籌碼（20）分項評分顯示，沿用既有 provisional scorer 規則；只有技術資料完整、Inst5 5/5 與 Inst20 20/20 均完整時才計分。兩項皆完整才顯示 X/40；其餘 60 分明確標示未計算，不補零、不顯示 100 分總分。
+- 加入 `tests-js/partial-score.test.js`；C549 價格序列安全閘門加強：僅在 `event_history_completeness=certified` 時採用 adjusted_close，未認證時使用原始收盤價，保留歷史 end-date filter 與日期品質檢查。
+- Preview 部署 `d5f51a50b61c12fa3721d6687d7310dfe9dcbf18` READY；行情、法人、法人歷史、歷史行情 API 均完成 HTTP 實測。2330（2026-12-04）歷史 64 筆；Inst5 5/5、Inst20 20/20；初步分項為技術 13/20、法人 8/20、小計 21/40。此為分項結果，不是完整 100 分模型。
+- `/api/research` 回應 503／source_incomplete；完整 S0 排名尚未啟用，符合目前真實資料缺漏的 fail-closed 規則。
+- Actions run #783 success。run #787 因舊測試輔助程式未傳入新增的事件覆蓋參數而失敗；已於 `a55353303d8293c90429440227b821a2aefc3a1b` 修正測試並新增未認證公司行動不得使用還原價測試，run #791 當時仍 in_progress，待回讀。
+- Vercel 建立新部署遭 HTTP 402（每日 API deployment 免費額度已超限，需 24 小時後重試），故 Preview 仍是早於最後安全閘門修正的部署；不可宣稱最新程式已完成 Preview 驗收。
+- PR #7 維持 Draft／Open；未合併 main、未部署 Production、未修改 Supabase schema／資料、未改 v0.3 權重或策略規則。
