@@ -104,7 +104,8 @@ function calculateTechnicalPartialScore(t){
  if(t.sma20>t.sma60){score+=5;reasons.push("MA20 高於 MA60（+5）");}
  if(t.macd>t.signal){score+=4;reasons.push("MACD DIF 高於 Signal（+4）");}
  if(t.rsi14>=45&&t.rsi14<=70){score+=3;reasons.push("RSI14 位於 45–70（+3）");}
- if(t.vr20>=1.2&&t.vr20<=3.0){score+=2;reasons.push("VR20 位於 1.2–3.0 倍（+2）");}
+ // vr20 is displayed as a percentage: 100 means today's volume equals the prior 20-day average.
+ if(t.vr20>=120&&t.vr20<=300){score+=2;reasons.push("VR20 位於 1.2–3.0 倍（+2）");}
  return {score,max:20,reasons,as_of_date:t.latest||null};
 }
 function calculateInstitutionalPartialScore(aggregates){
