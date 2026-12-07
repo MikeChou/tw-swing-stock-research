@@ -48,7 +48,7 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:le
 <p class="status" style="margin:12px 0 0">目前已接通的是單日官方行情快照；單日漲跌與成交金額不足以計算 MA20／MA60、RSI、MACD、20 日量比或正式 100 分總分。此處是資料準備狀態，不是個股評分。</p>
 </section>
 <section class="panel"><h2>個股研究摘要</h2><div id="detail" class="empty">請點選上方清單中的股票。這裡會顯示該筆資料與可用欄位。</div>
-<div id="institutional" class="status" style="margin-top:14px">選取股票後，可讀取該交易日的三大法人買賣超資料。</div></section>
+<div id="institutional" class="status" style="margin-top:14px">選取股票後，可讀取該交易日的三大法人買賣超資料。</div><div id="technical" class="status" style="margin-top:14px">選取股票後，讀取至少 60 日歷史行情並計算技術指標。</div></section>
 <p class="foot">資料由 TWSE、TPEx 官方 OpenAPI 提供；每日行情通常於收盤後更新。畫面顯示來源資料日期與有效筆數。此版本為單日行情觀察清單，不是正式 100 分波段模型或買賣訊號。</p>
 </main>
 <script>
@@ -66,6 +66,30 @@ function render(){
  $("rows").querySelectorAll("tr[data-i]").forEach(tr=>tr.addEventListener("click",()=>showDetail(data[+tr.dataset.i])));
 }
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function calcTechnical(rows){
+ const closes=rows.map(x=>x.close),vols=rows.map(x=>x.volume_shares);
+ const sma=n=>closes.length>=n?closes.slice(-n).reduce((a,b)=>a+b,0)/n:null;
+ const ema=(values,period)=>{if(values.length<period)return null;const k=2/(period+1);let v=values.slice(0,period).reduce((a,b)=>a+b,0)/period;for(let i=period;i<values.length;i++)v=values[i]*k+v*(1-k);return v;};
+ const difSeries=[];for(let i=0;i<closes.length;i++){const a=ema(closes.slice(0,i+1),12),b=ema(closes.slice(0,i+1),26);if(a!==null&&b!==null)difSeries.push(a-b);}
+ const dif=difSeries.length?difSeries[difSeries.length-1]:null,signal=difSeries.length>=9?ema(difSeries,9):null;
+ const difPrev=difSeries.length>=2?difSeries[difSeries.length-2]:null;
+ let gains=0,losses=0;if(closes.length>=15){for(let i=closes.length-14;i<closes.length;i++){const d=closes[i]-closes[i-1];if(d>0)gains+=d;else losses-=d;}}
+ const avgGain=closes.length>=15?gains/14:null,avgLoss=closes.length>=15?losses/14:null;
+ const rsi=avgGain===null?null:avgLoss===0?100:100-100/(1+avgGain/avgLoss);
+ const avgVol=vols.length>=21?vols.slice(-21,-1).reduce((a,b)=>a+b,0)/20:null;
+ const vr=avgVol>0?vols[vols.length-1]/avgVol*100:null;
+ return {sma20:sma(20),sma60:sma(60),rsi14:rsi,macd:dif,signal,histogram:dif!==null&&signal!==null?dif-signal:null,vr20:vr,count:rows.length,latest:rows[rows.length-1]?.trade_date};
+}
+async function loadTechnical(x){
+ const box=$("technical");box.textContent="正在讀取 "+x.symbol+" 至少 60 日歷史行情並計算技術指標…";
+ try{
+  const r=await fetch("/api/history?market="+encodeURIComponent(x.market)+"&symbol="+encodeURIComponent(x.symbol)+"&to="+encodeURIComponent(x.trade_date),{cache:"no-store"});
+  const p=await r.json();if(!r.ok||!p.rows)throw new Error(p.error||"歷史行情來源回應異常");
+  const t=calcTechnical(p.rows);if(t.count<60)throw new Error("有效歷史交易日僅 "+t.count+" 日，未達 60 日計算門檻");
+  const f=(v,d=2)=>v==null?"資料不足":Number(v).toFixed(d);
+  box.innerHTML='<b>技術價量觀察｜'+esc(t.latest)+'｜'+t.count+' 個交易日</b><div class="detail" style="margin-top:8px"><div><small>MA20</small><b>'+f(t.sma20)+'</b></div><div><small>MA60</small><b>'+f(t.sma60)+'</b></div><div><small>RSI14</small><b>'+f(t.rsi14)+'</b></div><div><small>MACD DIF</small><b>'+f(t.macd,3)+'</b></div><div><small>MACD Signal</small><b>'+f(t.signal,3)+'</b></div><div><small>MACD Histogram</small><b>'+f(t.histogram,3)+'</b></div><div><small>VR20（今日量／前20日均量）</small><b>'+f(t.vr20,1)+'%</b></div></div><p class="status">資料來源：官方逐月日行情。此版指標使用未還原收盤價初步計算，遇除權息、減資或面額變更可能產生跳空；尚未納入正式評分，待還原價序列與公司行動資料完整整合後再認證。</p>';
+ }catch(e){box.textContent="技術指標讀取失敗："+e.message+"；不以缺值補值。";}
+}
 async function loadInstitutional(x){
  const box=$("institutional"); box.textContent="正在讀取 "+x.trade_date+" 三大法人資料…";
  try{
@@ -80,7 +104,7 @@ async function loadInstitutional(x){
   box.innerHTML='<b>三大法人買賣超｜'+esc(row.trade_date)+'｜'+esc(row.source)+'</b><div class="detail" style="margin-top:8px"><div><small>外資及陸資（不含外資自營商）</small><b>'+esc(fmt(row.foreign_net_shares))+'</b></div><div><small>投信</small><b>'+esc(fmt(row.trust_net_shares))+'</b></div><div><small>自營商</small><b>'+esc(fmt(row.dealer_net_shares))+'</b></div><div><small>三大法人合計</small><b>'+esc(fmt(row.total_net_shares))+'</b></div></div>';
  }catch(e){box.textContent="法人資料讀取失敗："+e.message+"；不以缺值補零。";}
 }
-function showDetail(x){loadInstitutional(x);$("detail").className="detail";$("detail").innerHTML=[["股票",x.symbol+" "+(x.name||"")],["市場",x.market==="TWSE"?"上市":"上櫃"],["資料日期",x.trade_date||x.snapshot_trade_date||"未提供"],["收盤價",money(x.close)],["漲跌幅",x.daily_change_pct==null?"—":x.daily_change_pct+"%"],["成交金額",money(x.turnover)],["觀察分數",x.snapshot_score??"未提供"],["資料來源",x.source||"匯入資料"],["研究提醒",x.ranking_note||"此畫面不產生正式買賣訊號"]].map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join("");}
+function showDetail(x){loadInstitutional(x);loadTechnical(x);$("detail").className="detail";$("detail").innerHTML=[["股票",x.symbol+" "+(x.name||"")],["市場",x.market==="TWSE"?"上市":"上櫃"],["資料日期",x.trade_date||x.snapshot_trade_date||"未提供"],["收盤價",money(x.close)],["漲跌幅",x.daily_change_pct==null?"—":x.daily_change_pct+"%"],["成交金額",money(x.turnover)],["觀察分數",x.snapshot_score??"未提供"],["資料來源",x.source||"匯入資料"],["研究提醒",x.ranking_note||"此畫面不產生正式買賣訊號"]].map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join("");}
 $("search").addEventListener("input",render);$("market").addEventListener("change",render);$("sort").addEventListener("change",render);
 $("file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const text=await f.text();const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);const headers=lines.shift().split(",").map(x=>x.trim());data=lines.map(line=>{const vals=line.split(",");const x={};headers.forEach((h,i)=>x[h]=vals[i]?.trim());return x;});$("note").textContent="已匯入 "+f.name+"；請確認 CSV 欄位與資料日期。";render();});
 $("refresh").addEventListener("click",loadOfficial);
