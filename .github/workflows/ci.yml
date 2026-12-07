@@ -1,7 +1,7 @@
 name: CI
 on:
   push:
-    branches: ["main", "develop/**", "feature/first-usable-dashboard", "fix/**"]
+    branches: ["main", "develop/**", "feature/**", "fix/**"]
   pull_request:
     branches: ["main", "feature/first-usable-dashboard"]
   workflow_dispatch:
