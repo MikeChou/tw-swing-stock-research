@@ -20,6 +20,7 @@ test("source errors, count mismatch and duplicate dates are rejected",()=>{
  const p=payload();p.rows[4].trade_date=p.rows[3].trade_date;
  assert.equal(ready(p,true),false);
 });
+test("history after selected snapshot date is rejected",()=>assert.equal(ready(payload(),true,"2026-12-04"),false));
 test("HTTP failures and insufficient history are rejected",()=>{
  assert.equal(ready(payload(),false),false);
  assert.equal(ready(payload({rows:[],count:0,to:null}),true),false);
