@@ -70,7 +70,7 @@ function historyReady(p,httpOk){
  if(!httpOk||!p||p.status!=="ok"||!Array.isArray(p.rows)||p.rows.length<60)return false;
  if(p.count!==p.rows.length||(p.errors||[]).length)return false;
  const dates=p.rows.map(x=>x.trade_date);
- if(dates.some(x=>typeof x!=="string"||!/^\\d{4}-\\d{2}-\\d{2}$/.test(x)))return false;
+ if(dates.some(x=>typeof x!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(x)))return false;
  if(new Set(dates).size!==dates.length)return false;
  if(dates.some((x,i)=>i>0&&x<=dates[i-1]))return false;
  return p.to===dates[dates.length-1];
