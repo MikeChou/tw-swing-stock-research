@@ -12,7 +12,9 @@ from tw_swing.rank_snapshot import build_snapshot_watchlist
 class CollectorTests(unittest.TestCase):
     def test_fetch_json_retries_transient_cloudflare_error(self):
         failure = urllib.error.HTTPError("https://example.test/data", 525, "SSL handshake failed", None, None)
-        with patch("tw_swing.collector.urllib.request.urlopen", side_effect=[failure, io.BytesIO(b'{"ok":true}')]) as opener, \
+        success = io.BytesIO(b'{"ok":true}')
+        success.status = 200
+        with patch("tw_swing.collector.urllib.request.urlopen", side_effect=[failure, success]) as opener, \
              patch("tw_swing.collector.time.sleep") as sleeper:
             self.assertEqual(fetch_json("https://example.test/data"), {"ok": True})
         self.assertEqual(opener.call_count, 2)
