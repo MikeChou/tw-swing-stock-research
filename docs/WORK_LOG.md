@@ -515,3 +515,12 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - GitHub Actions run #47782304628（head `0851811f76ee10365bc364c59dc956291f30943a`）全部通過：Python、Node、TWSE／TPEx live smoke、snapshot artifact upload。
 - Vercel Preview deployment 被每日 100 次 API deployment quota 阻擋（402）；不改付費方案、不部署 Production。舊 Preview commit 不含本次修正，待限額恢復再做真實 Preview 驗收。
 - Session：[028](SESSION_LOGS/2026-12-07-session-028.md)。PR #6 維持 Draft／Open，未合併。
+
+
+## 2026-12-07｜Session 029：S0 整合分支與重複資料防護
+
+- Session：[Session 029](SESSION_LOGS/2026-12-07-session-029.md)。
+- PR #6 是 PR #3 的後續分支，且已包含 PR #5 的 research output 程式與測試；已建立統一分支 `feature/s0-integrated-delivery`，從 PR #6 head 延伸，對 base `feature/first-usable-dashboard` ahead 48、behind 0。
+- 資料組裝新增價格交易日、法人交易日、產業快照重複檢查；新增三項測試，避免重複來源紀錄被 dict 靜默覆蓋。
+- 最新 CI run #47790967375 queued；尚待回讀，不宣稱通過。
+- 未合併 main、未部署 Production、未修改 Supabase schema／資料、權重或策略規則。
