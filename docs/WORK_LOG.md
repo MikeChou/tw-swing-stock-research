@@ -622,3 +622,12 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 最新程式 commit `beee96d48806cd9567618a8dddf095d6f62a0bd5`；Actions run #823（push）、#824（pull_request）之 tests 與 security-master-live 均 completed／success。
 - 最新 Preview 部署遭 Vercel HTTP 402 `api-deployments-free-per-day`，需等每日額度重置；既有 Preview 已驗證資料權限與 API，UI 文案新 commit 尚待 Preview 部署。
 - PR #7 維持 Draft／Open；未合併 main、未部署 Production、未修改 v0.3 權重或策略規則。
+
+
+## 2026-12-07｜v1.3 專案識別與接續口令導入
+
+- Session：[v1.3 handoff](SESSION_LOGS/2026-12-07-session-v1.3-handoff.md)。
+- 新增 `docs/PROJECT_REGISTRY.md`，登錄 Project ID `TW-SWING`、正式專案名稱及工作線。
+- 文件分支：`chore/v1.3-project-handoff`，基於 `feature/s0-integrated-delivery`。
+- 本次僅導入治理文件；未修改產品程式、資料庫或部署設定，未合併／部署。
+- 下一步：核對穩定基準及 2330／3105 回歸案例，補完三層紀錄後建立 Draft PR。
