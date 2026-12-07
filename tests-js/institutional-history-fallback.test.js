@@ -8,7 +8,7 @@ const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
 function loadFunction(name){
  const start=html.indexOf("function "+name+"(");
  assert.ok(start>=0,name+" must exist in index.html");
- const end=html.indexOf("\\n}",start);
+ const end=html.indexOf("\n}",start);
  assert.ok(end>start,"function closing brace must exist: "+name);
  return vm.runInNewContext("("+html.slice(start,end+2)+")");
 }
