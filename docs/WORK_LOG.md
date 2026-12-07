@@ -504,3 +504,14 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 與 Session 026 獨立重算相比，MA60、MACD DIF／Signal／Histogram 有小幅差異；MA20、RSI14、VR20 一致。尚未查明原因，須以同一 65 日 API payload、同一價格欄位與函式版本重現，不可直接歸因捨入或改公式迎合畫面。
 - 因此 UI 呈現驗收通過；數值一致性仍待追查。未改公式／資料庫／權重，未合併或 Production 部署。
 - Session：[027](SESSION_LOGS/2026-12-07-session-027.md)。
+
+
+## 2026-12-07｜Session 028：2330 數值根因與歷史日期前視偏誤修正
+
+- 以同一 Preview API 65 日資料重算，原始 close 得 MA60 2357.75／MACD DIF -23.679／Signal -37.402／Histogram 13.723；套用官方 2026-09-16 除息參考價 factor 0.9970607966457022 後，MA60 2357.04／DIF -23.530／Signal -37.185／Histogram 13.655，七項與使用者截圖全部吻合。先前差異是使用不同價格序列，不是公式錯誤。
+- 發現 `/api/history?to=2026-12-04` 回傳 2026-12-07、65 日，因 API 只用 end date 選月份，未過濾 end date 之後交易日，造成前視偏誤。
+- 已修正 API end-date filter；前端 historyReady/loadTechnical 嚴格要求最後交易日等於股票摘要 trade_date；新增 API 日期邊界測試及 requested date mismatch 測試。
+- 公司行動 UI 狀態改為分別呈現事件資料載入狀態與 coverage certification，避免把 status=ok 誤讀為覆蓋已認證。
+- GitHub Actions run #47782304628（head `0851811f76ee10365bc364c59dc956291f30943a`）全部通過：Python、Node、TWSE／TPEx live smoke、snapshot artifact upload。
+- Vercel Preview deployment 被每日 100 次 API deployment quota 阻擋（402）；不改付費方案、不部署 Production。舊 Preview commit 不含本次修正，待限額恢復再做真實 Preview 驗收。
+- Session：[028](SESSION_LOGS/2026-12-07-session-028.md)。PR #6 維持 Draft／Open，未合併。
