@@ -382,3 +382,14 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 程式 commits：`ac198151`、`acc2d3f2`、`6bc0fc2b`、`aa040acc`。
 - 重要限制：尚未取得 Preview API 的真實 HTTP JSON 回應，故不能宣稱法人資料已成功接通或通過欄位驗收；TPEx payload、兩市場筆數、2330/3105 數值及第二層異常測試待完成。
 - 未修改正式評分公式，未啟用正式排名，未合併 PR、未部署 Production、未執行 Supabase migration。
+
+
+## 2026-12-07｜Session 017：法人資料解析修正與技術指標初步接入
+
+- Session：[Session 017](SESSION_LOGS/2026-12-07-session-017.md)。
+- 修正法人 parser：TWSE／TPEx 依官方普通股主檔過濾；TPEx 重複欄名改用 24 欄位置解析及兩層會計恆等式驗證。2026-12-04 實測 API HTTP 200、TWSE 1,065、TPEx 768、總計 1,833；2330、3105 均有真實資料，錯誤合計筆數 0。2026-12-03 再測亦成功。
+- 新增 `api/history.js`：TWSE STOCK_DAY 與 TPEx afterTrading/tradingStock；2330、3105 均回傳 64 個交易日（2026-09-01 至 2026-12-04），HTTP 200、無月度錯誤。
+- UI 加入 MA20、MA60、RSI14、MACD DIF/Signal/Histogram、VR20 初步計算。數值及未還原價格限制詳 Session 017。
+- 最新 Preview：`dpl_7rZYek6vPrgmcxSHXHu8soVn42To` READY；https://tw-swing-stock-research-rk9ya789t-tw-foreign-flow-center.vercel.app/
+- 程式 commits：`1991d838`（法人 parser 修正）、`3e832da8`（歷史行情 API）、`e254906c`（技術指標 UI）。
+- 未做瀏覽器 E2E；技術指標尚未整合還原價；法人多日累積、營收／財務／估值／產業仍待完成。正式評分未啟用；未合併 PR、未部署 Production、未執行 DB migration。
