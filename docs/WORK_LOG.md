@@ -341,5 +341,5 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - v0.3 原定 S0–S6 功能範圍、順序與時程基準未在本次變更；先前產品規模審查對 S1–S6 的簡化／延後建議仍屬待核准提案，不得視為已採納。
 - DECISION_LOG 新增 DEC-006；README 與 DELIVERY_STAGE_STATUS 同步記錄此原則。
 - 本次僅變更專案規劃與治理文件；未修改應用程式碼、評分公式、資料庫 schema 或 migration；未新增程式測試。
-- 工作分支：develop/v0.4-incremental-delivery；PR 尚待建立／檢查；未合併、未部署 Production。
+- 工作分支：develop/v0.4-incremental-delivery；已建立 Draft PR #2（develop/v0.4-incremental-delivery → develop/mvp-core）：[PR #2](https://github.com/MikeChou/tw-swing-stock-research/pull/2)；未合併、未部署 Production。
 - 驗證：更新後逐檔回讀確認新增條文與原有內容保留；文件一致性檢查及相關 CI 結果待完成後補記。
