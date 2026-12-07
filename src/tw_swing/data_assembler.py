@@ -75,7 +75,14 @@ def assemble_score_inputs(*, securities: list[dict], prices: list[dict],
             if set(price_rows) != set(target_dates):
                 raise ValueError("incomplete_60_session_price_history")
             ordered_prices = [price_rows[d] for d in target_dates]
-            closes = [_number(r.get("adjusted_close") if r.get("adjusted_close") is not None else r.get("close"), "close") for r in ordered_prices]
+            def _price_close(row):
+                adjusted = row.get("adjusted_close")
+                if adjusted is not None:
+                    if row.get("event_history_completeness") != "certified" or not row.get("adjustment_method_version"):
+                        raise ValueError("uncertified_adjusted_close")
+                    return _number(adjusted, "adjusted_close")
+                return _number(row.get("close"), "close")
+            closes = [_price_close(r) for r in ordered_prices]
             volumes = [_number(r.get("volume_shares"), "volume") for r in ordered_prices]
             if any(x <= 0 for x in closes) or any(x < 0 for x in volumes):
                 raise ValueError("invalid_price_or_volume")
