@@ -13,7 +13,8 @@ from http.server import BaseHTTPRequestHandler
 from typing import Any
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from tw_swing.research_pipeline import build_s0_research_result\nfrom tw_swing.supabase_reader import inspect_source_readiness, SourceConfigurationError
+from tw_swing.research_pipeline import build_s0_research_result
+from tw_swing.supabase_reader import inspect_source_readiness, SourceConfigurationError
 
 MAX_BODY_BYTES = 2_000_000
 
