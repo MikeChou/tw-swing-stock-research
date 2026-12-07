@@ -5,7 +5,7 @@ const fs=require("node:fs");
 const path=require("node:path");
 const vm=require("node:vm");
 const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
-const match=html.match(/function historyReady\\(p,httpOk\\)\\{([\\s\\S]*?)\\n\\}/);
+const match=html.match(/function historyReady\(p,httpOk\)\{([\s\S]*?)\n\}/);
 assert.ok(match,"historyReady must gate technical indicator calculations");
 const ready=vm.runInNewContext("(function(p,httpOk){"+match[1]+"})");
 function payload(overrides={}) {
