@@ -320,3 +320,14 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 每個工作包採「原定功能完成＋第二層獨立交叉驗證」；若工具、權限、外部來源或單次容量不足，拆成更多可驗收單位並揭露限制，不虛報完成。
 - 新增 [S0 加倍深度執行清單](S0_EXECUTION_CHECKLIST.md)，包含官方行情、法人、月營收、5檔端到端追溯、異常排除、評分輸出、網站核心畫面及整體整合八個工作包。
 - 本原則不授權新增原計畫外功能，不授權合併 PR 或部署 Production；重大操作仍依 DEC-002 取得使用者核准。
+
+
+## 13. Session 010｜S0 加倍深度執行制度與驗收清單（2026-12-07）
+
+- Session：[Session 010](SESSION_LOGS/2026-12-07-session-010.md)。
+- 使用者核准 DEC-005：每階段實際研究、開發、測試與驗收深度原則上加倍；原計畫範圍與 S0–S6 順序不變。
+- 新增 [S0_EXECUTION_CHECKLIST.md](S0_EXECUTION_CHECKLIST.md)，拆為 A–H 八個工作包，涵蓋官方行情、法人、月營收、5檔端到端追溯、異常排除、評分與候選輸出、網站核心畫面及整體交付稽核。
+- 更新 DECISION_LOG、WORK_LOG、DELIVERY_STAGE_STATUS，將加倍深度規則納入正式紀錄。
+- 文件 commits：checklist 274a60ee；DECISION_LOG ab3dd3c1；WORK_LOG 0db91f21；DELIVERY_STAGE_STATUS 0e236681。
+- 文件提交後 CI run 47726186214、Official Market Snapshot run 47726186203、Official Fundamental and Institutional Coverage run 47726186215 當時仍執行中；未宣稱已成功。
+- PR #1 仍 Open／Draft／未合併；Production 未部署；未執行 Supabase migration。
