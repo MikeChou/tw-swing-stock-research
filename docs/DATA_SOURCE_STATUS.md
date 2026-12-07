@@ -442,3 +442,16 @@
 - 測試涵蓋六碼及七碼日期、快照不得回填歷史、官方產業異動生效日、半開區間及重疊區間拒絕。CI run 47655174163 當時仍執行中，尚未宣稱通過。
 - 當前 PR #1 head 為 `f8217c32cb091abce8d401f3deba9d703da5bc89`；PR 仍 Draft/Open。此次查詢 mergeable 回報 false，需待 GitHub 計算完成及 CI 結果確認後再檢查，不執行合併。
 - 重要限制：目前尚未自動回補歷年公告、尚未把歷史證據匯入資料庫、尚未完整建立下市櫃／轉板／代碼異動全集；不得宣稱已可進行完整無存活者偏誤歷史回測。
+
+
+## 2026-12-07｜法人與月營收官方真實回應複驗（run 47731020004）
+
+- 驗證基準 commit：`5024a0a0c874c6ae638d5178849d70a4b7a9162b`；GitHub Actions Official Fundamental and Institutional Coverage run `47731020004` completed/success，artifact `16021846030`（260,342 bytes，已下載、解壓並逐筆統計）。
+- 擷取時間：`2026-12-07T01:45:18Z`；官方交易資料日：`2026-12-04`。本次不是 12/07 當日行情資料。
+- 法人資料：TWSE 1,343 列、usable 1,343；TPEx 889 列、usable 889。兩市場所有列均 reconciled=true，最大絕對 reconciliation_difference 均為 0 股，沒有 API errors。
+- TWSE 真實欄位包含「外陸資買賣超股數(不含外資自營商)」、「外資自營商買賣超股數」、「投信買賣超股數」、「自營商買賣超股數」及「三大法人買賣超股數」。必須區分外陸資（不含外資自營商）與外資自營商，不能混用。
+- TPEx 真實欄位包含 `SecuritiesCompanyCode`、外資（不含外資自營商）Difference、ForeignDealers-Difference、SecuritiesInvestmentTrustCompanies-Difference、Dealers-Difference 及 `TotalDifference`；本次 889 列全部通過分項與官方總額核對。
+- 月營收：TWSE 1,091 列（usable 1,087、缺年增率排除 4）；TPEx 898 列（usable 893、缺年增率排除 5）。兩市場資料年月均為民國 `11510`／西元 `2026-10`，出表日期 `1151117`。9 檔缺去年同月增減率者維持 null 並排除，沒有補零。
+- 月營收 API 仍是 latest-period snapshot；沒有 point-in-time 歷史，因此不能用來做無前視偏誤歷史回測。
+- 驗收：CI run `47731020000` success；官方法人／月營收 workflow coverage job 及收集、artifact upload 步驟均 success。Artifact 已用 Python JSON 統計；本次沒有在本機重跑 pytest，亦未修改程式碼。
+- 本次完成官方來源與覆蓋率複驗，不等於 S0 全部通過；B 的至少 10 檔逐筆抽樣、C 的公告可得日與歷史 point-in-time 證據仍待完成。
