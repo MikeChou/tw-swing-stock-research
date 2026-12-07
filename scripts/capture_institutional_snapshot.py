@@ -134,6 +134,7 @@ def main():
             errors.append({"date":day,"error":str(exc)})
     else:
         raise RuntimeError(json.dumps({"message":"no recent date had complete official TWSE and TPEx institutional data","attempts":errors},ensure_ascii=False))
+    print(json.dumps({"phase":"validated_before_write","trade_date":day,"total_rows":len(all_rows),"markets":report},ensure_ascii=False))
     store=SupabaseRestStore.from_env()
     written=store.insert_append_only("institutional_flows",all_rows,batch_size=400)
     output={"status":"passed","trade_date":day,"captured_at":captured,"total_rows":len(all_rows),"write":written,"markets":report,"date_discovery_attempts":errors,"missing_values":"preserved as absent rows; never converted to zero","availability":"available_at left NULL until official publication timestamp is independently verified"}
