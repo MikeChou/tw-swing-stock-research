@@ -1,7 +1,7 @@
 name: TPEx 3105 Corporate Action Audit
 on:
   push:
-    branches: [develop/mvp-core]
+    branches: [develop/mvp-core, feature/first-usable-dashboard]
     paths:
       - "scripts/audit_tpex_corporate_action_sample.py"
       - ".github/workflows/tpex-corporate-action-audit.yml"
