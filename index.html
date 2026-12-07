@@ -22,7 +22,7 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:le
 <header><div><h1>台股波段選股研究中心</h1><p>上市・上櫃｜波段研究操作台</p></div><span class="pill">初版操作介面</span></header>
 <main class="wrap">
 <section class="toolbar">
-<input id="search" type="search" placeholder="搜尋股票代號或名稱">
+<input id="search" type="search" placeholder="輸入股票代號或名稱，例如 2330">
 <select id="market"><option value="ALL">全部市場</option><option value="TWSE">上市</option><option value="TPEX">上櫃</option></select>
 <select id="sort"><option value="score">依觀察分數（尚未啟用）</option><option value="change">依漲跌幅</option><option value="turnover">依成交金額</option><option value="symbol">依代號</option></select>
 <button id="refresh">更新官方行情</button><button class="secondary" id="sample">載入操作示範資料</button>
@@ -56,7 +56,7 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:le
 <section class="panel"><h2>個股研究摘要</h2><div id="detail" class="empty">請點選上方清單中的股票。這裡會顯示該筆資料與可用欄位。</div>
 <div id="partialScore" class="status" style="margin-top:12px;padding:12px;background:#f7f8fb;border-radius:9px">選取股票後，依已驗證的技術與法人資料計算可用分項；資料不足不補零。</div>
 <div id="institutional" class="status" style="margin-top:14px">選取股票後，可讀取該交易日的三大法人買賣超資料。</div><div id="technical" class="status" style="margin-top:14px">選取股票後，讀取至少 60 日歷史行情並計算技術指標。</div></section>
-<p class="foot">資料由 TWSE、TPEx 官方 OpenAPI 提供；每日行情通常於收盤後更新。畫面顯示來源資料日期與有效筆數。此版本為單日行情觀察清單，不是正式 100 分波段模型或買賣訊號。</p>
+<p class="foot">資料由 TWSE、TPEx 官方 OpenAPI 提供；每日行情通常於收盤後更新。畫面顯示來源資料日期與有效筆數。初版可查詢上市／上櫃個股並查看研究摘要；個股分數僅計算資料完整的技術與法人分項，尚非完整 100 分模型或買賣訊號。</p>
 </main>
 <script>
 let data=[];
