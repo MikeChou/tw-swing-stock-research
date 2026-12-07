@@ -1,0 +1,35 @@
+name: Daily Institutional Flow Snapshot
+on:
+  schedule:
+    - cron: "15 8 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      trade_date:
+        description: "Optional trading date YYYY-MM-DD (defaults to Taiwan local date)"
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: feature/first-usable-dashboard
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Capture and persist official institutional data
+        env:
+          PYTHONPATH: src
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -n "${{ inputs.trade_date }}" ]; then
+            python scripts/capture_institutional_snapshot.py --date "${{ inputs.trade_date }}"
+          else
+            python scripts/capture_institutional_snapshot.py
+          fi
