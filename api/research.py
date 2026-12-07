@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler
 from typing import Any
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
-from tw_swing.research_pipeline import build_s0_research_result
+from tw_swing.research_pipeline import build_s0_research_result\nfrom tw_swing.supabase_reader import inspect_source_readiness, SourceConfigurationError
 
 MAX_BODY_BYTES = 2_000_000
 
@@ -36,10 +36,25 @@ class handler(BaseHTTPRequestHandler):
         _response(self, 204, {})
 
     def do_GET(self):
-        _response(self, 503, {
-            "status": "source_adapter_not_configured",
-            "message": "S0 評分引擎已可由標準化資料呼叫；正式資料庫讀取介面尚未設定。"
-        })
+        try:
+            readiness = inspect_source_readiness()
+            status = 200 if readiness["status"] == "ready_for_source_assembly" else 503
+            _response(self, status, {
+                **readiness,
+                "message": "資料來源盤點完成；尚未通過所有 S0 資料品質與覆蓋驗收，暫不產生正式候選排名。"
+            })
+        except SourceConfigurationError as exc:
+            _response(self, 503, {
+                "status": "source_configuration_missing",
+                "blockers": [{"code": str(exc)}],
+                "scoring_enabled": False
+            })
+        except Exception as exc:
+            _response(self, 503, {
+                "status": "source_probe_failed",
+                "blockers": [{"code": str(exc)}],
+                "scoring_enabled": False
+            })
 
     def do_POST(self):
         try:
