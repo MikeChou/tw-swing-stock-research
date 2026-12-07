@@ -67,7 +67,7 @@ function render(){
 }
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function calcTechnical(rows){
- const closes=rows.map(x=>x.close),vols=rows.map(x=>x.volume_shares);
+ const useAdjusted=rows.length>0&&rows.every(x=>Number.isFinite(Number(x.adjusted_close)));const closes=rows.map(x=>useAdjusted?Number(x.adjusted_close):x.close),vols=rows.map(x=>x.volume_shares);
  const sma=n=>closes.length>=n?closes.slice(-n).reduce((a,b)=>a+b,0)/n:null;
  const ema=(values,period)=>{if(values.length<period)return null;const k=2/(period+1);let v=values.slice(0,period).reduce((a,b)=>a+b,0)/period;for(let i=period;i<values.length;i++)v=values[i]*k+v*(1-k);return v;};
  const difSeries=[];for(let i=0;i<closes.length;i++){const a=ema(closes.slice(0,i+1),12),b=ema(closes.slice(0,i+1),26);if(a!==null&&b!==null)difSeries.push(a-b);}
@@ -78,7 +78,7 @@ function calcTechnical(rows){
  const rsi=avgGain===null?null:avgLoss===0?100:100-100/(1+avgGain/avgLoss);
  const avgVol=vols.length>=21?vols.slice(-21,-1).reduce((a,b)=>a+b,0)/20:null;
  const vr=avgVol>0?vols[vols.length-1]/avgVol*100:null;
- return {sma20:sma(20),sma60:sma(60),rsi14:rsi,macd:dif,signal,histogram:dif!==null&&signal!==null?dif-signal:null,vr20:vr,count:rows.length,latest:rows[rows.length-1]?.trade_date};
+ return {sma20:sma(20),sma60:sma(60),rsi14:rsi,macd:dif,signal,histogram:dif!==null&&signal!==null?dif-signal:null,vr20:vr,count:rows.length,latest:rows[rows.length-1]?.trade_date,adjusted:useAdjusted};
 }
 async function loadTechnical(x){
  const box=$("technical");box.textContent="正在讀取 "+x.symbol+" 至少 60 日歷史行情並計算技術指標…";
@@ -87,7 +87,7 @@ async function loadTechnical(x){
   const p=await r.json();if(!r.ok||!p.rows)throw new Error(p.error||"歷史行情來源回應異常");
   const t=calcTechnical(p.rows);if(t.count<60)throw new Error("有效歷史交易日僅 "+t.count+" 日，未達 60 日計算門檻");
   const f=(v,d=2)=>v==null?"資料不足":Number(v).toFixed(d);
-  box.innerHTML='<b>技術價量觀察｜'+esc(t.latest)+'｜'+t.count+' 個交易日</b><div class="detail" style="margin-top:8px"><div><small>MA20</small><b>'+f(t.sma20)+'</b></div><div><small>MA60</small><b>'+f(t.sma60)+'</b></div><div><small>RSI14</small><b>'+f(t.rsi14)+'</b></div><div><small>MACD DIF</small><b>'+f(t.macd,3)+'</b></div><div><small>MACD Signal</small><b>'+f(t.signal,3)+'</b></div><div><small>MACD Histogram</small><b>'+f(t.histogram,3)+'</b></div><div><small>VR20（今日量／前20日均量）</small><b>'+f(t.vr20,1)+'%</b></div></div><p class="status">資料來源：官方逐月日行情。此版指標使用未還原收盤價初步計算，遇除權息、減資或面額變更可能產生跳空；尚未納入正式評分，待還原價序列與公司行動資料完整整合後再認證。</p>';
+  box.innerHTML='<b>技術價量觀察｜'+esc(t.latest)+'｜'+t.count+' 個交易日</b><div class="detail" style="margin-top:8px"><div><small>MA20</small><b>'+f(t.sma20)+'</b></div><div><small>MA60</small><b>'+f(t.sma60)+'</b></div><div><small>RSI14</small><b>'+f(t.rsi14)+'</b></div><div><small>MACD DIF</small><b>'+f(t.macd,3)+'</b></div><div><small>MACD Signal</small><b>'+f(t.signal,3)+'</b></div><div><small>MACD Histogram</small><b>'+f(t.histogram,3)+'</b></div><div><small>VR20（今日量／前20日均量）</small><b>'+f(t.vr20,1)+'%</b></div></div><p class="status">資料來源：官方逐月日行情。價格序列：'+(t.adjusted?'已套用官方事件參考價調整':'原始收盤價；公司行動事件未完整驗證，還原價尚未認證')+'。公司行動事件覆蓋狀態：'+(p.corporate_action_status||'未知')+'；尚未納入正式評分。</p>';
  }catch(e){box.textContent="技術指標讀取失敗："+e.message+"；不以缺值補值。";}
 }
 async function loadInstitutional(x){
@@ -101,7 +101,9 @@ async function loadInstitutional(x){
   const row=p.rows.find(v=>v.market===x.market&&v.symbol===x.symbol);
   if(!row){box.textContent="該日期官方法人資料中未找到此股票；不可視為法人買賣超為零。資料狀態："+p.status+"，總筆數："+p.total_count;return;}
   const fmt=v=>Number(v).toLocaleString("zh-TW")+" 股";
-  box.innerHTML='<b>三大法人買賣超｜'+esc(row.trade_date)+'｜'+esc(row.source)+'</b><div class="detail" style="margin-top:8px"><div><small>外資及陸資（不含外資自營商）</small><b>'+esc(fmt(row.foreign_net_shares))+'</b></div><div><small>投信</small><b>'+esc(fmt(row.trust_net_shares))+'</b></div><div><small>自營商</small><b>'+esc(fmt(row.dealer_net_shares))+'</b></div><div><small>三大法人合計</small><b>'+esc(fmt(row.total_net_shares))+'</b></div></div>';
+  const history=await fetch("/api/institutional-history?market="+encodeURIComponent(x.market)+"&symbol="+encodeURIComponent(x.symbol)+"&to="+encodeURIComponent(x.trade_date),{cache:"no-store"}).then(r=>r.json());
+  const agg=history.aggregates||{};const period=(key,field)=>{const v=agg["inst"+key]?.[field];return v?.status==="complete"?fmt(v.net_shares):"資料不足（"+(v?.observations??0)+"/"+key+" 日）";};
+  box.innerHTML='<b>三大法人買賣超｜'+esc(row.trade_date)+'｜'+esc(row.source)+'</b><div class="detail" style="margin-top:8px"><div><small>外資及陸資（不含外資自營商）</small><b>'+esc(fmt(row.foreign_net_shares))+'</b></div><div><small>投信</small><b>'+esc(fmt(row.trust_net_shares))+'</b></div><div><small>自營商</small><b>'+esc(fmt(row.dealer_net_shares))+'</b></div><div><small>三大法人合計</small><b>'+esc(fmt(row.total_net_shares))+'</b></div></div><h3 style="font-size:14px;margin:14px 0 6px">法人累積買賣超</h3><div class="detail"><div><small>外資 5 日</small><b>'+esc(period("5","foreign"))+'</b></div><div><small>投信 5 日</small><b>'+esc(period("5","trust"))+'</b></div><div><small>自營商 5 日</small><b>'+esc(period("5","dealer"))+'</b></div><div><small>三大法人 5 日</small><b>'+esc(period("5","total"))+'</b></div><div><small>外資 20 日</small><b>'+esc(period("20","foreign"))+'</b></div><div><small>投信 20 日</small><b>'+esc(period("20","trust"))+'</b></div><div><small>自營商 20 日</small><b>'+esc(period("20","dealer"))+'</b></div><div><small>三大法人 20 日</small><b>'+esc(period("20","total"))+'</b></div></div><p class="status">累積值只在完整取得 5／20 個市場交易日的個股紀錄時顯示；缺少任一日不當作零。歷史回補錯誤：'+(history.errors||[]).length+' 筆。</p>';
  }catch(e){box.textContent="法人資料讀取失敗："+e.message+"；不以缺值補零。";}
 }
 function showDetail(x){loadInstitutional(x);loadTechnical(x);$("detail").className="detail";$("detail").innerHTML=[["股票",x.symbol+" "+(x.name||"")],["市場",x.market==="TWSE"?"上市":"上櫃"],["資料日期",x.trade_date||x.snapshot_trade_date||"未提供"],["收盤價",money(x.close)],["漲跌幅",x.daily_change_pct==null?"—":x.daily_change_pct+"%"],["成交金額",money(x.turnover)],["觀察分數",x.snapshot_score??"未提供"],["資料來源",x.source||"匯入資料"],["研究提醒",x.ranking_note||"此畫面不產生正式買賣訊號"]].map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join("");}
