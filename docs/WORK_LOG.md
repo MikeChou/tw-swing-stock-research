@@ -331,3 +331,12 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 文件 commits：checklist 274a60ee；DECISION_LOG ab3dd3c1；WORK_LOG 0db91f21；DELIVERY_STAGE_STATUS 0e236681。
 - 文件提交後 CI run 47726186214、Official Market Snapshot run 47726186203、Official Fundamental and Institutional Coverage run 47726186215 當時仍執行中；未宣稱已成功。
 - PR #1 仍 Open／Draft／未合併；Production 未部署；未執行 Supabase migration。
+
+
+## 2026-12-07｜Session 013：第一版可操作介面
+
+- 新增 `index.html`：股票搜尋、上市／上櫃篩選、排序、CSV 匯入、個股明細與明確標示的虛構示範資料。
+- Vercel 專案已連結 repository；Preview deployment 已由 Vercel 回報 READY。
+- Preview：https://tw-swing-stock-research-9kgrt2acr-tw-foreign-flow-center.vercel.app
+- Session Log：[2026-12-07-session-013.md](SESSION_LOGS/2026-12-07-session-013.md)
+- 限制：尚未接正式行情 API、尚未跨瀏覽器人工驗收；非 Production，正式 100 分模型尚未開放。
