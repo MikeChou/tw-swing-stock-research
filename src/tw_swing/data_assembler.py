@@ -114,6 +114,12 @@ def assemble_score_inputs(*, securities: list[dict], prices: list[dict],
             if len(rev_rows) < 3:
                 raise ValueError("insufficient_point_in_time_revenue_history")
             latest3 = rev_rows[-3:]
+            months = [str(r["revenue_month"])[:7] for r in latest3]
+            if len(set(months)) != 3:
+                raise ValueError("duplicate_revenue_month")
+            month_ordinals = [int(m[:4]) * 12 + int(m[5:7]) for m in months]
+            if month_ordinals[1] - month_ordinals[0] != 1 or month_ordinals[2] - month_ordinals[1] != 1:
+                raise ValueError("nonconsecutive_revenue_months")
             revenue_yoy = _number(latest3[-1].get("revenue_yoy_pct"), "revenue_yoy")
             trend = _number(latest3[-1].get("revenue_3m_trend"), "revenue_3m_trend")
 
