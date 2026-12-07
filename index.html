@@ -47,7 +47,8 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:le
 </tbody></table></div>
 <p class="status" style="margin:12px 0 0">目前已接通的是單日官方行情快照；單日漲跌與成交金額不足以計算 MA20／MA60、RSI、MACD、20 日量比或正式 100 分總分。此處是資料準備狀態，不是個股評分。</p>
 </section>
-<section class="panel"><h2>個股研究摘要</h2><div id="detail" class="empty">請點選上方清單中的股票。這裡會顯示該筆資料與可用欄位。</div></section>
+<section class="panel"><h2>個股研究摘要</h2><div id="detail" class="empty">請點選上方清單中的股票。這裡會顯示該筆資料與可用欄位。</div>
+<div id="institutional" class="status" style="margin-top:14px">選取股票後，可讀取該交易日的三大法人買賣超資料。</div></section>
 <p class="foot">資料由 TWSE、TPEx 官方 OpenAPI 提供；每日行情通常於收盤後更新。畫面顯示來源資料日期與有效筆數。此版本為單日行情觀察清單，不是正式 100 分波段模型或買賣訊號。</p>
 </main>
 <script>
@@ -65,7 +66,21 @@ function render(){
  $("rows").querySelectorAll("tr[data-i]").forEach(tr=>tr.addEventListener("click",()=>showDetail(data[+tr.dataset.i])));
 }
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function showDetail(x){$("detail").className="detail";$("detail").innerHTML=[["股票",x.symbol+" "+(x.name||"")],["市場",x.market==="TWSE"?"上市":"上櫃"],["資料日期",x.trade_date||x.snapshot_trade_date||"未提供"],["收盤價",money(x.close)],["漲跌幅",x.daily_change_pct==null?"—":x.daily_change_pct+"%"],["成交金額",money(x.turnover)],["觀察分數",x.snapshot_score??"未提供"],["資料來源",x.source||"匯入資料"],["研究提醒",x.ranking_note||"此畫面不產生正式買賣訊號"]].map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join("");}
+async function loadInstitutional(x){
+ const box=$("institutional"); box.textContent="正在讀取 "+x.trade_date+" 三大法人資料…";
+ try{
+  const date=String(x.trade_date||"").replace(/-/g,"");
+  if(!/^\\d{8}$/.test(date))throw new Error("缺少有效交易日期");
+  const r=await fetch("/api/institutional?date="+date,{cache:"no-store"});
+  const p=await r.json();
+  if(!r.ok||!p.rows)throw new Error(p.errors?JSON.stringify(p.errors):p.error||"來源回應異常");
+  const row=p.rows.find(v=>v.market===x.market&&v.symbol===x.symbol);
+  if(!row){box.textContent="該日期官方法人資料中未找到此股票；不可視為法人買賣超為零。資料狀態："+p.status+"，總筆數："+p.total_count;return;}
+  const fmt=v=>Number(v).toLocaleString("zh-TW")+" 股";
+  box.innerHTML='<b>三大法人買賣超｜'+esc(row.trade_date)+'｜'+esc(row.source)+'</b><div class="detail" style="margin-top:8px"><div><small>外資及陸資（不含外資自營商）</small><b>'+esc(fmt(row.foreign_net_shares))+'</b></div><div><small>投信</small><b>'+esc(fmt(row.trust_net_shares))+'</b></div><div><small>自營商</small><b>'+esc(fmt(row.dealer_net_shares))+'</b></div><div><small>三大法人合計</small><b>'+esc(fmt(row.total_net_shares))+'</b></div></div>';
+ }catch(e){box.textContent="法人資料讀取失敗："+e.message+"；不以缺值補零。";}
+}
+function showDetail(x){loadInstitutional(x);$("detail").className="detail";$("detail").innerHTML=[["股票",x.symbol+" "+(x.name||"")],["市場",x.market==="TWSE"?"上市":"上櫃"],["資料日期",x.trade_date||x.snapshot_trade_date||"未提供"],["收盤價",money(x.close)],["漲跌幅",x.daily_change_pct==null?"—":x.daily_change_pct+"%"],["成交金額",money(x.turnover)],["觀察分數",x.snapshot_score??"未提供"],["資料來源",x.source||"匯入資料"],["研究提醒",x.ranking_note||"此畫面不產生正式買賣訊號"]].map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join("");}
 $("search").addEventListener("input",render);$("market").addEventListener("change",render);$("sort").addEventListener("change",render);
 $("file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const text=await f.text();const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);const headers=lines.shift().split(",").map(x=>x.trim());data=lines.map(line=>{const vals=line.split(",");const x={};headers.forEach((h,i)=>x[h]=vals[i]?.trim());return x;});$("note").textContent="已匯入 "+f.name+"；請確認 CSV 欄位與資料日期。";render();});
 $("refresh").addEventListener("click",loadOfficial);
