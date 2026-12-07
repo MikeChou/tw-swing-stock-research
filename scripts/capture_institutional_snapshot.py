@@ -141,7 +141,7 @@ def main():
     run_records=[]
     for market, details in report.items():
         run_records.append({
-            "run_id":str(uuid.uuid4()),"market":market,"data_date":day,
+            "run_id":str(uuid.uuid4()),"pipeline_name":"institutional_daily_snapshot","source_name":"TWSE T86" if market=="TWSE" else "TPEx dailyTrade","market":market,"data_date":day,
             "started_at":captured,"finished_at":finished,"status":"succeeded",
             "rows_read":details["source_rows"],"rows_inserted":details["validated_ordinary_rows"],
             "rows_updated":0,"error_count":0,"code_version":__import__("os").environ.get("GITHUB_SHA","local"),
