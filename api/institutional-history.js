@@ -1,9 +1,34 @@
-const TWSE_URL="https://www.twse.com.tw/rwd/zh/fund/T86",TPEX_URL="https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade",TWSE_MASTER="https://openapi.twse.com.tw/v1/opendata/t187ap03_L",TPEX_MASTER="https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O";
-const pad=n=>String(n).padStart(2,"0"),iso=d=>d.getUTCFullYear()+"-"+pad(d.getUTCMonth()+1)+"-"+pad(d.getUTCDate());
-const num=v=>{const s=String(v??"").trim().replace(/,/g,"");if(!s||["-","--","—"].includes(s))return null;const n=Number(s);return Number.isFinite(n)?n:null;};
-async function get(url,label){const r=await fetch(url,{headers:{accept:"application/json","user-agent":"Mozilla/5.0 tw-swing-stock-research"},cache:"no-store"});if(!r.ok)throw new Error(label+" HTTP "+r.status);return r.json();}
-function roc(d){return (Number(d.slice(0,4))-1911)+"/"+d.slice(5,7)+"/"+d.slice(8,10);}
-async function master(m){const p=await get(m==="TWSE"?TWSE_MASTER:TPEX_MASTER,m+" stock master");if(!Array.isArray(p))throw new Error("stock master malformed");return new Set(p.map(x=>String(x["公司代號"]||x.Code||x.SecuritiesCompanyCode||"").trim()).filter(x=>/^[1-9]\d{3}$/.test(x)));}
-function rowsOf(p){if(p.fields&&p.data)return {f:p.fields,r:p.data};const t=p.tables?.find(x=>x.fields&&x.data);if(t)return {f:t.fields,r:t.data};throw new Error("institutional payload schema mismatch");}
-function parse(p,m,date,codes){const {f,r}=rowsOf(p),ix=(...names)=>{for(const n of names){const i=f.findIndex(x=>String(x).replace(/\s/g,"")===n);if(i>=0)return i;}return -1;};const out=[];if(m==="TWSE"){const a={code:ix("證券代號"),name:ix("證券名稱"),foreign:ix("外陸資買賣超股數(不含外資自營商)"),trust:ix("投信買賣超股數"),dealer:ix("自營商買賣超股數"),total:ix("三大法人買賣超股數")};if(Object.values(a).some(i=>i<0))throw new Error("TWSE T86 fields mismatch");for(const row of r){const s=String(row[a.code]||"").trim(),v=[num(row[a.foreign]),num(row[a.trust]),num(row[a.dealer]),num(row[a.total])];if(!codes.has(s)||v.some(x=>x===null)||v[0]+v[1]+v[2]!==v[3])continue;out.push({market:m,symbol:s,trade_date:date,name:String(row[a.name]||""),foreign_net_shares:v[0],trust_net_shares:v[1],dealer_net_shares:v[2],total_net_shares:v[3]});}}else{if(f.length!==24)throw new Error("TPEx field count changed: "+f.length);for(const row of r){const s=String(row[0]||"").trim(),v=[num(row[4]),num(row[13]),num(row[16]),num(row[19]),num(row[22]),num(row[23])];if(!codes.has(s)||v.some(x=>x===null))continue;const dealer=v[2]+v[3];if(dealer!==v[4]||v[0]+v[1]+dealer!==v[5])continue;out.push({market:m,symbol:s,trade_date:date,name:String(row[1]||""),foreign_net_shares:v[0],trust_net_shares:v[1],dealer_net_shares:dealer,total_net_shares:v[5]});}}return out;}
-module.exports=async function handler(req,res){res.setHeader("Cache-Control","s-maxage=900, stale-while-revalidate=300");res.setHeader("Access-Control-Allow-Origin","*");if(req.method==="OPTIONS"){res.status(204).end();return;}const market=String(req.query?.market||"").toUpperCase(),symbol=String(req.query?.symbol||"").trim(),to=String(req.query?.to||"2026-12-04");if(!["TWSE","TPEX"].includes(market)||!/^\d{4}$/.test(symbol)||!/^\d{4}-\d{2}-\d{2}$/.test(to)){res.status(400).json({status:"error",error:"請提供 market、四碼 symbol、to=YYYY-MM-DD"});return;}const end=new Date(to+"T00:00:00Z");if(!Number.isFinite(end.getTime())){res.status(400).json({status:"error",error:"日期無效"});return;}const m=market==="TWSE"?"TWSE":"TPEX";let codes;try{codes=await master(m);}catch(e){res.status(502).json({status:"error",error:String(e.message||e)});return;}const dates=[];for(let i=0;i<40;i++){const d=new Date(end);d.setUTCDate(d.getUTCDate()-i);if(d.getUTCDay()!==0&&d.getUTCDay()!==6)dates.push(iso(d));}const results=[];for(let i=0;i<dates.length;i+=4){const batch=await Promise.allSettled(dates.slice(i,i+4).map(async date=>{const url=m==="TWSE"?TWSE_URL+"?date="+date.replace(/-/g,"")+"&selectType=ALL&response=json":TPEX_URL+"?type=Daily&sect=EW&date="+encodeURIComponent(roc(date))+"&id=&response=json";const p=await get(url,m+" "+date);return {date,rows:parse(p,m,date,codes)};}));results.push(...batch);}const errors=results.map((x,i)=>x.status==="rejected"?{date:dates[i],error:String(x.reason?.message||x.reason)}:null).filter(Boolean);const days=results.filter(x=>x.status==="fulfilled").map(x=>x.value).filter(x=>x.rows.length>0).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,20);const period=(n,key)=>{const sample=days.slice(0,n),valid=sample.map(x=>x.rows.find(y=>y.symbol===symbol)).filter(Boolean);return sample.length>=n&&valid.length===n?{status:"complete",observations:n,net_shares:valid.reduce((s,x)=>s+x[key],0)}:{status:"insufficient_coverage",observations:valid.length,required:n,net_shares:null};};const aggregates={};for(const [label,n] of [["5",5],["20",20]])aggregates["inst"+label]={foreign:period(n,"foreign_net_shares"),trust:period(n,"trust_net_shares"),dealer:period(n,"dealer_net_shares"),total:period(n,"total_net_shares")};const complete=aggregates.inst5.total.status==="complete"&&aggregates.inst20.total.status==="complete";res.status(200).json({status:complete?"ok":"partial",market,symbol,to,trading_days_found:days.length,trade_dates:days.map(x=>x.date),aggregates,latest_daily:days[0]?.rows.find(x=>x.symbol===symbol)||null,errors,missing_stock_dates:days.filter(x=>!x.rows.some(y=>y.symbol===symbol)).map(x=>x.date),method:"Direct official daily endpoint reads; 5/20 period only complete when every detected market trading day has an explicit stock row. Missing observations are never treated as zero."});};
+"use strict";
+const {createSupabaseReader} = require("./lib/verified-institutional");
+
+module.exports = async function handler(req, res) {
+  res.setHeader("Cache-Control", "s-maxage=300, stale-while-revalidate=60");
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  if (req.method === "OPTIONS") { res.status(204).end(); return; }
+  const market = String(req.query?.market || "").toUpperCase();
+  const symbol = String(req.query?.symbol || "").trim();
+  const to = String(req.query?.to || "");
+  if (!["TWSE", "TPEX"].includes(market) || !/^\d{4}$/.test(symbol) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) {
+    res.status(400).json({status: "error", error: "請提供 market、四碼 symbol、to=YYYY-MM-DD"});
+    return;
+  }
+  const parsedDate = new Date(to + "T00:00:00Z");
+  if (!Number.isFinite(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== to) {
+    res.status(400).json({status: "error", error: "日期無效"});
+    return;
+  }
+  try {
+    const reader = createSupabaseReader({
+      url: process.env.SUPABASE_URL,
+      key: process.env.SUPABASE_PUBLISHABLE_KEY
+    });
+    const result = await reader.history({market, symbol, to});
+    res.status(200).json({
+      ...result, market, symbol, to,
+      data_source: "Supabase verified institutional snapshots",
+      aggregation_basis: "latest complete succeeded snapshot per market trading date"
+    });
+  } catch (error) {
+    res.status(502).json({status: "error", market, symbol, to, error: String(error.message || error)});
+  }
+};
