@@ -141,20 +141,40 @@ async function loadTechnical(x){
  }catch(e){box.textContent="技術指標讀取失敗："+e.message+"；不以缺值補值。";}
 }
 async function loadInstitutional(x){
- const box=$("institutional"); box.textContent="正在讀取 "+x.trade_date+" 三大法人資料…";
+ const box=$("institutional");
+ box.textContent="正在讀取 "+x.symbol+" 三大法人當日及歷史資料…";
  try{
   const date=String(x.trade_date||"").replace(/-/g,"");
   if(!/^\d{8}$/.test(date))throw new Error("缺少有效交易日期");
-  const r=await fetch("/api/institutional?date="+date,{cache:"no-store"});
-  const p=await r.json();
-  if(!r.ok||!p.rows)throw new Error(p.errors?JSON.stringify(p.errors):p.error||"來源回應異常");
-  const row=p.rows.find(v=>v.market===x.market&&v.symbol===x.symbol);
-  if(!row){box.textContent="該日期官方法人資料中未找到此股票；不可視為法人買賣超為零。資料狀態："+p.status+"，總筆數："+p.total_count;return;}
-  const fmt=v=>Number(v).toLocaleString("zh-TW")+" 股";
-  const history=await fetch("/api/institutional-history?market="+encodeURIComponent(x.market)+"&symbol="+encodeURIComponent(x.symbol)+"&to="+encodeURIComponent(x.trade_date),{cache:"no-store"}).then(r=>r.json());
-  if(!history||history.status!=="ok"||(history.errors||[]).length)throw new Error("法人歷史資料未通過完整性檢查");const agg=history.aggregates||{};setPartialScorePart("institutional",calculateInstitutionalPartialScore(agg));const period=(key,field)=>{const v=agg["inst"+key]?.[field];return v?.status==="complete"?fmt(v.net_shares):"資料不足（"+(v?.observations??0)+"/"+key+" 日）";};
-  box.innerHTML='<b>三大法人買賣超｜'+esc(row.trade_date)+'｜'+esc(row.source)+'</b><div class="detail" style="margin-top:8px"><div><small>外資及陸資（不含外資自營商）</small><b>'+esc(fmt(row.foreign_net_shares))+'</b></div><div><small>投信</small><b>'+esc(fmt(row.trust_net_shares))+'</b></div><div><small>自營商</small><b>'+esc(fmt(row.dealer_net_shares))+'</b></div><div><small>三大法人合計</small><b>'+esc(fmt(row.total_net_shares))+'</b></div></div><h3 style="font-size:14px;margin:14px 0 6px">法人累積買賣超</h3><div class="detail"><div><small>外資 5 日</small><b>'+esc(period("5","foreign"))+'</b></div><div><small>投信 5 日</small><b>'+esc(period("5","trust"))+'</b></div><div><small>自營商 5 日</small><b>'+esc(period("5","dealer"))+'</b></div><div><small>三大法人 5 日</small><b>'+esc(period("5","total"))+'</b></div><div><small>外資 20 日</small><b>'+esc(period("20","foreign"))+'</b></div><div><small>投信 20 日</small><b>'+esc(period("20","trust"))+'</b></div><div><small>自營商 20 日</small><b>'+esc(period("20","dealer"))+'</b></div><div><small>三大法人 20 日</small><b>'+esc(period("20","total"))+'</b></div></div><p class="status">累積值只在完整取得 5／20 個市場交易日的個股紀錄時顯示；缺少任一日不當作零。歷史回補錯誤：'+(history.errors||[]).length+' 筆。</p>';
- }catch(e){box.textContent="法人資料讀取失敗："+e.message+"；不以缺值補零。";}
+  const [dailyResponse,historyResponse]=await Promise.all([
+   fetch("/api/institutional?date="+date,{cache:"no-store"}),
+   fetch("/api/institutional-history?market="+encodeURIComponent(x.market)+"&symbol="+encodeURIComponent(x.symbol)+"&to="+encodeURIComponent(x.trade_date),{cache:"no-store"})
+  ]);
+  const daily=await dailyResponse.json();
+  const history=await historyResponse.json();
+  if(!historyResponse.ok||!history||!Array.isArray(history.errors)||history.errors.length)throw new Error("法人歷史資料未通過完整性檢查");
+  const exactRow=dailyResponse.ok&&Array.isArray(daily.rows)?daily.rows.find(v=>v.market===x.market&&v.symbol===x.symbol&&v.trade_date===x.trade_date):null;
+  const latest=history.latest_daily||null;
+  const row=exactRow||latest;
+  const agg=history.aggregates||{};
+  setPartialScorePart("institutional",calculateInstitutionalPartialScore(agg));
+  const fmt=v=>v==null||!Number.isFinite(Number(v))?"資料不足":Number(v).toLocaleString("zh-TW")+" 股";
+  const period=(key,field)=>{
+   const v=agg["inst"+key]?.[field];
+   return v?.status==="complete"&&v.observations===Number(key)?fmt(v.net_shares):"資料不足（"+(v?.observations??0)+"/"+key+" 日）";
+  };
+  const dailyHtml=row
+   ? '<h3 style="font-size:14px;margin:0 0 6px">最近可用法人日資料｜'+esc(row.trade_date)+'｜'+esc(row.source||"Supabase verified snapshot")+'</h3><div class="detail"><div><small>外資及陸資（不含外資自營商）</small><b>'+esc(fmt(row.foreign_net_shares??row.foreign_net))+'</b></div><div><small>投信</small><b>'+esc(fmt(row.trust_net_shares??row.trust_net))+'</b></div><div><small>自營商</small><b>'+esc(fmt(row.dealer_net_shares??row.dealer_net))+'</b></div><div><small>三大法人合計</small><b>'+esc(fmt(row.total_net_shares??row.total_net))+'</b></div></div>'
+   : '<p>目前沒有可驗證的法人單日資料。</p>';
+  const isStale=row&&row.trade_date!==x.trade_date;
+  const warning=isStale
+   ? '<p class="status" style="padding:9px;background:#fff4df;border-radius:8px;color:#8b5a00">注意：個股行情日期為 '+esc(x.trade_date)+'，最近可用法人資料日期為 '+esc(row.trade_date)+'。兩者日期不同，以下法人資料僅代表最近已驗證日期，不得視為行情當日籌碼。</p>'
+   : (!row?'<p class="status">所選行情日期 '+esc(x.trade_date)+' 尚無可驗證的法人單日資料；仍顯示截至該日以前已驗證的歷史累積資料（如有）。</p>':'');
+  box.innerHTML='<b>三大法人買賣超｜行情資料日 '+esc(x.trade_date)+'</b>'+warning+dailyHtml+'<h3 style="font-size:14px;margin:14px 0 6px">法人累積買賣超｜截至 '+esc(history.trade_dates?.[0]||row?.trade_date||"無可用資料")+'</h3><div class="detail"><div><small>外資 5 日</small><b>'+esc(period("5","foreign"))+'</b></div><div><small>投信 5 日</small><b>'+esc(period("5","trust"))+'</b></div><div><small>自營商 5 日</small><b>'+esc(period("5","dealer"))+'</b></div><div><small>三大法人 5 日</small><b>'+esc(period("5","total"))+'</b></div><div><small>外資 20 日</small><b>'+esc(period("20","foreign"))+'</b></div><div><small>投信 20 日</small><b>'+esc(period("20","trust"))+'</b></div><div><small>自營商 20 日</small><b>'+esc(period("20","dealer"))+'</b></div><div><small>三大法人 20 日</small><b>'+esc(period("20","total"))+'</b></div></div><p class="status">市場交易日筆數：'+esc(history.trading_days_found??0)+'；缺漏股票日期：'+esc(history.missing_stock_dates?.length??0)+'；資料狀態：'+esc(history.status||"unknown")+'。累積值只在完整取得 5／20 個市場交易日的個股紀錄時顯示；缺少任一日不當作零。</p>';
+ }catch(e){
+  setPartialScorePart("institutional",null);
+  box.textContent="法人資料讀取失敗："+e.message+"；不以缺值補零。";
+ }
 }
 let researchItems=[];
 function renderResearch(payload){
