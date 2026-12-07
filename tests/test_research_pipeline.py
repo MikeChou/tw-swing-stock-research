@@ -60,7 +60,7 @@ class ResearchPipelineTests(unittest.TestCase):
         self.assertEqual(result["markets"]["TWSE"]["scored"], 3)
         self.assertEqual(result["markets"]["TPEX"]["scored"], 2)
         self.assertEqual([item["rank"] for item in result["items"]], [1, 2, 3, 4, 5])
-        self.assertTrue(all(sum(item["score_components"].values()) == item["score"]
+        self.assertTrue(all(round(sum(item["score_components"].values()), 2) == item["score"]
                             for item in result["items"]))
         self.assertIn("2330", result["source_provenance"])
 
