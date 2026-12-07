@@ -446,3 +446,13 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 最新 Preview READY：[dpl_2XZ1T9MhtVkgQK3qHsQZeZF4Bvn5](https://vercel.com/tw-foreign-flow-center/tw-swing-stock-research/2XZ1T9MhtVkgQK3qHsQZeZF4Bvn5)；https://tw-swing-stock-research-a9eucs52f-tw-foreign-flow-center.vercel.app/
 - 未合併 PR、未部署 Production；正式評分權重及進出場規則未變更。20 日回補不代表已完成全歷史資料或 S6 回測資料。
 - Inst5／Inst20 目前由 Supabase 日快照即時計算並使用 Vercel 5 分鐘 response cache；尚未建立獨立物化 aggregate table。每日正式 snapshot schedule 尚未在 default branch 啟動。
+
+
+## 2026-12-07｜Session 025：S0 可解釋候選研究輸出第一工作單位
+
+- Session：[Session 025](SESSION_LOGS/2026-12-07-session-025.md)。
+- 新增 `src/tw_swing/research_output.py`：將既有 provisional scorer 轉為可追溯候選輸出，保留 DEC-004 六大分析模組與五計分項 20／25／20／20／15；不變更既有公式。
+- 新增 `tests/test_research_output.py`：涵蓋候選可解釋輸出、缺值排除、市場隔離及候選上限。
+- 缺少必要輸入直接排除，不補零、不推估；部位提示不假設個人資金與風險承受度。
+- PR #5：https://github.com/MikeChou/tw-swing-stock-research/pull/5，Draft／Open；CI 尚無 run，未宣稱測試通過；未合併、未部署。
+- S0 整體仍進行中，下一步須完成全市場資料組裝與至少 5 檔端到端追溯。
