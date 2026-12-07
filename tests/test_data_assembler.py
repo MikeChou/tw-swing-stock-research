@@ -32,6 +32,10 @@ class DataAssemblerTests(unittest.TestCase):
   result=self.run_fixture(parts)
   self.assertEqual(result["eligible_count"],0)
   self.assertEqual(result["excluded"][0]["reason"],"insufficient_point_in_time_revenue_history")
+ def test_nonconsecutive_revenue_months_are_excluded(self):
+  parts=list(fixture());parts[3][1]["revenue_month"]="2026-08-01"
+  result=self.run_fixture(parts)
+  self.assertEqual(result["excluded"][0]["reason"],"nonconsecutive_revenue_months")
  def test_future_available_at_is_excluded(self):
   parts=fixture();parts[4][0]["available_at"]="2026-12-05T09:00:00+08:00"
   result=self.run_fixture(parts)
