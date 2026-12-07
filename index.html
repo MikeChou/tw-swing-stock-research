@@ -24,7 +24,7 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:le
 <section class="toolbar">
 <input id="search" type="search" placeholder="搜尋股票代號或名稱">
 <select id="market"><option value="ALL">全部市場</option><option value="TWSE">上市</option><option value="TPEX">上櫃</option></select>
-<select id="sort"><option value="score">依觀察分數</option><option value="change">依漲跌幅</option><option value="turnover">依成交金額</option><option value="symbol">依代號</option></select>
+<select id="sort"><option value="score">依觀察分數（尚未啟用）</option><option value="change">依漲跌幅</option><option value="turnover">依成交金額</option><option value="symbol">依代號</option></select>
 <button id="refresh">更新官方行情</button><button class="secondary" id="sample">載入操作示範資料</button>
 <label class="secondary" style="padding:10px 12px;border-radius:8px;cursor:pointer">匯入 CSV <input id="file" type="file" accept=".csv" hidden></label>
 </section>
@@ -36,6 +36,17 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:le
 </section>
 <section class="panel"><h2>候選股票觀察清單</h2><div class="status" id="note">準備連線 TWSE、TPEx 官方公開行情資料。</div>
 <div class="tablebox"><table><thead><tr><th>排名</th><th>市場</th><th>代號</th><th>名稱</th><th class="num">收盤價</th><th class="num">漲跌幅</th><th class="num">成交金額</th><th class="num">觀察分數</th></tr></thead><tbody id="rows"><tr><td colspan="8" class="empty">等待資料載入</td></tr></tbody></table></div></section>
+<section class="panel"><h2>100 分研究評分架構｜資料就緒度</h2>
+<div class="status" style="margin-bottom:12px">模型架構依既定決策保留五個計分項目。資料尚未通過驗證的項目不計分、不補零，也不納入正式排名。</div>
+<div class="tablebox"><table><thead><tr><th>計分項目</th><th class="num">權重</th><th>目前資料狀態</th><th>啟用前必要資料</th></tr></thead><tbody>
+<tr><td>產業</td><td class="num">20</td><td><span class="pill">待接通</span></td><td>有效日期產業分類、同業比較</td></tr>
+<tr><td>基本面</td><td class="num">25</td><td><span class="pill">待接通</span></td><td>月營收、公告可得日、獲利與財務資料</td></tr>
+<tr><td>法人籌碼</td><td class="num">20</td><td><span class="pill">待接通</span></td><td>外資、投信、自營商逐股買賣超與日期</td></tr>
+<tr><td>技術價量</td><td class="num">20</td><td><span class="pill">部分資料</span></td><td>至少 60 日有效歷史價格與成交量</td></tr>
+<tr><td>估值與財務風險</td><td class="num">15</td><td><span class="pill">待接通</span></td><td>EPS、估值基準、財務與流動性風險</td></tr>
+</tbody></table></div>
+<p class="status" style="margin:12px 0 0">目前已接通的是單日官方行情快照；單日漲跌與成交金額不足以計算 MA20／MA60、RSI、MACD、20 日量比或正式 100 分總分。此處是資料準備狀態，不是個股評分。</p>
+</section>
 <section class="panel"><h2>個股研究摘要</h2><div id="detail" class="empty">請點選上方清單中的股票。這裡會顯示該筆資料與可用欄位。</div></section>
 <p class="foot">資料由 TWSE、TPEx 官方 OpenAPI 提供；每日行情通常於收盤後更新。畫面顯示來源資料日期與有效筆數。此版本為單日行情觀察清單，不是正式 100 分波段模型或買賣訊號。</p>
 </main>
