@@ -359,3 +359,5 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 最終普通股範圍校正：排除 TDR 代碼後，API 再次驗證 HTTP 200、資料日 2026-12-04、1,945 檔普通股（上市 1,080、上櫃 865）；最終頁面 HTTP 200。初版 1,954 檔曾包含部分 TDR，已以最終數字取代。
 
 - 第二層一致性抽查：TWSE 1,080 筆、TPEx 865 筆均無重複代號、日期不一致、核心欄位缺漏或 OHLC 邏輯錯誤；此為單日快照抽查，非全歷史覆蓋率認證。
+
+- 使用者驗收發現清單仍為 0；檢查上傳畫面確認使用舊 Preview URL，並發現頁面缺少自動執行 `loadOfficial()`。已修正並部署新 Preview（commit `e683d9e`，READY）；新頁 HTTP 200，API HTTP 200/status=ok，1,945 筆行情，API 中可查得 2330、3105。真實瀏覽器互動驗收仍待完成。詳見 Session 014 第 7 節。
