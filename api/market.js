@@ -30,7 +30,7 @@ async function getSecuritySet(market){
  const raw=await response.json();
  if(!Array.isArray(raw)||!raw.length)throw new Error(market+" 官方股票主檔格式錯誤或為空");
  const codes=raw.map(row=>pick(row,market==="TWSE"?["公司代號","Code"]:["SecuritiesCompanyCode","公司代號","Code"]))
-  .filter(Boolean).map(x=>String(x).trim()).filter(code=>/^[1-9]\d{3}$/.test(code));
+  .filter(Boolean).map(x=>String(x).trim()).filter(code=>/^[1-9]\d{3}$/.test(code)&&!(Number(code)>=9101&&Number(code)<=9299));
  if(!codes.length)throw new Error(market+" 官方股票主檔缺少代號欄位");
  return new Set(codes);
 }
