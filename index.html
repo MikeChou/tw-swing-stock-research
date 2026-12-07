@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台股波段選股研究中心</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#687386;--line:#e5e9f0;--blue:#2457d6;--green:#16845b;--red:#c34b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:#14213d;color:white;padding:22px max(20px,calc((100% - 1180px)/2));display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+h1{font-size:23px;margin:0}header p{margin:4px 0 0;color:#c7d2e6;font-size:13px}.wrap{max-width:1180px;margin:24px auto;padding:0 18px}
+.toolbar,.panel,.metric{background:var(--card);border:1px solid var(--line);border-radius:13px}
+.toolbar{padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+input,select,button{font:inherit;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:white;color:var(--ink)}
+input[type=search]{min-width:220px;flex:1}button{background:var(--blue);color:white;border:0;cursor:pointer;font-weight:600}button.secondary{background:#edf2ff;color:#2349ad}button:hover{filter:brightness(.97)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.metric{padding:15px}.metric small{color:var(--muted)}.metric strong{display:block;font-size:24px;margin-top:5px}
+.panel{padding:18px;margin-bottom:16px}.panel h2{font-size:17px;margin:0 0 12px}.status{font-size:13px;color:var(--muted)}.pill{display:inline-block;border-radius:99px;padding:3px 9px;background:#fff4df;color:#8b5a00;font-size:12px}
+table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--muted);font-weight:600}tbody tr{cursor:pointer}tbody tr:hover{background:#f7f9ff}.num{text-align:right;font-variant-numeric:tabular-nums}.up{color:var(--red)}.down{color:var(--green)}.empty{text-align:center;padding:32px;color:var(--muted)}.detail{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.detail div{background:#f7f8fb;padding:12px;border-radius:9px}.detail small{display:block;color:var(--muted)}.foot{color:var(--muted);font-size:12px;margin:16px 2px}.hidden{display:none}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.detail{grid-template-columns:1fr 1fr}.tablebox{overflow:auto}h1{font-size:19px}}
+</style></head>
+<body>
+<header><div><h1>台股波段選股研究中心</h1><p>上市・上櫃｜波段研究操作台</p></div><span class="pill">初版操作介面</span></header>
+<main class="wrap">
+<section class="toolbar">
+<input id="search" type="search" placeholder="搜尋股票代號或名稱">
+<select id="market"><option value="ALL">全部市場</option><option value="TWSE">上市</option><option value="TPEX">上櫃</option></select>
+<select id="sort"><option value="score">依觀察分數</option><option value="change">依漲跌幅</option><option value="turnover">依成交金額</option><option value="symbol">依代號</option></select>
+<button class="secondary" id="sample">載入操作示範資料</button>
+<label class="secondary" style="padding:10px 12px;border-radius:8px;cursor:pointer">匯入 CSV <input id="file" type="file" accept=".csv" hidden></label>
+</section>
+<section class="grid">
+<div class="metric"><small>目前清單筆數</small><strong id="count">0</strong></div>
+<div class="metric"><small>上市筆數</small><strong id="twse">0</strong></div>
+<div class="metric"><small>上櫃筆數</small><strong id="tpex">0</strong></div>
+<div class="metric"><small>資料狀態</small><strong style="font-size:16px" id="state">尚未載入</strong></div>
+</section>
+<section class="panel"><h2>候選股票觀察清單</h2><div class="status" id="note">尚未載入資料。可匯入 CSV，或載入示範資料熟悉操作。</div>
+<div class="tablebox"><table><thead><tr><th>排名</th><th>市場</th><th>代號</th><th>名稱</th><th class="num">收盤價</th><th class="num">漲跌幅</th><th class="num">成交金額</th><th class="num">觀察分數</th></tr></thead><tbody id="rows"><tr><td colspan="8" class="empty">等待資料載入</td></tr></tbody></table></div></section>
+<section class="panel"><h2>個股研究摘要</h2><div id="detail" class="empty">請點選上方清單中的股票。這裡會顯示該筆資料與可用欄位。</div></section>
+<p class="foot">重要說明：初版介面目前提供清單搜尋、上市／上櫃篩選、排序、CSV 匯入及個股明細。示範資料為虛構資料，不代表真實行情或投資建議。正式 100 分波段模型、即時官方資料串接及交易策略尚未驗收；未驗證資料不會冒充正式排名。</p>
+</main>
+<script>
+let data=[];
+const $=id=>document.getElementById(id);
+const money=n=>n==null||n===""?"—":Number(n).toLocaleString("zh-TW");
+function render(){
+ const q=$("search").value.trim().toLowerCase(),m=$("market").value,s=$("sort").value;
+ let list=data.filter(x=>(m==="ALL"||x.market===m)&&(!q||String(x.symbol).toLowerCase().includes(q)||String(x.name).toLowerCase().includes(q)));
+ list.sort((a,b)=>s==="change"?(+b.daily_change_pct||0)-(+a.daily_change_pct||0):s==="turnover"?(+b.turnover||0)-(+a.turnover||0):s==="symbol"?String(a.symbol).localeCompare(String(b.symbol)):(+b.snapshot_score||0)-(+a.snapshot_score||0));
+ $("count").textContent=list.length;$("twse").textContent=list.filter(x=>x.market==="TWSE").length;$("tpex").textContent=list.filter(x=>x.market==="TPEX").length;
+ $("state").textContent=data.length?"已載入":"尚未載入";
+ $("rows").innerHTML=list.length?list.map((x,i)=>'<tr data-i="'+data.indexOf(x)+'"><td>'+(i+1)+'</td><td>'+(x.market==="TWSE"?"上市":"上櫃")+'</td><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name||"—")+'</td><td class="num">'+money(x.close)+'</td><td class="num '+((+x.daily_change_pct)>=0?"up":"down")+'">'+(x.daily_change_pct==null?"—":Number(x.daily_change_pct).toFixed(2)+"%")+'</td><td class="num">'+money(x.turnover)+'</td><td class="num">'+(x.snapshot_score==null?"—":Number(x.snapshot_score).toFixed(1))+'</td></tr>').join(""):'<tr><td colspan="8" class="empty">沒有符合條件的資料</td></tr>';
+ $("rows").querySelectorAll("tr[data-i]").forEach(tr=>tr.addEventListener("click",()=>showDetail(data[+tr.dataset.i])));
+}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showDetail(x){$("detail").className="detail";$("detail").innerHTML=[["股票",x.symbol+" "+(x.name||"")],["市場",x.market==="TWSE"?"上市":"上櫃"],["資料日期",x.trade_date||x.snapshot_trade_date||"未提供"],["收盤價",money(x.close)],["漲跌幅",x.daily_change_pct==null?"—":x.daily_change_pct+"%"],["成交金額",money(x.turnover)],["觀察分數",x.snapshot_score??"未提供"],["資料來源",x.source||"匯入資料"],["研究提醒",x.ranking_note||"此畫面不產生正式買賣訊號"]].map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join("");}
+$("search").addEventListener("input",render);$("market").addEventListener("change",render);$("sort").addEventListener("change",render);
+$("file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const text=await f.text();const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);const headers=lines.shift().split(",").map(x=>x.trim());data=lines.map(line=>{const vals=line.split(",");const x={};headers.forEach((h,i)=>x[h]=vals[i]?.trim());return x;});$("note").textContent="已匯入 "+f.name+"；請確認 CSV 欄位與資料日期。";render();});
+$("sample").addEventListener("click",()=>{data=[
+{market:"TWSE",symbol:"2330",name:"台積電（示範）",trade_date:"示範日期",close:0,daily_change_pct:0,turnover:0,snapshot_score:0,ranking_note:"示範資料，非真實行情"},
+{market:"TWSE",symbol:"2317",name:"鴻海（示範）",trade_date:"示範日期",close:0,daily_change_pct:0,turnover:0,snapshot_score:0,ranking_note:"示範資料，非真實行情"},
+{market:"TPEX",symbol:"3105",name:"穩懋（示範）",trade_date:"示範日期",close:0,daily_change_pct:0,turnover:0,snapshot_score:0,ranking_note:"示範資料，非真實行情"}
+];$("note").textContent="目前為虛構示範資料，僅供操作介面測試；不含真實行情及選股分數。";render();});
+</script></body></html>
