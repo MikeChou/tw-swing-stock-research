@@ -15,7 +15,7 @@ class ResearchOutputTests(unittest.TestCase):
  def test_explainable_candidate(self):
   r=build_research_watchlist([record()]); self.assertEqual(r["candidate_count"],1)
   x=r["items"][0]; self.assertEqual(x["rank"],1); self.assertEqual(x["model_version"],"0.1-provisional")
-  self.assertEqual(set(x["analysis_modules"]),{"industry","fundamental","institutional","technical","volume","valuation","risk"})
+  self.assertEqual(set(x["analysis_modules"]),{"industry","fundamental","institutional","technical","volume","risk"})
   self.assertEqual(round(sum(x["score_components"].values()),2),x["score"])
   self.assertTrue(x["reasons"]); self.assertTrue(x["observation_conditions"])
  def test_missing_input_excluded_not_zero_filled(self):
