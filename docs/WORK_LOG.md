@@ -524,3 +524,14 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 資料組裝新增價格交易日、法人交易日、產業快照重複檢查；新增三項測試，避免重複來源紀錄被 dict 靜默覆蓋。
 - 最新 CI run #47790967375 queued；尚待回讀，不宣稱通過。
 - 未合併 main、未部署 Production、未修改 Supabase schema／資料、權重或策略規則。
+
+
+## 2026-12-07｜Session 030：PR #7 建立與三層紀錄核對
+
+- Session：[Session 030](SESSION_LOGS/2026-12-07-session-030.md)。
+- 已建立統一 S0 Draft PR #7：`feature/s0-integrated-delivery` → `feature/first-usable-dashboard`；PR head `50264d85f292b29b5123ae5760137f4f9a02b316`，18 files changed，894 additions／8 deletions；GitHub 回報 mergeable=true，仍為 Draft／Open，未合併。
+- PR #7 整合 PR #3、#5、#6 已有程式；PR #3/#5/#6 均保留，不擅自關閉。
+- 最新 head 對應 Actions runs #47791082529、#47791055489 均 completed／success；run #47790967375（程式 commit）亦 completed／success。CI 通過不等於 Preview／真實五檔／S0 驗收通過。
+- 三層紀錄檢查：WORK_LOG 已索引 Session 029；DECISION_LOG 現有 DEC-001 至 DEC-005，未產生新的重大產品／架構決策，本次不新增決策編號；新增本 Session 作為本輪最新紀錄。
+- 未合併 main、未部署 Production、未更動 Supabase schema／資料、未修改 v0.3 權重及策略規則。
+- 下一步：進入三項產品交付工作：評分引擎與組裝器串接、首頁候選排名、個股研究摘要頁；真實股票資料缺口依 v0.3 排除規則處理，不再擴大成獨立資料研究工程。
