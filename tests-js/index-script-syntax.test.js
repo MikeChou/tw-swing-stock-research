@@ -5,12 +5,12 @@ const vm = require("node:vm");
 
 test("index.html inline JavaScript parses without syntax errors", () => {
   const html = fs.readFileSync("index.html", "utf8");
-  const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)];
-  assert.ok(scripts.length > 0, "expected at least one inline script");
-  for (const [index, match] of scripts.entries()) {
-    assert.doesNotThrow(
-      () => new vm.Script(match[1], {filename: "index.html:inline-script-" + index}),
-      "inline script " + index + " should parse"
-    );
-  }
+  const start = html.indexOf("<script>");
+  const end = html.indexOf("</script>", start + 8);
+  assert.ok(start >= 0 && end > start, "expected an inline script block");
+  const script = html.slice(start + 8, end);
+  assert.doesNotThrow(
+    () => new vm.Script(script, {filename: "index.html:inline-script"}),
+    "homepage inline JavaScript should parse"
+  );
 });
