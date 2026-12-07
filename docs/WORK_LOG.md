@@ -496,3 +496,11 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - Supabase 只讀盤點：stock_master 2 檔且未分類；daily_prices 兩檔各 876 筆；institutional_flows 兩檔各 24 筆但 available_at 全為 NULL；monthly_revenue 0 筆；adjusted_daily_prices 0 筆。故五檔真實端到端正式評分尚不可行，需先補可信資料。
 - v0.3 Rev3M 定義為最近 3 個已公告月份年增率方向與變化，未提供唯一數值公式；本次不自行發明。
 - 未合併、未部署 Production、未改 schema／資料或權重。
+
+
+## 2026-12-07｜Session 027：2330 技術指標畫面驗收
+
+- 使用者提供 2330 Preview 截圖，65 個交易日；MA20 2217.50、MA60 2357.04、RSI14 48.21、MACD DIF -23.530、Signal -37.185、Histogram 13.655、VR20 73.6%。七項均成功顯示，C549 的 UI 呈現項目通過。
+- 與 Session 026 獨立重算相比，MA60、MACD DIF／Signal／Histogram 有小幅差異；MA20、RSI14、VR20 一致。尚未查明原因，須以同一 65 日 API payload、同一價格欄位與函式版本重現，不可直接歸因捨入或改公式迎合畫面。
+- 因此 UI 呈現驗收通過；數值一致性仍待追查。未改公式／資料庫／權重，未合併或 Production 部署。
+- Session：[027](SESSION_LOGS/2026-12-07-session-027.md)。
