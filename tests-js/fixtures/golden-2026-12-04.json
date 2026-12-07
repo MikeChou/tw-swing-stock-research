@@ -1,0 +1,57 @@
+{
+  "baseline_date": "2026-12-04",
+  "source": "TW-SWING Session 037 real Preview API validation",
+  "scope": "Provisional 20-point technical and 20-point institutional components only; not a 100-point score",
+  "stocks": [
+    {
+      "market": "TWSE",
+      "symbol": "2330",
+      "name": "台積電",
+      "technical": {
+        "latestClose": 2260,
+        "sma20": 2222.25,
+        "sma60": 2363.08,
+        "rsi14": 52.94,
+        "macd": -16.98,
+        "signal": -40.83,
+        "vr20": 56.93
+      },
+      "institutional": {
+        "flow5": 210325,
+        "flow20": -96278968,
+        "observations5": 5,
+        "observations20": 20
+      },
+      "expected": {
+        "technicalScore": 13,
+        "institutionalScore": 8,
+        "subtotal": 21
+      }
+    },
+    {
+      "market": "TPEX",
+      "symbol": "3105",
+      "name": "穩懋",
+      "technical": {
+        "latestClose": 584,
+        "sma20": 487.025,
+        "sma60": 503.292,
+        "rsi14": 57.52,
+        "macd": 15.35,
+        "signal": -3.21,
+        "vr20": 115.47
+      },
+      "institutional": {
+        "flow5": 25814850,
+        "flow20": 22587083,
+        "observations5": 5,
+        "observations20": 20
+      },
+      "expected": {
+        "technicalScore": 13,
+        "institutionalScore": 18,
+        "subtotal": 31
+      }
+    }
+  ]
+}
