@@ -28,7 +28,7 @@ class DataAssemblerTests(unittest.TestCase):
   self.assertEqual(len(result["records"][0]["score_inputs"]["closes"]),60)
   self.assertEqual(result["records"][0]["score_inputs"]["foreign_net_20"],200)
  def test_missing_revenue_not_zero_filled(self):
-  parts=fixture();parts[3]=parts[3][:2]
+  parts=list(fixture());parts[3]=parts[3][:2]
   result=self.run_fixture(parts)
   self.assertEqual(result["eligible_count"],0)
   self.assertEqual(result["excluded"][0]["reason"],"insufficient_point_in_time_revenue_history")
