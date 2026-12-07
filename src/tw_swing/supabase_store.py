@@ -19,6 +19,7 @@ UPSERT_TABLES = {
     "daily_prices": "market,symbol,trade_date",
     "adjusted_daily_prices": "market,symbol,trade_date,adjustment_basis_date,adjustment_method_version",
     "monthly_revenue": "market,symbol,revenue_month,captured_at",
+    "data_ingestion_runs": "run_id",
 }
 APPEND_ONLY_TABLES = {
     "institutional_flows": "market,symbol,trade_date,captured_at",
