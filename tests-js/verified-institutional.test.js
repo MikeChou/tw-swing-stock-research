@@ -72,3 +72,23 @@ test("reader queries only the limited verified views and uses latest snapshot ti
   assert.ok(calls.every(x => x.url.includes("v_verified_institutional_")));
   assert.ok(calls.every(x => x.options.headers.apikey === "public-test-key"));
 });
+
+
+test("daily reader paginates beyond PostgREST's default 1000-row cap", async () => {
+  const calls = [];
+  const makeRow = i => ({market:"TWSE",symbol:String(1000+i).slice(-4),trade_date:"2026-12-04",
+    foreign_net:1,trust_net:2,dealer_net:3,total_net:6,captured_at:"2026-12-07T05:17:48Z",
+    source_endpoint:"TWSE T86"});
+  const fetchImpl = async (url, options) => {
+    calls.push({url, options});
+    const range = options.headers.Range;
+    const start = Number(range.split("-")[0]);
+    const rows = start === 0 ? Array.from({length:1000},(_,i)=>makeRow(i))
+      : Array.from({length:68},(_,i)=>makeRow(1000+i));
+    return {ok:true,json:async()=>rows};
+  };
+  const reader = createSupabaseReader({url:"https://example.supabase.co",key:"public-test-key",fetchImpl});
+  const rows = await reader.daily({market:"TWSE",date:"2026-12-04"});
+  assert.equal(rows.length,1068);
+  assert.deepEqual(calls.map(x=>x.options.headers.Range),["0-999","1000-1999"]);
+});

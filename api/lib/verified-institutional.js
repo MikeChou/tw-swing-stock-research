@@ -8,7 +8,7 @@ const COLUMNS = [
 function normalizeMarket(value) {
   const market = String(value || "").toUpperCase();
   if (market === "TWSE") return "TWSE";
-  if (market === "TPEX" || market === "TPEX") return "TPEX";
+  if (market === "TPEX") return "TPEX";
   throw new Error("market must be TWSE or TPEX");
 }
 
@@ -67,9 +67,14 @@ function buildAggregates(snapshotRows, flowRows) {
 function createSupabaseReader({url, key, fetchImpl = fetch}) {
   if (!url || !key) throw new Error("Supabase reader is not configured");
   const base = url.replace(/\/+$/, "");
-  async function select(view, params) {
+  async function select(view, params, range = null) {
+    const headers = {apikey: key, Authorization: "Bearer " + key, Accept: "application/json"};
+    if (range) {
+      headers.Range = range.start + "-" + range.end;
+      headers["Range-Unit"] = "items";
+    }
     const response = await fetchImpl(base + "/rest/v1/" + view + "?" + params.toString(), {
-      headers: {apikey: key, Authorization: "Bearer " + key, Accept: "application/json"},
+      headers,
       cache: "no-store"
     });
     if (!response.ok) {
@@ -89,7 +94,15 @@ function createSupabaseReader({url, key, fetchImpl = fetch}) {
         order: "captured_at.desc",
         limit: "5000"
       });
-      const rows = await select("v_verified_institutional_flows", params);
+      const rows = [];
+      const pageSize = 1000;
+      for (let start = 0; start < 5000; start += pageSize) {
+        const page = await select("v_verified_institutional_flows", params, {
+          start, end: start + pageSize - 1
+        });
+        rows.push(...page);
+        if (page.length < pageSize) break;
+      }
       const bySymbol = new Map();
       for (const row of rows) if (!bySymbol.has(row.symbol)) bySymbol.set(row.symbol, row);
       return [...bySymbol.values()].map(row => ({
