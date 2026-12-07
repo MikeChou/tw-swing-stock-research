@@ -484,3 +484,15 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - PR head `ed650d1c90d93d619c26099ec44955ec3a51f658` 的 GitHub Actions push run #637（ID `47770146742`）與 pull_request run #638（ID `47770153305`）均 completed／success；tests 與 security-master-live jobs 全部 success。
 - S0 整體仍未通過：五因子評分、候選排序、理由、觀察價、進場條件、風險控制及部位指引尚未完整交付。
 - PR #3 維持 Draft／Open；未合併、未部署 Production。
+
+
+
+## 2026-12-07｜Session 026：S0 資料組裝與 C549 回歸驗收
+
+- Session：[Session 026](SESSION_LOGS/2026-12-07-session-026.md)。
+- PR #6：https://github.com/MikeChou/tw-swing-stock-research/pull/6，Draft／Open；最新 CI 尚待最終回讀。
+- C549：3105 Preview 65 日技術指標獨立重算與原截圖吻合；2330 Preview 65 日技術指標 API／獨立計算已完成，畫面仍待使用者確認；法人問題沿用 Session 024 API／畫面通過證據。
+- 新增嚴格 S0 資料組裝與前端歷史資料完整性閘門；缺資料／未認證／未來可得資料不進評分，不補零。
+- Supabase 只讀盤點：stock_master 2 檔且未分類；daily_prices 兩檔各 876 筆；institutional_flows 兩檔各 24 筆但 available_at 全為 NULL；monthly_revenue 0 筆；adjusted_daily_prices 0 筆。故五檔真實端到端正式評分尚不可行，需先補可信資料。
+- v0.3 Rev3M 定義為最近 3 個已公告月份年增率方向與變化，未提供唯一數值公式；本次不自行發明。
+- 未合併、未部署 Production、未改 schema／資料或權重。
