@@ -598,3 +598,14 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - collector.fetch_json 加入有限重試：僅對暫時性 HTTP／網路／逾時錯誤重試，永久 4xx 不重試；新增對應單元測試。
 - 程式提交：9837ab3、81b40e5、aa257b0、8fba385；Session 文件提交 b4ae8c4。最新程式 HEAD：8fba385592108fa9005c0fc62216153e88a13256；Session 文件後續 commit：b4ae8c44ad138417aff77b32c64a90791d9b5742。
 - 最新修正的 Actions 尚待回讀；不得宣稱 CI 已通過。Vercel Preview 最新版本仍未部署驗收；PR #7 維持 Draft／Open，未合併 main、未部署 Production、未修改 Supabase schema／資料。
+
+
+## 2026-12-07｜Session 036：修復部分評分測試、最新 Preview 實測與 Supabase 讀取阻塞定位
+
+- Session：[Session 036](SESSION_LOGS/2026-12-07-session-036.md)。
+- 修正 `tests-js/partial-score.test.js` 的函式擷取器；最新 commit `51aaf92ca60b34f6cd204cc55f81ac572382cb99` 的 Actions run #815（push）與 #816（pull_request）均 completed／success。
+- 最新 Preview `dpl_2wyKvg3gXUsCkFpCTzeXcJuxhDWR` READY，commit `51aaf92`。首頁 HTTP 200；行情、法人與歷史 API 實測均 HTTP 200；2330 歷史 64 筆、截至 2026-12-04；法人資料 1,836 筆。
+- 市場日期仍需分開處理：TWSE 行情資料日 2026-12-04（1,080 檔），TPEX 行情資料日 2026-12-07（858 檔），不得把兩市場資料錯配成同一交易日。
+- `/api/research` 仍 HTTP 503／source_incomplete。唯讀 Supabase SQL 查得 stock_master 2、daily_prices 1,752、institutional_flows 47,008、monthly_revenue 0；上述前四表均啟用 RLS 但沒有 SELECT policy，故 Preview 使用 Publishable Key 的探針看不到資料列，錯回 0。這是權限可見性問題，不是表內資料不存在。
+- valuation_snapshots、industry_strength_snapshots 仍缺表，monthly_revenue 為空。尚未執行任何 Supabase policy/schema/data 變更；若採匿名 SELECT policy 或安全 view，需使用者先核准。
+- PR #7 維持 Draft／Open；未合併 main、未部署 Production、未修改 v0.3 權重或策略規則。
