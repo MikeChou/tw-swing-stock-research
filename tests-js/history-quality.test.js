@@ -5,9 +5,9 @@ const fs=require("node:fs");
 const path=require("node:path");
 const vm=require("node:vm");
 const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
-const match=html.match(/function historyReady\(p,httpOk\)\{([\s\S]*?)\n\}/);
+const match=html.match(/function historyReady\\(p,httpOk,requestedTo\\)\\{([\\s\\S]*?)\\n\\}/);
 assert.ok(match,"historyReady must gate technical indicator calculations");
-const ready=vm.runInNewContext("(function(p,httpOk){"+match[1]+"})");
+const ready=vm.runInNewContext("(function(p,httpOk,requestedTo){"+match[1]+"})");
 function payload(overrides={}) {
  const rows=Array.from({length:65},(_,i)=>({trade_date:new Date(Date.UTC(2026,8,1+i)).toISOString().slice(0,10)}));
  return {status:"ok",count:65,to:rows.at(-1).trade_date,errors:[],rows,...overrides};
