@@ -535,3 +535,17 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 三層紀錄檢查：WORK_LOG 已索引 Session 029；DECISION_LOG 現有 DEC-001 至 DEC-005，未產生新的重大產品／架構決策，本次不新增決策編號；新增本 Session 作為本輪最新紀錄。
 - 未合併 main、未部署 Production、未更動 Supabase schema／資料、未修改 v0.3 權重及策略規則。
 - 下一步：進入三項產品交付工作：評分引擎與組裝器串接、首頁候選排名、個股研究摘要頁；真實股票資料缺口依 v0.3 排除規則處理，不再擴大成獨立資料研究工程。
+
+
+## 2026-12-07｜Session 031：S0 評分流程、API 與研究介面第一輪串接
+
+- Session：[Session 031](SESSION_LOGS/2026-12-07-session-031.md)。
+- 本輪完成三項核心交付：
+  1. 新增 `src/tw_swing/research_pipeline.py`，將 point-in-time `data_assembler` 與 `build_research_watchlist` 串接，保留來源排除、評分排除、逐市場統計及來源 provenance。
+  2. 新增 `api/research.py` serverless adapter：POST 接受標準化來源資料後呼叫 S0 pipeline；限制 2MB request body；缺少欄位／型態錯誤拒絕；GET 明確回覆 source adapter 尚未設定，不假裝已有資料庫即時候選。
+  3. `index.html` 新增獨立 S0 研究候選排名表及個股研究摘要區，呈現五構面、理由、觀察條件、風險與部位提示；只接受 API 真實評分輸出，不以單日行情／示範資料製造分數。
+- 新增 `tests/test_research_pipeline.py` 三項端到端邏輯測試（五檔上市上櫃混合、壞資料排除不阻擋好股票、limit 不影響合格總數）；新增 `tests/test_research_api_adapter.py` 驗證 API adapter 可匯入及 body size guard。
+- CI 初次測試發現測試 fixture 型態錯誤及浮點精度斷言錯誤，均已修正；最新程式／測試 head `c0a3cf6182117787cf6be42a114716d846caeb78` 的 Actions runs #47793854835（tests + live security master）及 #47793844932 尚在執行／排隊，未宣稱通過。
+- **重要未完成項目**：目前 API 只接受已標準化 POST payload；GET 的 Supabase source adapter 尚未設定。現有 Supabase schema／資料仍不足以支援真實五檔完整評分。UI 已清楚顯示此狀態；不可將五檔合成測試視為真實股票驗收。
+- PR #7 維持 Draft／Open；不合併 main、不部署 Production、不改 Supabase schema／資料、不改 v0.3 權重或規則。
+- 下一步：確認最新 CI；檢查 Vercel Python function 部署相容性與 Preview 限額；建立 Supabase normalized source reader（先讀 schema／現有 view，不自行假設 table 欄位）；串接 GET 後以真實股票驗證，並完成首頁及研究摘要畫面 Preview 驗收。
