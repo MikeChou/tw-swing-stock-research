@@ -8,15 +8,9 @@ const html=fs.readFileSync(path.join(__dirname,"..","index.html"),"utf8");
 function loadFunction(name){
  const start=html.indexOf("function "+name+"(");
  assert.ok(start>=0,name+" must exist in index.html");
- const brace=html.indexOf("{",start);let depth=0,quote=null,escape=false;
- for(let i=brace;i<html.length;i++){
-  const c=html[i];
-  if(quote){if(escape)escape=false;else if(c==="\\")escape=true;else if(c===quote)quote=null;continue;}
-  if(c==='"'||c==="'"||c==="\x60"){quote=c;continue;}
-  if(c==="{")depth++;
-  if(c==="}"&&--depth===0)return vm.runInNewContext("("+html.slice(start,i+1)+")");
- }
- throw new Error("unterminated function "+name);
+ const end=html.indexOf("\n}",start);
+ assert.ok(end>start,"function closing brace must exist: "+name);
+ return vm.runInNewContext("("+html.slice(start,end+2)+")");
 }
 const technical=loadFunction("calculateTechnicalPartialScore");
 const institutional=loadFunction("calculateInstitutionalPartialScore");
