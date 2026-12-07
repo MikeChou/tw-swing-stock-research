@@ -343,3 +343,12 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 本次僅變更專案規劃與治理文件；未修改應用程式碼、評分公式、資料庫 schema 或 migration；未新增程式測試。
 - 工作分支：develop/v0.4-incremental-delivery；已建立 Draft PR #2（develop/v0.4-incremental-delivery → develop/mvp-core）：[PR #2](https://github.com/MikeChou/tw-swing-stock-research/pull/2)；未合併、未部署 Production。
 - 驗證：更新後逐檔回讀確認新增條文與原有內容保留；文件一致性檢查及相關 CI 結果待完成後補記。
+
+
+## 15. Session 012｜S1–S6 精簡版規格草案（2026-12-07）
+
+- 使用者同意依「專業研究品質、個人投資工具規模」方向，進一步制定 S1–S6 精簡版規格；此為草案編製授權，不等於逐項功能刪減已最終核准。
+- 新增 [S1–S6 精簡版規格草案](S1-S6_SIMPLIFIED_SPEC_DRAFT.md)，逐階段列出目的、保留功能、簡化方式、驗收條件及暫緩進階項目。
+- 更新 [PROJECT_PLAN_V0.4.md](PROJECT_PLAN_V0.4.md) 加入草案連結與核准界線；DECISION_LOG 新增 DEC-007。
+- 原 v0.3 S1–S6 規格、順序、依賴及時程估算尚未被正式取代；使用者逐項核准前仍以 v0.3 為有效基準。
+- 本次僅新增／更新規劃文件；未修改應用程式碼、評分公式、資料庫 schema、migration 或資料流程；未執行 PR 合併或 Production 部署。
