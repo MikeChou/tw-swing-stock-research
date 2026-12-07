@@ -153,7 +153,9 @@
 
 | Session | 日期 | 主題 | 紀錄 |
 |---|---|---|---|
-| 021 | 2026-12-07 | Supabase 法人讀取閘門、20 日快照回補與 Inst5／Inst20 驗證 | [Session 021](SESSION_LOGS/2026-12-07-session-021.md) |
+| 023 | 2026-12-07 | Preview 環境設定補齊與 CI 觸發修正 | [Session 023](SESSION_LOGS/2026-12-07-session-023.md) |
+|---|---|---|---|
+| 022 | 2026-12-07 | Preview 個股明細異常診斷與技術指標缺值修正 | [Session 022](SESSION_LOGS/2026-12-07-session-022.md) |\n| 021 | 2026-12-07 | Supabase 法人讀取閘門、20 日快照回補與 Inst5／Inst20 驗證 | [Session 021](SESSION_LOGS/2026-12-07-session-021.md) |
 | 020 | 2026-12-07 | 法人快照實際上雲與 TPEx 3105 公司行動稽核 | [Session 020](SESSION_LOGS/2026-12-07-session-020.md) |
 | 014 | 2026-12-07 | 上市上櫃真實行情接入與主檔過濾驗證 | [Session 014](SESSION_LOGS/2026-12-07-session-014.md) |
 | 013 | 2026-12-07 | 第一版可操作選股介面 | [Session 013](SESSION_LOGS/2026-12-07-session-013.md) |
@@ -446,3 +448,39 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 最新 Preview READY：[dpl_2XZ1T9MhtVkgQK3qHsQZeZF4Bvn5](https://vercel.com/tw-foreign-flow-center/tw-swing-stock-research/2XZ1T9MhtVkgQK3qHsQZeZF4Bvn5)；https://tw-swing-stock-research-a9eucs52f-tw-foreign-flow-center.vercel.app/
 - 未合併 PR、未部署 Production；正式評分權重及進出場規則未變更。20 日回補不代表已完成全歷史資料或 S6 回測資料。
 - Inst5／Inst20 目前由 Supabase 日快照即時計算並使用 Vercel 5 分鐘 response cache；尚未建立獨立物化 aggregate table。每日正式 snapshot schedule 尚未在 default branch 啟動。
+
+
+## 2026-12-07｜Session 022：Preview 個股明細異常診斷與技術指標缺值修正
+
+- Session：[Session 022](SESSION_LOGS/2026-12-07-session-022.md)。
+- 核對最新 Preview deployment `dpl_7s2CMuXZiXK6thJfj5eJktJy6n16`，其 commit 為 `b28f0f9410d1cd888ff022a8359c09f82c04f81d`，狀態 READY。
+- 確認技術指標根因：`Number(null) === 0` 使缺失的 adjusted_close 被誤判為有效值，可能將整段價格序列變成 0。修正為必須完整、非空、有限且正數，否則使用 raw close；不代表公司行動調整價已認證。
+- 修正 commit：`4ab51e5604c1b3701ad09129edd08f1752e79e89`；新增 guard 測試 commit：`0dca78c7a76c6412c4a62d23e11b8a87810d42ef`；Session 文件 commit：`5f341dcc6131f7f3b61aa6380ab7b668d8bed1d8`。
+- 隔離 Node 測試 2/2 通過；完整 CI 及修正分支 Preview 尚待回讀。
+- Supabase SQL 重算 3105 最近 20 日：外資 +4,227,646、投信 +19,274,735、自營商 -915,298、合計 +22,587,083 股，與 Session 021 基準一致。2330 最近 20 日亦與 Session 021 基準一致；2026-12-04 日資料存在。
+- 3105 Inst20 截圖差異及 2330 載入中尚未取得 live API JSON／瀏覽器網路證據，根因未確認；Vercel Runtime Logs 回 403，執行環境無法解析 Preview 網域 DNS。不得將快取假說或截圖載入狀態當成已確認根因。
+- 本次未修改法人聚合、Supabase schema／資料、正式評分規則；未合併、未部署 Production。
+
+- Draft PR #3 已建立，目標為 `feature/first-usable-dashboard`；修正分支 Preview `dpl_Hq8uqbVuEVdbiDVUmzgcf1tKhPkZ` READY。Vercel build/deployment completed，但瀏覽器與 API 驗收仍待完成。CI 因目前 workflow 未涵蓋 `fix/**` push、PR 只觸發 main，尚未自動執行；隔離 Node 測試 2/2 通過。
+
+
+## 2026-12-07｜Session 023：修正分支 Preview 環境設定補齊與 CI 觸發修正
+
+- Session：[Session 023](SESSION_LOGS/2026-12-07-session-023.md)。
+- 查明法人 API 失敗的直接設定缺口：Vercel 的 `SUPABASE_URL` 與 `SUPABASE_PUBLISHABLE_KEY` 僅綁定 `feature/first-usable-dashboard` Preview，未綁定修正分支 `fix/preview-detail-indicator-null-guard`。
+- 已將相同兩項設定新增為修正分支專屬 Preview env；未設定 Production，未使用 service-role key。
+- 新增 Preview deployment `dpl_9S7v9zcpmQ8hAuL5bxEzHyxjoFZn`（READY，commit `1c1e34f0b816d05d11678d761dadbb9cd22d7a71`）；再以 CI workflow 更新 commit `ab2344a21cc0393dc73a0706c356dda5d4ce4c63` 建立最新 Preview `dpl_AyYUjGWZJXX4qneHEpfLvqYuJqLc`，最終狀態待回讀。
+- 修正 CI 觸發：push 增加 `fix/**`；pull_request 增加 base `feature/first-usable-dashboard`。截至 Session 023，尚未取得對應 GitHub Actions run，未宣稱完整 CI 通過。
+- C549 三項問題：3105 技術指標 null guard 已提交且隔離 Node 測試 2/2 通過；3105 Inst20 與 2330 法人載入的 SQL 基準已確認，但 live API JSON 與瀏覽器 E2E 仍待驗收。
+- PR #3 維持 Draft／Open；未合併 main、未部署 Production、未修改 Supabase schema／資料、未修改正式評分權重或交易規則。
+
+
+## 2026-12-07｜Session 024：Preview API 與使用者截圖驗收
+
+- Session：[Session 024](SESSION_LOGS/2026-12-07-session-024.md)。
+- 2330 台積電：Preview API HTTP 200；Inst5 5/5、Inst20 20/20，missing_stock_dates=[]、errors=[]；日法人與 Inst5／Inst20 三項加總均正確。Inst20 外資 -158,355,228、投信 +25,605,974、自營商 +36,470,286、合計 -96,278,968 股，為完整 20 日結果，不能僅因數值大判定錯誤。
+- 3105 穩懋：Preview API HTTP 200；Inst5／Inst20 完整，數值與 SQL 基準及使用者截圖一致。技術指標截圖顯示 MA20 491.00、MA60 504.55、RSI14 54.45、MACD DIF 15.068、Signal 0.443、Histogram 14.625、VR20 73.4%。
+- C549 三項問題由截圖及 API 證據通過；2330 技術指標畫面未出現在截圖中，仍待驗收。
+- PR head `ed650d1c90d93d619c26099ec44955ec3a51f658` 的 GitHub Actions push run #637（ID `47770146742`）與 pull_request run #638（ID `47770153305`）均 completed／success；tests 與 security-master-live jobs 全部 success。
+- S0 整體仍未通過：五因子評分、候選排序、理由、觀察價、進場條件、風險控制及部位指引尚未完整交付。
+- PR #3 維持 Draft／Open；未合併、未部署 Production。
