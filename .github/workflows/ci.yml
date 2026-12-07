@@ -1,9 +1,9 @@
 name: CI
 on:
   push:
-    branches: ["main", "develop/**", "feature/first-usable-dashboard"]
+    branches: ["main", "develop/**", "feature/first-usable-dashboard", "feature/**"]
   pull_request:
-    branches: ["main"]
+    branches: ["main", "feature/first-usable-dashboard"]
   workflow_dispatch:
 permissions:
   contents: read
