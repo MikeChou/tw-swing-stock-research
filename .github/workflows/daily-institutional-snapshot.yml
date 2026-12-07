@@ -1,5 +1,11 @@
 name: Daily Institutional Flow Snapshot
 on:
+  push:
+    branches: ["feature/first-usable-dashboard"]
+    paths:
+      - "scripts/capture_institutional_snapshot.py"
+      - "src/tw_swing/supabase_store.py"
+      - ".github/workflows/daily-institutional-snapshot.yml"
   schedule:
     - cron: "15 8 * * 1-5"
   workflow_dispatch:
@@ -16,8 +22,6 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: feature/first-usable-dashboard
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
