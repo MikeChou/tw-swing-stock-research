@@ -456,3 +456,10 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 缺少必要輸入直接排除，不補零、不推估；部位提示不假設個人資金與風險承受度。
 - PR #5：https://github.com/MikeChou/tw-swing-stock-research/pull/5，Draft／Open；CI 尚無 run，未宣稱測試通過；未合併、未部署。
 - S0 整體仍進行中，下一步須完成全市場資料組裝與至少 5 檔端到端追溯。
+
+
+### Session 025 測試狀態補記
+
+- GitHub Actions Push run #651（ID `47776853965`）與 PR run #652（ID `47776861332`）已觸發；兩者 tests job 均 completed／success，Python unit tests 與 Node institutional tests 通過。
+- 兩個 run 的 security-master-live job 在補記時仍 in_progress；完整 CI 尚未宣告通過。
+- PR #5 維持 Open／Draft，GitHub 回報 mergeable=true；未合併、未部署。
