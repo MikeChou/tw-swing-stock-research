@@ -83,7 +83,7 @@ function calcTechnical(rows){
 async function loadTechnical(x){
  const box=$("technical");box.textContent="正在讀取 "+x.symbol+" 至少 60 日歷史行情並計算技術指標…";
  try{
-  const r=await fetch("/api/history?market="+encodeURIComponent(x.market)+"&symbol="+encodeURIComponent(x.symbol)+"&to="+encodeURIComponent(x.trade_date),{cache:"no-store"});
+  const from=new Date(x.trade_date+"T00:00:00Z");from.setUTCMonth(from.getUTCMonth()-4);const fromDate=from.toISOString().slice(0,10);const cp=await fetch("/api/corporate-actions?market="+encodeURIComponent(x.market)+"&symbol="+encodeURIComponent(x.symbol)+"&from="+fromDate+"&to="+encodeURIComponent(x.trade_date),{cache:"no-store"}).then(r=>r.json());const eventParam=cp.status==="ok"?("&events="+encodeURIComponent(JSON.stringify(cp.events||[]))):"";const r=await fetch("/api/history?market="+encodeURIComponent(x.market)+"&symbol="+encodeURIComponent(x.symbol)+"&to="+encodeURIComponent(x.trade_date)+eventParam,{cache:"no-store"});
   const p=await r.json();if(!r.ok||!p.rows)throw new Error(p.error||"歷史行情來源回應異常");
   const t=calcTechnical(p.rows);if(t.count<60)throw new Error("有效歷史交易日僅 "+t.count+" 日，未達 60 日計算門檻");
   const f=(v,d=2)=>v==null?"資料不足":Number(v).toFixed(d);
