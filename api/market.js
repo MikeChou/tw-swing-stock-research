@@ -43,6 +43,8 @@ module.exports=async function handler(req,res){
   for(let i=0;i<settled.length;i++){const key=i===0?"TWSE":"TPEX";if(settled[i].status==="fulfilled")markets[key]=settled[i].value;else errors[key]=String(settled[i].reason?.message||settled[i].reason)}
   const all=Object.values(markets).flatMap(x=>x.rows);
   const dateList=Object.values(markets).map(x=>x.trade_date).sort();
-  const successCount=Object.keys(markets).length;\n  const status=successCount===2?"ok":successCount===1?"partial":"error";\n  res.status(all.length?200:502).json({status,collected_at:new Date().toISOString(),trade_date:dateList[dateList.length-1]||null,markets,errors,total_count:all.length,rows:all});
+  const successCount=Object.keys(markets).length;
+  const status=successCount===2?"ok":successCount===1?"partial":"error";
+  res.status(all.length?200:502).json({status,collected_at:new Date().toISOString(),trade_date:dateList[dateList.length-1]||null,markets,errors,total_count:all.length,rows:all});
  }catch(e){res.status(500).json({status:"error",error:String(e.message||e)})}
 };
