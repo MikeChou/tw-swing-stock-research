@@ -331,3 +331,24 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 文件 commits：checklist 274a60ee；DECISION_LOG ab3dd3c1；WORK_LOG 0db91f21；DELIVERY_STAGE_STATUS 0e236681。
 - 文件提交後 CI run 47726186214、Official Market Snapshot run 47726186203、Official Fundamental and Institutional Coverage run 47726186215 當時仍執行中；未宣稱已成功。
 - PR #1 仍 Open／Draft／未合併；Production 未部署；未執行 Supabase migration。
+
+
+## 14. Session 011｜v0.4 持續可用與增量交付規劃（2026-12-07）
+
+- Session：[Session 011](SESSION_LOGS/2026-12-07-session-011.md)。
+- 使用者核准將「第一層核心工具可獨立使用；第二層及後續能力逐項驗證、逐項整合至原工具」納入專案新版規劃。
+- 新增 [PROJECT_PLAN_V0.4.md](PROJECT_PLAN_V0.4.md)，以增補方式保留 v0.3；明確將持續可用、逐項增量、正式評分變更核准、回歸測試及版本回復列為交付規則。
+- v0.3 原定 S0–S6 功能範圍、順序與時程基準未在本次變更；先前產品規模審查對 S1–S6 的簡化／延後建議仍屬待核准提案，不得視為已採納。
+- DECISION_LOG 新增 DEC-006；README 與 DELIVERY_STAGE_STATUS 同步記錄此原則。
+- 本次僅變更專案規劃與治理文件；未修改應用程式碼、評分公式、資料庫 schema 或 migration；未新增程式測試。
+- 工作分支：develop/v0.4-incremental-delivery；已建立 Draft PR #2（develop/v0.4-incremental-delivery → develop/mvp-core）：[PR #2](https://github.com/MikeChou/tw-swing-stock-research/pull/2)；未合併、未部署 Production。
+- 驗證：更新後逐檔回讀確認新增條文與原有內容保留；文件一致性檢查及相關 CI 結果待完成後補記。
+
+
+## 15. Session 012｜S1–S6 精簡版規格草案（2026-12-07）
+
+- 使用者同意依「專業研究品質、個人投資工具規模」方向，進一步制定 S1–S6 精簡版規格；此為草案編製授權，不等於逐項功能刪減已最終核准。
+- 新增 [S1–S6 精簡版規格草案](S1-S6_SIMPLIFIED_SPEC_DRAFT.md)，逐階段列出目的、保留功能、簡化方式、驗收條件及暫緩進階項目。
+- 更新 [PROJECT_PLAN_V0.4.md](PROJECT_PLAN_V0.4.md) 加入草案連結與核准界線；DECISION_LOG 新增 DEC-007。
+- 原 v0.3 S1–S6 規格、順序、依賴及時程估算尚未被正式取代；使用者逐項核准前仍以 v0.3 為有效基準。
+- 本次僅新增／更新規劃文件；未修改應用程式碼、評分公式、資料庫 schema、migration 或資料流程；未執行 PR 合併或 Production 部署。
