@@ -33,7 +33,7 @@ def fixture(symbol, market):
                   "available_at": "2026-12-03T12:00:00+08:00"}]
     industry = [{"market": market, "symbol": symbol, "trade_date": ASOF,
                  "sector_rs20": .05, "sector_breadth": .7, "certified": True}]
-    return security, prices, flows, revenue, valuation, industry
+    return [security], prices, flows, revenue, valuation, industry
 
 
 def build(parts, *, limit=5):
