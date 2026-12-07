@@ -559,3 +559,18 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 最新 Actions run #47794403864：tests job completed／success（包含 189 項 Python tests、Node tests 及首頁 inline JavaScript syntax test）；security-master-live job 在紀錄時仍執行中，尚未宣稱整體 workflow success。
 - 新增交付仍為：pipeline assembly→scoring、POST API adapter、首頁候選排名及個股研究摘要 UI。正式 Supabase GET source reader 尚未接通；五檔真實股票驗收未完成。
 - PR #7 維持 Draft／Open；未合併 main、未部署 Production、未修改 Supabase schema／資料、v0.3 權重或策略規則。
+
+
+## 2026-12-07｜Session 033：Supabase 真實來源盤點、C549 回歸保留與資料就緒探針
+
+- Session：[Session 033](SESSION_LOGS/2026-12-07-session-033.md)。
+- 重新盤點實際 Supabase 專案 `jtubwbybyzyiyohromgc`，確認資料表筆數：stock_master 2、daily_prices 1,752、institutional_flows 47,008、monthly_revenue 0、adjusted_daily_prices 0、corporate_action_events 0；目前沒有 valuation_snapshots、industry_strength_snapshots 資料表。
+- TWSE 2330 與 TPEx 3105 的 daily_prices 各 876 筆，日期 2023-05-02 至 2026-12-04；stock_master 僅各 1 檔，instrument_type 均為 unclassified。
+- 2330、3105 各有 24 筆法人資料（2026-11-06 至 2026-12-04），但 available_at 24/24 均為 NULL。不得用 captured_at 代替 available_at，否則破壞 point-in-time 防前視原則。
+- Vercel 環境變數盤點：Supabase URL／Publishable Key 目前只設定於 `fix/preview-detail-indicator-null-guard` 與 `feature/first-usable-dashboard` 的 Preview branch scope；`feature/s0-integrated-delivery` 沒有對應設定。未複製、修改或揭露 secret，未改動其他分支設定。
+- 新增 `src/tw_swing/supabase_reader.py`：只讀檢查必要來源表筆數；缺表、空表、不可讀筆數均回報 blocker，不產生分數、不補零。
+- 更新 `api/research.py` GET：回傳即時來源就緒狀態；缺少 Preview env 時明確回報 `source_configuration_missing`；來源缺漏時回報 503 並保持 `scoring_enabled=false`。
+- 新增 `tests/test_supabase_reader.py`，測試未設定 URL／Publishable Key 時 fail-closed。
+- C549 回歸：本分支已保留 `api/history.js` 的 `trade_date <= requested end date` 截斷，以及 `historyReady()` 日期一致性閘門；`tests-js/history-window.test.js` 驗證 2026-12-04 請求不回傳 12/07；`tests-js/history-quality.test.js` 驗證技術指標拒絕日期不一致／partial／錯誤／重複／不足 60 日資料。公司行動調整後 2330 MA60/MACD 與使用者截圖一致的 C549 數值校正沿用 PR #6 文件證據，未改動計算公式。
+- 最新程式 HEAD `dc47029925cf14b6e3d037ff1235662dc17668d3`；Actions run #47795288202：tests job success、security-master-live job success、整體 completed/success。
+- 尚未完成：本分支 Preview env 缺失；月營收、估值、產業資料缺漏；法人 available_at 缺值；證券主檔尚未分類。故仍無法產生真實 S0 排名。沒有執行 schema migration、資料回填、PR merge 或 Production deployment。
