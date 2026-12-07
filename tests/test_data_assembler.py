@@ -52,6 +52,18 @@ class DataAssemblerTests(unittest.TestCase):
   parts=fixture();parts[1][0].update({"adjusted_close":99,"event_history_completeness":"certified"})
   result=self.run_fixture(parts)
   self.assertEqual(result["excluded"][0]["reason"],"uncertified_adjusted_close")
+ def test_duplicate_price_session_is_excluded(self):
+  parts=fixture();parts[1].append(dict(parts[1][0]))
+  result=self.run_fixture(parts)
+  self.assertEqual(result["excluded"][0]["reason"],"duplicate_price_trade_date")
+ def test_duplicate_institutional_session_is_excluded(self):
+  parts=fixture();parts[2].append(dict(parts[2][0]))
+  result=self.run_fixture(parts)
+  self.assertEqual(result["excluded"][0]["reason"],"duplicate_institutional_trade_date")
+ def test_duplicate_certified_industry_snapshot_is_excluded(self):
+  parts=fixture();parts[5].append(dict(parts[5][0]))
+  result=self.run_fixture(parts)
+  self.assertEqual(result["excluded"][0]["reason"],"duplicate_certified_industry_snapshot")
  def test_unverified_industry_is_excluded(self):
   parts=fixture();parts[5][0]["certified"]=False
   result=self.run_fixture(parts)
