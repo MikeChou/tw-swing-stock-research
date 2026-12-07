@@ -468,5 +468,15 @@
 - 法人資料 available_at 不可用 captured_at 代替；在可取得時間補正之前，point-in-time 評分應排除該資料。
 - 月營收、估值、產業相對強弱缺漏時不得以零、最新快照或推估值填補。
 - instrument_type=unclassified 不可直接視為已驗證普通股。
-- 本分支 Supabase URL／Publishable Key 的 Preview env scope 尚未設定；目前僅在其他既有 Preview branches 設定。未更動任何 env secret。
+- `feature/s0-integrated-delivery` 的 Preview scope 已建立 Supabase URL／Publishable Key，沿用既有可用 Preview branch 設定並以不輸出明文的方式複製；Production scope 未變更。此設定只恢復 Preview API 連線，不代表資料內容已達 S0 評分條件。
 - 結論：目前資料庫不具備真實 S0 全面評分的最低資料條件。應先補齊資料與可得時間證據，再開放評分；不以畫面有排名作為交付目標。
+
+
+## 2026-12-07 Session 034｜個股摘要與初步分項評分狀態
+
+- Preview 環境：`feature/s0-integrated-delivery` 已設定 Supabase URL／Publishable Key（Preview only）；Production 未設定或修改。
+- 實際 API：官方行情、單日法人、法人 5／20 日歷史、個股歷史行情均已在 Preview 測得 HTTP 200。
+- 2330（2026-12-04）：歷史行情 64 筆；法人 Inst5 5/5、Inst20 20/20；現階段可計算技術價量 13/20、法人籌碼 8/20，分項小計 21/40。這不是完整 100 分總分。
+- 公司行動事件覆蓋目前仍為 `not_certified`；程式已加強為只有 `event_history_completeness=certified` 才採用 adjusted_close，未認證時使用 raw close。完整公司行動認證仍待補足。
+- 月營收、估值與產業強弱來源資料仍缺漏；法人資料的 point-in-time available_at 仍有缺值問題，故完整 S0 排名持續停用並 fail-closed。
+- 新版 Preview 部署受 Vercel 每日 API deployment 額度限制（HTTP 402）尚未更新；現有 Preview 部署早於最後一輪價格認證閘門修正，須等額度恢復後再做最新版本 Preview 驗收。
