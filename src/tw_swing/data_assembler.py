@@ -14,9 +14,9 @@ from typing import Any
 def _key(row: dict) -> tuple[str, str]:
     market = row.get("market")
     symbol = str(row.get("symbol") or "").strip()
-    if market not in {"TWSE", "TPEx"} or not symbol:
+    if market not in {"TWSE", "TPEx", "TPEX"} or not symbol:
         raise ValueError("invalid_market_or_symbol")
-    return market, symbol
+    return ("TPEX" if market in {"TPEx", "TPEX"} else "TWSE"), symbol
 
 
 def _number(value: Any, field: str) -> float:
