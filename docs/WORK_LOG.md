@@ -153,6 +153,8 @@
 
 | Session | 日期 | 主題 | 紀錄 |
 |---|---|---|---|
+| 014 | 2026-12-07 | 上市上櫃真實行情接入與主檔過濾驗證 | [Session 014](SESSION_LOGS/2026-12-07-session-014.md) |
+| 013 | 2026-12-07 | 第一版可操作選股介面 | [Session 013](SESSION_LOGS/2026-12-07-session-013.md) |
 | 001 | 2026-12-06 | 建立三層紀錄制度及重大決策紀錄 | [Session 001](SESSION_LOGS/2026-12-06-session-001.md) |
 
 ## 8. 三層紀錄制度（2026-12-06 起生效）
@@ -340,3 +342,16 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - Preview：https://tw-swing-stock-research-9kgrt2acr-tw-foreign-flow-center.vercel.app
 - Session Log：[2026-12-07-session-013.md](SESSION_LOGS/2026-12-07-session-013.md)
 - 限制：尚未接正式行情 API、尚未跨瀏覽器人工驗收；非 Production，正式 100 分模型尚未開放。
+
+
+## 2026-12-07｜Session 014：上市上櫃真實行情接入與主檔過濾驗證
+
+- Session：[Session 014](SESSION_LOGS/2026-12-07-session-014.md)。
+- 新增 Vercel API `api/market.js`，同時接入 TWSE／TPEx 官方最新行情及官方股票主檔；行情代號須與同市場股票主檔配對，才進入普通股清單。
+- 真實 API 驗證 HTTP 200、status=ok、資料日 2026-12-04；TWSE 1,395 筆行情與 1,098 筆主檔配對，1,089 筆通過基本行情檢查；TPEx 13,719 筆行情與 900 筆主檔配對，865 筆通過基本行情檢查。合計有效 1,954 檔。
+- 已核對代表性個股：2330 台積電（上市）及 3105 穩懋（上櫃）均成功配對，價格、成交股數及成交金額欄位有值。
+- UI Preview 已部署 READY，頁面 HTTP 200，含官方行情更新、股票主檔配對數及排除數顯示。
+- 除錯過程曾發生 API HTTP 500，已定位並修正錯誤換行字元；修正後重新部署，API HTTP 200。另修正完整／部分來源狀態標示。
+- Preview UI：`https://tw-swing-stock-research-lyap1av6j-tw-foreign-flow-center.vercel.app`；API 驗證 deployment：`dpl_48o8CCRyWqjkVUNwu7EEUhZX83Y4`；UI deployment：`dpl_8yF8JNdrDh5eUrRPsa9BK8o9ZPMT`。
+- 尚未完成第二層全市場覆蓋率／重複代號核驗、異常情境自動化測試及瀏覽器人工驗收；不宣稱 S0 已驗收。
+- PR 未合併、Production 未部署、Supabase migration 未執行。正式 100 分模型及候選排名尚未啟用。
