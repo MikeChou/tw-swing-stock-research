@@ -490,7 +490,7 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 ## 2026-12-07｜Session 026：S0 資料組裝與 C549 回歸驗收
 
 - Session：[Session 026](SESSION_LOGS/2026-12-07-session-026.md)。
-- PR #6：https://github.com/MikeChou/tw-swing-stock-research/pull/6，Draft／Open；head `b480fb4895976663712364c568d0cab70a52689c`。PR CI run #684 的 Python 與 Node tests success；security-master-live 尚在執行。
+- PR #6：https://github.com/MikeChou/tw-swing-stock-research/pull/6，Draft／Open；head `b480fb4895976663712364c568d0cab70a52689c`。程式 head `b480fb4895976663712364c568d0cab70a52689c` 的 PR CI run #684（ID `47779743604`）全部 jobs completed／success：Python、Node、官方 TWSE／TPEx security-master live smoke 與 snapshot artifact upload 均通過；後續文件更新 commit 的新 run 仍執行中。
 - C549：3105 Preview 65 日技術指標獨立重算與原截圖吻合；2330 Preview 65 日技術指標 API／獨立計算已完成，畫面仍待使用者確認；法人問題沿用 Session 024 API／畫面通過證據。
 - 新增嚴格 S0 資料組裝與前端歷史資料完整性閘門；缺資料／未認證／未來可得資料不進評分，不補零。
 - Supabase 只讀盤點：stock_master 2 檔且未分類；daily_prices 兩檔各 876 筆；institutional_flows 兩檔各 24 筆但 available_at 全為 NULL；monthly_revenue 0 筆；adjusted_daily_prices 0 筆。故五檔真實端到端正式評分尚不可行，需先補可信資料。
