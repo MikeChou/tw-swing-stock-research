@@ -549,3 +549,13 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - **重要未完成項目**：目前 API 只接受已標準化 POST payload；GET 的 Supabase source adapter 尚未設定。現有 Supabase schema／資料仍不足以支援真實五檔完整評分。UI 已清楚顯示此狀態；不可將五檔合成測試視為真實股票驗收。
 - PR #7 維持 Draft／Open；不合併 main、不部署 Production、不改 Supabase schema／資料、不改 v0.3 權重或規則。
 - 下一步：確認最新 CI；檢查 Vercel Python function 部署相容性與 Preview 限額；建立 Supabase normalized source reader（先讀 schema／現有 view，不自行假設 table 欄位）；串接 GET 後以真實股票驗證，並完成首頁及研究摘要畫面 Preview 驗收。
+
+
+## 2026-12-07｜Session 032：首頁研究摘要語法回歸修正與 CI 驗證
+
+- Session：[Session 032](SESSION_LOGS/2026-12-07-session-032.md)。
+- 在新增首頁 inline-script syntax test 後，CI 先後捕捉到研究摘要 renderer 的 HTML 字串引號錯誤；已修正 `index.html` 的 `showResearchDetail` 字串拼接，並保留語法測試。
+- 最新程式 HEAD：`4d98de52191783612cfed7d3fc3a5dfa9df10239`。
+- 最新 Actions run #47794403864：tests job completed／success（包含 189 項 Python tests、Node tests 及首頁 inline JavaScript syntax test）；security-master-live job 在紀錄時仍執行中，尚未宣稱整體 workflow success。
+- 新增交付仍為：pipeline assembly→scoring、POST API adapter、首頁候選排名及個股研究摘要 UI。正式 Supabase GET source reader 尚未接通；五檔真實股票驗收未完成。
+- PR #7 維持 Draft／Open；未合併 main、未部署 Production、未修改 Supabase schema／資料、v0.3 權重或策略規則。
