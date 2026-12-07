@@ -361,3 +361,13 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 第二層一致性抽查：TWSE 1,080 筆、TPEx 865 筆均無重複代號、日期不一致、核心欄位缺漏或 OHLC 邏輯錯誤；此為單日快照抽查，非全歷史覆蓋率認證。
 
 - 使用者驗收發現清單仍為 0；檢查上傳畫面確認使用舊 Preview URL，並發現頁面缺少自動執行 `loadOfficial()`。已修正並部署新 Preview（commit `e683d9e`，READY）；新頁 HTTP 200，API HTTP 200/status=ok，1,945 筆行情，API 中可查得 2330、3105。真實瀏覽器互動驗收仍待完成。詳見 Session 014 第 7 節。
+
+
+## 2026-12-07｜Session 015：第一版評分架構資料就緒度介面
+
+- Session：[Session 015](SESSION_LOGS/2026-12-07-session-015.md)。
+- 依使用者確認進入下一階段，於操作台新增五個計分項目、暫定權重與資料就緒度表；技術價量只標示部分資料，其餘必要資料尚待接通。
+- 明確揭露單日行情不足以計算 MA20／MA60、RSI、MACD、20日量比及正式 100 分總分；不產生假分數、不啟用正式排名。
+- 程式 commit：`2413001108a15c0734f27bc777e5069711e1a546`；Preview deployment `dpl_UZ1QbS4NXPreL7XcbdyEQiQYSjwL`，狀態 READY。
+- 該 commit 的 Vercel check 查詢時仍為 pending；未取得完整 CI 成功證據。未合併 PR、未部署 Production、未執行資料庫 migration。
+- 下一步：法人與月營收來源真實欄位驗證，並接入至少 60 日有效歷史行情；S0 尚未驗收，正式評分仍關閉。
