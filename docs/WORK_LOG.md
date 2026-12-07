@@ -393,3 +393,16 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 最新 Preview：`dpl_7rZYek6vPrgmcxSHXHu8soVn42To` READY；https://tw-swing-stock-research-rk9ya789t-tw-foreign-flow-center.vercel.app/
 - 程式 commits：`1991d838`（法人 parser 修正）、`3e832da8`（歷史行情 API）、`e254906c`（技術指標 UI）。
 - 未做瀏覽器 E2E；技術指標尚未整合還原價；法人多日累積、營收／財務／估值／產業仍待完成。正式評分未啟用；未合併 PR、未部署 Production、未執行 DB migration。
+
+
+## 2026-12-07｜Session 018：法人 5／20 日累積與公司行動調整價第一版
+
+- Session：[Session 018](SESSION_LOGS/2026-12-07-session-018.md)。
+- 新增 `api/institutional-history.js`，直接讀取 TWSE T86／TPEx dailyTrade 官方逐日資料，計算 Inst5／Inst20 外資、投信、自營商及三大法人合計；缺少任何個股觀測值即標示 insufficient_coverage，不補零。
+- 真實測試：2330、3105 均取得最近 20 個交易日，Inst5／Inst20 四類累積完整。數值與歷史錯誤細節見 Session 018。
+- 新增 `api/corporate-actions.js`，讀取兩交易所除權息、減資、面額變更官方結果端點；`api/history.js` 保留 raw_close 並可依傳入官方事件計算 adjusted_close。UI 已顯示法人累積及公司行動調整狀態。
+- 公司行動限制：2330 查得 1 筆 TWSE 官方事件並套用 factor，但事件完整性未認證；3105 的 TPEx 減資／面額端點仍欄位不符，故 adjusted price 不認證。不可將樣本事件結果視為完整還原價。
+- 首次內部 API self-fetch 曾回 401，已改為前端直接呼叫官方事件 API 再傳事件資料；Inst history 也改為直接讀官方來源。最終 smoke test 及最新部署 READY 狀態仍待查。
+- 程式 commits：`6d53750d`、`a61babf4`、`693e515c`、`93b7bc97`、`63e0c66e`、`84ebeb60`、`a987e553`、`850d32ae`、`9eaf4ca5`、`c90fbb9a`。
+- 最新 Preview deployment：`dpl_AbUx8vA83X79NmJiQicVzcmKeakt`；https://tw-swing-stock-research-ioo0lkvqq-tw-foreign-flow-center.vercel.app/ 。
+- 未啟用正式評分；未合併 PR、未部署 Production、未執行 Supabase migration。
