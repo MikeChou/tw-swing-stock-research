@@ -94,8 +94,17 @@ class SupabaseRestStore:
             except HTTPError as exc:
                 # Retry only throttling and server-side transient failures.
                 if exc.code not in (429, 500, 502, 503, 504) or attempt >= self.retries:
+                    # Surface only PostgreSQL's code and short message. Never log request
+                    # headers, credentials, or the submitted row payload.
+                    try:
+                        error_body = json.loads(exc.read().decode("utf-8", errors="replace"))
+                        pg_code = str(error_body.get("code") or "")
+                        message = str(error_body.get("message") or "")
+                    except Exception:
+                        pg_code, message = "", ""
+                    diagnostic = f" ({pg_code}) {message[:240]}" if (pg_code or message) else ""
                     raise SupabaseWriteError(
-                        f"Supabase rejected write with HTTP {exc.code}"
+                        f"Supabase rejected write with HTTP {exc.code}{diagnostic}"
                     ) from None
             except (URLError, TimeoutError, OSError) as exc:
                 if attempt >= self.retries:
