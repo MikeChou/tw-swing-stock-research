@@ -473,3 +473,14 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 修正 CI 觸發：push 增加 `fix/**`；pull_request 增加 base `feature/first-usable-dashboard`。截至 Session 023，尚未取得對應 GitHub Actions run，未宣稱完整 CI 通過。
 - C549 三項問題：3105 技術指標 null guard 已提交且隔離 Node 測試 2/2 通過；3105 Inst20 與 2330 法人載入的 SQL 基準已確認，但 live API JSON 與瀏覽器 E2E 仍待驗收。
 - PR #3 維持 Draft／Open；未合併 main、未部署 Production、未修改 Supabase schema／資料、未修改正式評分權重或交易規則。
+
+
+## 2026-12-07｜Session 024：Preview API 與使用者截圖驗收
+
+- Session：[Session 024](SESSION_LOGS/2026-12-07-session-024.md)。
+- 2330 台積電：Preview API HTTP 200；Inst5 5/5、Inst20 20/20，missing_stock_dates=[]、errors=[]；日法人與 Inst5／Inst20 三項加總均正確。Inst20 外資 -158,355,228、投信 +25,605,974、自營商 +36,470,286、合計 -96,278,968 股，為完整 20 日結果，不能僅因數值大判定錯誤。
+- 3105 穩懋：Preview API HTTP 200；Inst5／Inst20 完整，數值與 SQL 基準及使用者截圖一致。技術指標截圖顯示 MA20 491.00、MA60 504.55、RSI14 54.45、MACD DIF 15.068、Signal 0.443、Histogram 14.625、VR20 73.4%。
+- C549 三項問題由截圖及 API 證據通過；2330 技術指標畫面未出現在截圖中，仍待驗收。
+- PR head `ed650d1c90d93d619c26099ec44955ec3a51f658` 的 GitHub Actions push run #637（ID `47770146742`）與 pull_request run #638（ID `47770153305`）均 completed／success；tests 與 security-master-live jobs 全部 success。
+- S0 整體仍未通過：五因子評分、候選排序、理由、觀察價、進場條件、風險控制及部位指引尚未完整交付。
+- PR #3 維持 Draft／Open；未合併、未部署 Production。
