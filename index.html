@@ -70,7 +70,7 @@ async function loadInstitutional(x){
  const box=$("institutional"); box.textContent="正在讀取 "+x.trade_date+" 三大法人資料…";
  try{
   const date=String(x.trade_date||"").replace(/-/g,"");
-  if(!/^\\d{8}$/.test(date))throw new Error("缺少有效交易日期");
+  if(!/^\d{8}$/.test(date))throw new Error("缺少有效交易日期");
   const r=await fetch("/api/institutional?date="+date,{cache:"no-store"});
   const p=await r.json();
   if(!r.ok||!p.rows)throw new Error(p.errors?JSON.stringify(p.errors):p.error||"來源回應異常");
