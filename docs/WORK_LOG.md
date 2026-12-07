@@ -312,3 +312,11 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 同一 HEAD 的 CI #47665723977、Official Market Snapshot #47665723990、Official Fundamental and Institutional Coverage #47665723981 均 completed/success；只代表 workflow 成功，不等於 S0 完成。
 - PR #1 仍 Open／Draft、未合併；Production 未部署。本次未修改程式、未新增測試、未執行 Supabase migration。
 - 下一步回到 S0，優先核驗官方法人／月營收逐市場覆蓋、至少5檔端到端追溯、資料排除測試及網站核心畫面；S0 未驗收前不宣告進入 S1。
+
+
+## 12. DEC-005｜階段工作深度加倍原則（2026-12-07）
+
+- 使用者已明確核准 DEC-005：各階段原定範圍及 S0–S6 順序不變，實際研究、開發、資料品質核對、異常測試及驗收證據原則上增加一倍。
+- 每個工作包採「原定功能完成＋第二層獨立交叉驗證」；若工具、權限、外部來源或單次容量不足，拆成更多可驗收單位並揭露限制，不虛報完成。
+- 新增 [S0 加倍深度執行清單](S0_EXECUTION_CHECKLIST.md)，包含官方行情、法人、月營收、5檔端到端追溯、異常排除、評分輸出、網站核心畫面及整體整合八個工作包。
+- 本原則不授權新增原計畫外功能，不授權合併 PR 或部署 Production；重大操作仍依 DEC-002 取得使用者核准。
