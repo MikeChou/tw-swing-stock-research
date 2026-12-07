@@ -348,10 +348,12 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 
 - Session：[Session 014](SESSION_LOGS/2026-12-07-session-014.md)。
 - 新增 Vercel API `api/market.js`，同時接入 TWSE／TPEx 官方最新行情及官方股票主檔；行情代號須與同市場股票主檔配對，才進入普通股清單。
-- 真實 API 驗證 HTTP 200、status=ok、資料日 2026-12-04；TWSE 1,395 筆行情與 1,098 筆主檔配對，1,089 筆通過基本行情檢查；TPEx 13,719 筆行情與 900 筆主檔配對，865 筆通過基本行情檢查。合計有效 1,954 檔。
+- 真實 API 驗證 HTTP 200、status=ok、資料日 2026-12-04；最終普通股範圍依既有證券種類規則排除 TDR 後：TWSE 普通股主檔 1,088、行情配對 1,087、有效 1,080；TPEx 普通股主檔 900、行情配對 898、有效 865。合計有效普通股 1,945 檔。
 - 已核對代表性個股：2330 台積電（上市）及 3105 穩懋（上櫃）均成功配對，價格、成交股數及成交金額欄位有值。
 - UI Preview 已部署 READY，頁面 HTTP 200，含官方行情更新、股票主檔配對數及排除數顯示。
 - 除錯過程曾發生 API HTTP 500，已定位並修正錯誤換行字元；修正後重新部署，API HTTP 200。另修正完整／部分來源狀態標示。
 - Preview UI：`https://tw-swing-stock-research-lyap1av6j-tw-foreign-flow-center.vercel.app`；API 驗證 deployment：`dpl_48o8CCRyWqjkVUNwu7EEUhZX83Y4`；UI deployment：`dpl_8yF8JNdrDh5eUrRPsa9BK8o9ZPMT`。
 - 尚未完成第二層全市場覆蓋率／重複代號核驗、異常情境自動化測試及瀏覽器人工驗收；不宣稱 S0 已驗收。
 - PR 未合併、Production 未部署、Supabase migration 未執行。正式 100 分模型及候選排名尚未啟用。
+
+- 最終普通股範圍校正：排除 TDR 代碼後，API 再次驗證 HTTP 200、資料日 2026-12-04、1,945 檔普通股（上市 1,080、上櫃 865）；最終頁面 HTTP 200。初版 1,954 檔曾包含部分 TDR，已以最終數字取代。
