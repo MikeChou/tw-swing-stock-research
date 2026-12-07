@@ -588,3 +588,13 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - Actions run #783 success。run #787 因舊測試輔助程式未傳入新增的事件覆蓋參數而失敗；已於 `a55353303d8293c90429440227b821a2aefc3a1b` 修正測試並新增未認證公司行動不得使用還原價測試，run #791 當時仍 in_progress，待回讀。
 - Vercel 建立新部署遭 HTTP 402（每日 API deployment 免費額度已超限，需 24 小時後重試），故 Preview 仍是早於最後安全閘門修正的部署；不可宣稱最新程式已完成 Preview 驗收。
 - PR #7 維持 Draft／Open；未合併 main、未部署 Production、未修改 Supabase schema／資料、未改 v0.3 權重或策略規則。
+
+## 2026-12-07｜Session 035：修正 VR20 單位錯配與官方資料連線韌性
+
+- Session：[Session 035](SESSION_LOGS/2026-12-07-session-035.md)。
+- 修正個股摘要的 VR20 部分評分單位：指標本身以百分比輸出（100 = 1 倍），原評分卻用 1.2–3.0 比較；現改為 120–300，保留既有 1.2–3.0 倍條件與 +2 分，不改權重或策略。
+- 新增 VR20 120／300 邊界及 119.9／300.1 外側測試。
+- PR CI run #802（47799060203）之 Python／Node tests 成功；security-master-live 因 TPEx 官方端點 HTTP 525 暫時性 SSL handshake 錯誤失敗。已讀取 job log 確認不是 parser 欄位錯誤。
+- collector.fetch_json 加入有限重試：僅對暫時性 HTTP／網路／逾時錯誤重試，永久 4xx 不重試；新增對應單元測試。
+- 程式提交：9837ab3、81b40e5、aa257b0、8fba385；Session 文件提交 b4ae8c4。最新程式 HEAD：8fba385592108fa9005c0fc62216153e88a13256；Session 文件後續 commit：b4ae8c44ad138417aff77b32c64a90791d9b5742。
+- 最新修正的 Actions 尚待回讀；不得宣稱 CI 已通過。Vercel Preview 最新版本仍未部署驗收；PR #7 維持 Draft／Open，未合併 main、未部署 Production、未修改 Supabase schema／資料。
