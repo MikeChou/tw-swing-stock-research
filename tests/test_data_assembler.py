@@ -18,12 +18,12 @@ def fixture(symbol="2330",market="TWSE"):
 class DataAssemblerTests(unittest.TestCase):
  def run_fixture(self,parts):
   sec,p,f,r,v,i=parts
-  return assemble_score_inputs(securities=sec,prices=p,market_trade_dates={sec[0]["market"]:DATES},institutional=f,revenue=r,valuation=v,industry=i,as_of_date=ASOF,as_of_timestamp=CUTOFF)
+  return assemble_score_inputs(securities=sec,prices=p,market_trade_dates={("TPEX" if sec[0]["market"]=="TPEx" else sec[0]["market"]):DATES},institutional=f,revenue=r,valuation=v,industry=i,as_of_date=ASOF,as_of_timestamp=CUTOFF)
  def test_complete_records_for_five_securities_across_markets(self):
   allparts=[fixture("2330","TWSE"),fixture("2454","TWSE"),fixture("2317","TWSE"),fixture("3105","TPEx"),fixture("6488","TPEx")]
   flat=[sum((x[i] for x in allparts),[]) for i in range(6)]
   securities,prices,flows,revenue,valuation,industry=flat
-  result=assemble_score_inputs(securities=securities,prices=prices,market_trade_dates={"TWSE":DATES,"TPEx":DATES},institutional=flows,revenue=revenue,valuation=valuation,industry=industry,as_of_date=ASOF,as_of_timestamp=CUTOFF)
+  result=assemble_score_inputs(securities=securities,prices=prices,market_trade_dates={"TWSE":DATES,"TPEX":DATES},institutional=flows,revenue=revenue,valuation=valuation,industry=industry,as_of_date=ASOF,as_of_timestamp=CUTOFF)
   self.assertEqual(result["eligible_count"],5);self.assertEqual(result["excluded_count"],0)
   self.assertEqual(len(result["records"][0]["score_inputs"]["closes"]),60)
   self.assertEqual(result["records"][0]["score_inputs"]["foreign_net_20"],200)
