@@ -21,15 +21,22 @@ function loadFunction(name){
 const technical=loadFunction("calculateTechnicalPartialScore");
 const institutional=loadFunction("calculateInstitutionalPartialScore");
 test("technical component follows existing 20-point provisional formula",()=>{
- const result=technical({latestClose:110,sma20:105,sma60:100,macd:2,signal:1,rsi14:60,vr20:1.5,latest:"2026-12-04"});
+ const result=technical({latestClose:110,sma20:105,sma60:100,macd:2,signal:1,rsi14:60,vr20:150,latest:"2026-12-04"});
  assert.equal(result.score,20);assert.equal(result.max,20);assert.equal(result.reasons.length,5);
 });
 test("technical component returns null rather than treating missing indicators as zero",()=>{
- assert.equal(technical({latestClose:110,sma20:105,sma60:100,macd:2,signal:1,rsi14:null,vr20:1.5}),null);
+ assert.equal(technical({latestClose:110,sma20:105,sma60:100,macd:2,signal:1,rsi14:null,vr20:150}),null);
 });
 test("technical component respects existing threshold boundaries",()=>{
- const result=technical({latestClose:100,sma20:105,sma60:100,macd:1,signal:2,rsi14:71,vr20:3.1});
+ const result=technical({latestClose:100,sma20:105,sma60:100,macd:1,signal:2,rsi14:71,vr20:310});
  assert.equal(result.score,5);
+});
+test("VR20 percentage scale correctly maps 1.2–3.0x volume to 120–300 percent",()=>{
+ const base={latestClose:100,sma20:90,sma60:80,macd:2,signal:1,rsi14:60};
+ assert.equal(technical({...base,vr20:120}).score,20);
+ assert.equal(technical({...base,vr20:300}).score,20);
+ assert.equal(technical({...base,vr20:119.9}).score,18);
+ assert.equal(technical({...base,vr20:300.1}).score,18);
 });
 function agg(flow5,flow20,obs5=5,obs20=20,status5="complete",status20="complete"){
  return {inst5:{total:{status:status5,observations:obs5,net_shares:flow5}},inst20:{total:{status:status20,observations:obs20,net_shares:flow20}}};
