@@ -458,3 +458,5 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - Supabase SQL 重算 3105 最近 20 日：外資 +4,227,646、投信 +19,274,735、自營商 -915,298、合計 +22,587,083 股，與 Session 021 基準一致。2330 最近 20 日亦與 Session 021 基準一致；2026-12-04 日資料存在。
 - 3105 Inst20 截圖差異及 2330 載入中尚未取得 live API JSON／瀏覽器網路證據，根因未確認；Vercel Runtime Logs 回 403，執行環境無法解析 Preview 網域 DNS。不得將快取假說或截圖載入狀態當成已確認根因。
 - 本次未修改法人聚合、Supabase schema／資料、正式評分規則；未合併、未部署 Production。
+
+- Draft PR #3 已建立，目標為 `feature/first-usable-dashboard`；修正分支 Preview `dpl_Hq8uqbVuEVdbiDVUmzgcf1tKhPkZ` READY。Vercel build/deployment completed，但瀏覽器與 API 驗收仍待完成。CI 因目前 workflow 未涵蓋 `fix/**` push、PR 只觸發 main，尚未自動執行；隔離 Node 測試 2/2 通過。
