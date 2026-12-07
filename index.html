@@ -67,7 +67,7 @@ function render(){
 }
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function calcTechnical(rows){
- const useAdjusted=rows.length>0&&rows.every(x=>Number.isFinite(Number(x.adjusted_close)));const closes=rows.map(x=>useAdjusted?Number(x.adjusted_close):x.close),vols=rows.map(x=>x.volume_shares);
+ const useAdjusted=rows.length>0&&rows.every(x=>x.adjusted_close!==null&&x.adjusted_close!==undefined&&x.adjusted_close!==""&&Number.isFinite(Number(x.adjusted_close))&&Number(x.adjusted_close)>0);const closes=rows.map(x=>useAdjusted?Number(x.adjusted_close):x.close),vols=rows.map(x=>x.volume_shares);
  const sma=n=>closes.length>=n?closes.slice(-n).reduce((a,b)=>a+b,0)/n:null;
  const ema=(values,period)=>{if(values.length<period)return null;const k=2/(period+1);let v=values.slice(0,period).reduce((a,b)=>a+b,0)/period;for(let i=period;i<values.length;i++)v=values[i]*k+v*(1-k);return v;};
  const difSeries=[];for(let i=0;i<closes.length;i++){const a=ema(closes.slice(0,i+1),12),b=ema(closes.slice(0,i+1),26);if(a!==null&&b!==null)difSeries.push(a-b);}
