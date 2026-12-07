@@ -31,9 +31,18 @@ def master_codes(market):
 def payload_rows(payload):
     if isinstance(payload,dict) and isinstance(payload.get("fields"),list) and isinstance(payload.get("data"),list):
         return payload["fields"],payload["data"]
-    for table in payload.get("tables",[]) if isinstance(payload,dict) else []:
-        if isinstance(table,dict) and isinstance(table.get("fields"),list) and isinstance(table.get("data"),list):
-            return table["fields"],table["data"]
+    tables = payload.get("tables",[]) if isinstance(payload,dict) else []
+    if isinstance(tables,list):
+        populated = [table for table in tables if isinstance(table,dict)
+                     and isinstance(table.get("fields"),list)
+                     and isinstance(table.get("data"),list) and table["data"]]
+        if populated:
+            return populated[0]["fields"],populated[0]["data"]
+        valid_empty = [table for table in tables if isinstance(table,dict)
+                       and isinstance(table.get("fields"),list)
+                       and isinstance(table.get("data"),list)]
+        if valid_empty:
+            return valid_empty[0]["fields"],valid_empty[0]["data"]
     raise ValueError("institutional source fields/data missing")
 
 def number(value):
@@ -91,21 +100,43 @@ def collect(market, day, captured):
     if len({r["symbol"] for r in result})!=len(result): raise RuntimeError(f"{market} duplicate symbols in {day}")
     return result, len(rows)
 
-def main():
-    p=argparse.ArgumentParser()
-    p.add_argument("--date",help="Trading date YYYY-MM-DD; defaults to Taiwan local date")
-    a=p.parse_args()
-    day=a.date or datetime.now(ZoneInfo("Asia/Taipei")).date().isoformat()
-    datetime.strptime(day,"%Y-%m-%d")
-    captured=datetime.now(timezone.utc).isoformat()
+def collect_both_markets(day, captured):
     all_rows=[]; report={}
     for market in ("TWSE","TPEX"):
         rows,read=collect(market,day,captured)
         all_rows.extend(rows)
         report[market]={"source_rows":read,"validated_ordinary_rows":len(rows),"symbols":len({r["symbol"] for r in rows})}
+    return all_rows, report
+
+def candidate_dates():
+    today=datetime.now(ZoneInfo("Asia/Taipei")).date()
+    for offset in range(0,11):
+        day=today.fromordinal(today.toordinal()-offset)
+        if day.weekday()<5:
+            yield day.isoformat()
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--date",help="Trading date YYYY-MM-DD; if omitted, discover the latest date with both markets published")
+    a=p.parse_args()
+    if a.date:
+        datetime.strptime(a.date,"%Y-%m-%d")
+        candidates=[a.date]
+    else:
+        candidates=list(candidate_dates())
+    captured=datetime.now(timezone.utc).isoformat()
+    errors=[]
+    for day in candidates:
+        try:
+            all_rows,report=collect_both_markets(day,captured)
+            break
+        except Exception as exc:
+            errors.append({"date":day,"error":str(exc)})
+    else:
+        raise RuntimeError(json.dumps({"message":"no recent date had complete official TWSE and TPEx institutional data","attempts":errors},ensure_ascii=False))
     store=SupabaseRestStore.from_env()
     written=store.insert_append_only("institutional_flows",all_rows,batch_size=400)
-    output={"status":"passed","trade_date":day,"captured_at":captured,"total_rows":len(all_rows),"write":written,"markets":report,"missing_values":"preserved as absent rows; never converted to zero","availability":"available_at left NULL until official publication timestamp is independently verified"}
+    output={"status":"passed","trade_date":day,"captured_at":captured,"total_rows":len(all_rows),"write":written,"markets":report,"date_discovery_attempts":errors,"missing_values":"preserved as absent rows; never converted to zero","availability":"available_at left NULL until official publication timestamp is independently verified"}
     print(json.dumps(output,ensure_ascii=False,indent=2))
 
 if __name__=="__main__": main()
