@@ -52,7 +52,7 @@ def build_s0_research_result(
         },
         "markets": {
             market: {
-                "scored": sum(1 for item in scored["items"] if item["market"] == market),
+                "scored": scored["markets"][market]["accepted"],
                 "source_eligible": sum(1 for row in assembled["records"] if row["market"] == market),
                 "excluded": sum(1 for row in combined_exclusions if row.get("market") == market),
             }
