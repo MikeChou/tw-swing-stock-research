@@ -20,9 +20,15 @@ def _key(row: dict) -> tuple[str, str]:
 
 
 def _number(value: Any, field: str) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)) or not isfinite(value):
+    if isinstance(value, bool) or value is None:
         raise ValueError(f"missing_or_invalid_{field}")
-    return float(value)
+    try:
+        result = float(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"missing_or_invalid_{field}") from None
+    if not isfinite(result):
+        raise ValueError(f"missing_or_invalid_{field}")
+    return result
 
 
 def _available(row: dict, cutoff: str) -> bool:
