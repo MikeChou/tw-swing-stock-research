@@ -102,7 +102,7 @@ def collect(market, day, captured):
 
 def collect_both_markets(day, captured):
     all_rows=[]; report={}
-    for market in ("TWSE","TPEX"):
+    for market in ("TWSE","TPEx"):
         rows,read=collect(market,day,captured)
         all_rows.extend(rows)
         report[market]={"source_rows":read,"validated_ordinary_rows":len(rows),"symbols":len({r["symbol"] for r in rows})}
