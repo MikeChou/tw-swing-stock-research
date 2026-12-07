@@ -9,8 +9,9 @@ test("index.html inline JavaScript parses without syntax errors", () => {
   const end = html.indexOf("</script>", start + 8);
   assert.ok(start >= 0 && end > start, "expected an inline script block");
   const script = html.slice(start + 8, end);
-  assert.doesNotThrow(
-    () => new vm.Script(script, {filename: "index.html:inline-script"}),
-    "homepage inline JavaScript should parse"
-  );
+  try {
+    new vm.Script(script, {filename: "index.html:inline-script"});
+  } catch (error) {
+    assert.fail(error.stack || String(error));
+  }
 });
