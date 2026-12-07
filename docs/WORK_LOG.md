@@ -153,6 +153,8 @@
 
 | Session | 日期 | 主題 | 紀錄 |
 |---|---|---|---|
+| 023 | 2026-12-07 | Preview 環境設定補齊與 CI 觸發修正 | [Session 023](SESSION_LOGS/2026-12-07-session-023.md) |
+|---|---|---|---|
 | 022 | 2026-12-07 | Preview 個股明細異常診斷與技術指標缺值修正 | [Session 022](SESSION_LOGS/2026-12-07-session-022.md) |\n| 021 | 2026-12-07 | Supabase 法人讀取閘門、20 日快照回補與 Inst5／Inst20 驗證 | [Session 021](SESSION_LOGS/2026-12-07-session-021.md) |
 | 020 | 2026-12-07 | 法人快照實際上雲與 TPEx 3105 公司行動稽核 | [Session 020](SESSION_LOGS/2026-12-07-session-020.md) |
 | 014 | 2026-12-07 | 上市上櫃真實行情接入與主檔過濾驗證 | [Session 014](SESSION_LOGS/2026-12-07-session-014.md) |
@@ -460,3 +462,14 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 本次未修改法人聚合、Supabase schema／資料、正式評分規則；未合併、未部署 Production。
 
 - Draft PR #3 已建立，目標為 `feature/first-usable-dashboard`；修正分支 Preview `dpl_Hq8uqbVuEVdbiDVUmzgcf1tKhPkZ` READY。Vercel build/deployment completed，但瀏覽器與 API 驗收仍待完成。CI 因目前 workflow 未涵蓋 `fix/**` push、PR 只觸發 main，尚未自動執行；隔離 Node 測試 2/2 通過。
+
+
+## 2026-12-07｜Session 023：修正分支 Preview 環境設定補齊與 CI 觸發修正
+
+- Session：[Session 023](SESSION_LOGS/2026-12-07-session-023.md)。
+- 查明法人 API 失敗的直接設定缺口：Vercel 的 `SUPABASE_URL` 與 `SUPABASE_PUBLISHABLE_KEY` 僅綁定 `feature/first-usable-dashboard` Preview，未綁定修正分支 `fix/preview-detail-indicator-null-guard`。
+- 已將相同兩項設定新增為修正分支專屬 Preview env；未設定 Production，未使用 service-role key。
+- 新增 Preview deployment `dpl_9S7v9zcpmQ8hAuL5bxEzHyxjoFZn`（READY，commit `1c1e34f0b816d05d11678d761dadbb9cd22d7a71`）；再以 CI workflow 更新 commit `ab2344a21cc0393dc73a0706c356dda5d4ce4c63` 建立最新 Preview `dpl_AyYUjGWZJXX4qneHEpfLvqYuJqLc`，最終狀態待回讀。
+- 修正 CI 觸發：push 增加 `fix/**`；pull_request 增加 base `feature/first-usable-dashboard`。截至 Session 023，尚未取得對應 GitHub Actions run，未宣稱完整 CI 通過。
+- C549 三項問題：3105 技術指標 null guard 已提交且隔離 Node 測試 2/2 通過；3105 Inst20 與 2330 法人載入的 SQL 基準已確認，但 live API JSON 與瀏覽器 E2E 仍待驗收。
+- PR #3 維持 Draft／Open；未合併 main、未部署 Production、未修改 Supabase schema／資料、未修改正式評分權重或交易規則。
