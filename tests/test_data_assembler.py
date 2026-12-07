@@ -40,6 +40,14 @@ class DataAssemblerTests(unittest.TestCase):
   parts=fixture();parts[2][0]["total_net"]=999
   result=self.run_fixture(parts)
   self.assertEqual(result["excluded"][0]["reason"],"institutional_total_mismatch")
+ def test_uncertified_adjusted_close_is_excluded(self):
+  parts=fixture();parts[1][0]["adjusted_close"]=99
+  result=self.run_fixture(parts)
+  self.assertEqual(result["excluded"][0]["reason"],"uncertified_adjusted_close")
+ def test_certified_adjusted_close_requires_method_version(self):
+  parts=fixture();parts[1][0].update({"adjusted_close":99,"event_history_completeness":"certified"})
+  result=self.run_fixture(parts)
+  self.assertEqual(result["excluded"][0]["reason"],"uncertified_adjusted_close")
  def test_unverified_industry_is_excluded(self):
   parts=fixture();parts[5][0]["certified"]=False
   result=self.run_fixture(parts)
