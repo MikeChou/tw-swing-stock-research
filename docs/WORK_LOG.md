@@ -153,6 +153,7 @@
 
 | Session | 日期 | 主題 | 紀錄 |
 |---|---|---|---|
+| 020 | 2026-12-07 | 法人快照實際上雲與 TPEx 3105 公司行動稽核 | [Session 020](SESSION_LOGS/2026-12-07-session-020.md) |
 | 014 | 2026-12-07 | 上市上櫃真實行情接入與主檔過濾驗證 | [Session 014](SESSION_LOGS/2026-12-07-session-014.md) |
 | 013 | 2026-12-07 | 第一版可操作選股介面 | [Session 013](SESSION_LOGS/2026-12-07-session-013.md) |
 | 001 | 2026-12-06 | 建立三層紀錄制度及重大決策紀錄 | [Session 001](SESSION_LOGS/2026-12-06-session-001.md) |
@@ -417,3 +418,14 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - Writer 與 workflow commits：aaa0591a、e6a4f198、115c56ae、542ed268、9c82e71。Session 文件 commit：fc1daa8b。
 - 最新 Preview：deployment dpl_3PEbxV3dVCmtDKyMckqcbW3LBiGU，READY；https://tw-swing-stock-research-h9xznew24-tw-foreign-flow-center.vercel.app/
 - 未新增 migration、未啟用付費服務、未合併 PR、未部署 Production。下一步需取得 TPEx 真實 payload 完成 parser 驗收，並實際執行一次法人快照 workflow 驗證寫入與重複執行行為。
+
+
+## 2026-12-07｜Session 020：法人快照實際上雲與 TPEx 3105 公司行動稽核
+
+- Session：[Session 020](SESSION_LOGS/2026-12-07-session-020.md)。
+- 法人快照 workflow run [47755213255](https://github.com/MikeChou/tw-swing-stock-research/actions/runs/47755213255) 成功；資料日 2026-12-04，TWSE 1,068 檔、TPEx 768 檔，合計 1,836 筆。兩市場均完成 Supabase 寫入與 succeeded ingestion-run markers。
+- Supabase 交叉驗證：成功快照筆數與 marker 相符；唯一代碼數等於筆數；法人合計恆等式錯誤 0；SHA-256 長度異常 0。available_at 維持 NULL，未將擷取時間冒充公告可得時間。
+- 曾有三次錯誤市場枚舉造成的部分寫入（各 800 筆 TWSE），以及一次完整資料寫入但 marker 欄位缺漏的批次；均已在 data_ingestion_runs 標記 failed，並排除於研究讀取。修正市場值為 TPEx，補上 pipeline_name/source_name。
+- TPEx 3105 官方公司行動稽核 workflow run [47754955142](https://github.com/MikeChou/tw-swing-stock-research/actions/runs/47754955142) 成功；876 筆、44 個月歷史中查得 3 筆除息事件，前一交易日收盤價逐筆差異 0.00 元；減資及面額變更結果中未查得 3105 事件。完整摘要：[3105 公司行動稽核](audits/2026-12-07-tpex-3105-corporate-action-audit.md)。Artifact ID 16031723478，SHA-256 bb8a1f399e730541e830c51ff735e04710c540351ed31bece86a8ab393c6cfce。
+- Parser 修正：TPEx revivt、pvChgRslt 選取非空結果表格；新增兩項回歸測試。CI 單元測試成功；live TPEx security-master smoke 在另一個 CI run 因官方端點 HTTP 520 失敗，列為外部來源連線風險，不宣稱整體 CI 全綠。
+- Preview READY：https://tw-swing-stock-research-d4vy2cgq1-tw-foreign-flow-center.vercel.app/。未合併 PR、未部署 Production。每日 schedule 尚未在 default branch 啟動。
