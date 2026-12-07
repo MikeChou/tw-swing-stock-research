@@ -26,9 +26,9 @@ jobs:
       - name: Backfill verified TWSE and TPEx institutional snapshots
         env:
           PYTHONPATH: src:scripts
-          SUPABASE_URL: \${{ secrets.SUPABASE_URL }}
-          SUPABASE_SECRET_KEY: \${{ secrets.SUPABASE_SECRET_KEY }}
-          TARGET_DAYS: \${{ inputs.target_days || '20' }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          TARGET_DAYS: ${{ inputs.target_days || '20' }}
         run: |
           set -euo pipefail
           python scripts/backfill_institutional_history.py --target-days "$TARGET_DAYS" --calendar-days 45
