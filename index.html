@@ -140,6 +140,11 @@ async function loadTechnical(x){
   box.innerHTML='<b>技術價量觀察｜'+esc(t.latest)+'｜'+t.count+' 個交易日</b><div class="detail" style="margin-top:8px"><div><small>MA20</small><b>'+f(t.sma20)+'</b></div><div><small>MA60</small><b>'+f(t.sma60)+'</b></div><div><small>RSI14</small><b>'+f(t.rsi14)+'</b></div><div><small>MACD DIF</small><b>'+f(t.macd,3)+'</b></div><div><small>MACD Signal</small><b>'+f(t.signal,3)+'</b></div><div><small>MACD Histogram</small><b>'+f(t.histogram,3)+'</b></div><div><small>VR20（今日量／前20日均量）</small><b>'+f(t.vr20,1)+'%</b></div></div><p class="status">資料來源：官方逐月日行情。價格序列：'+(t.adjusted?'已套用官方事件參考價調整':'原始收盤價；公司行動事件未完整驗證，還原價尚未認證')+'。公司行動事件覆蓋狀態：'+(p.corporate_action_status||'未知')+'；尚未納入正式評分。</p>';
  }catch(e){box.textContent="技術指標讀取失敗："+e.message+"；不以缺值補值。";}
 }
+function selectInstitutionalDailyRow(dailyRows, latestHistoryRow, market, symbol, tradeDate){
+ const exact=Array.isArray(dailyRows)?dailyRows.find(v=>v.market===market&&v.symbol===symbol&&v.trade_date===tradeDate):null;
+ const row=exact||latestHistoryRow||null;
+ return {row,isStale:!!row&&row.trade_date!==tradeDate};
+}
 async function loadInstitutional(x){
  const box=$("institutional");
  box.textContent="正在讀取 "+x.symbol+" 三大法人當日及歷史資料…";
@@ -153,9 +158,8 @@ async function loadInstitutional(x){
   const daily=await dailyResponse.json();
   const history=await historyResponse.json();
   if(!historyResponse.ok||!history||!Array.isArray(history.errors)||history.errors.length)throw new Error("法人歷史資料未通過完整性檢查");
-  const exactRow=dailyResponse.ok&&Array.isArray(daily.rows)?daily.rows.find(v=>v.market===x.market&&v.symbol===x.symbol&&v.trade_date===x.trade_date):null;
-  const latest=history.latest_daily||null;
-  const row=exactRow||latest;
+  const selected=selectInstitutionalDailyRow(dailyResponse.ok?daily.rows:null,history.latest_daily||null,x.market,x.symbol,x.trade_date);
+  const row=selected.row;
   const agg=history.aggregates||{};
   setPartialScorePart("institutional",calculateInstitutionalPartialScore(agg));
   const fmt=v=>v==null||!Number.isFinite(Number(v))?"資料不足":Number(v).toLocaleString("zh-TW")+" 股";
@@ -166,7 +170,7 @@ async function loadInstitutional(x){
   const dailyHtml=row
    ? '<h3 style="font-size:14px;margin:0 0 6px">最近可用法人日資料｜'+esc(row.trade_date)+'｜'+esc(row.source||"Supabase verified snapshot")+'</h3><div class="detail"><div><small>外資及陸資（不含外資自營商）</small><b>'+esc(fmt(row.foreign_net_shares??row.foreign_net))+'</b></div><div><small>投信</small><b>'+esc(fmt(row.trust_net_shares??row.trust_net))+'</b></div><div><small>自營商</small><b>'+esc(fmt(row.dealer_net_shares??row.dealer_net))+'</b></div><div><small>三大法人合計</small><b>'+esc(fmt(row.total_net_shares??row.total_net))+'</b></div></div>'
    : '<p>目前沒有可驗證的法人單日資料。</p>';
-  const isStale=row&&row.trade_date!==x.trade_date;
+  const isStale=selected.isStale;
   const warning=isStale
    ? '<p class="status" style="padding:9px;background:#fff4df;border-radius:8px;color:#8b5a00">注意：個股行情日期為 '+esc(x.trade_date)+'，最近可用法人資料日期為 '+esc(row.trade_date)+'。兩者日期不同，以下法人資料僅代表最近已驗證日期，不得視為行情當日籌碼。</p>'
    : (!row?'<p class="status">所選行情日期 '+esc(x.trade_date)+' 尚無可驗證的法人單日資料；仍顯示截至該日以前已驗證的歷史累積資料（如有）。</p>':'');
