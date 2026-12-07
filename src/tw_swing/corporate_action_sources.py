@@ -203,7 +203,11 @@ def parse_tpex_capital_reduction_results(payload: Any) -> list[dict]:
         raise ValueError("TPEx revivt response is missing tables")
     table = next((item for item in tables if isinstance(item, dict)
                   and isinstance(item.get("fields"), list)
-                  and isinstance(item.get("data"), list)), None)
+                  and isinstance(item.get("data"), list) and len(item["data"]) > 0), None)
+    if table is None:
+        table = next((item for item in tables if isinstance(item, dict)
+                      and isinstance(item.get("fields"), list)
+                      and isinstance(item.get("data"), list)), None)
     if table is None:
         raise ValueError("TPEx revivt response has no result table")
     fields, data = table["fields"], table["data"]
@@ -250,7 +254,11 @@ def parse_tpex_par_value_change_results(payload: Any) -> list[dict]:
         raise ValueError("TPEx pvChgRslt response is missing tables")
     table = next((item for item in tables if isinstance(item, dict)
                   and isinstance(item.get("fields"), list)
-                  and isinstance(item.get("data"), list)), None)
+                  and isinstance(item.get("data"), list) and len(item["data"]) > 0), None)
+    if table is None:
+        table = next((item for item in tables if isinstance(item, dict)
+                      and isinstance(item.get("fields"), list)
+                      and isinstance(item.get("data"), list)), None)
     if table is None:
         raise ValueError("TPEx pvChgRslt response has no result table")
     fields, data = table["fields"], table["data"]
