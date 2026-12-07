@@ -406,3 +406,14 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 程式 commits：`6d53750d`、`a61babf4`、`693e515c`、`93b7bc97`、`63e0c66e`、`84ebeb60`、`a987e553`、`850d32ae`、`9eaf4ca5`、`c90fbb9a`。
 - 最新 Preview deployment：`dpl_AbUx8vA83X79NmJiQicVzcmKeakt`；https://tw-swing-stock-research-ioo0lkvqq-tw-foreign-flow-center.vercel.app/ 。
 - 未啟用正式評分；未合併 PR、未部署 Production、未執行 Supabase migration。
+
+
+## 2026-12-07｜Session 019：TPEx 公司行動解析強化與法人每日快照保存
+
+- Session：[Session 019](SESSION_LOGS/2026-12-07-session-019.md)。
+- TPEx parser 修正：官方回應有多個 table 時優先選擇非空資料表；欄位名稱比對加入空白及全形括號正規化。Commit：c6e9fe35ce693fdaf5bf463fee35fa27be44032c。Preview READY，但 3105 的三類事件端點尚未完成真實 payload 及逐筆核對，調整價仍不認證。
+- 法人快照保存：確認獨立 Supabase Project tw-swing-stock-research（ACTIVE_HEALTHY）已有 private/RLS institutional_flows 表，不需 migration。新增 scripts/capture_institutional_snapshot.py，直接擷取 TWSE T86／TPEx dailyTrade、過濾官方普通股主檔、檢查法人合計恆等式、保留原始 payload 與 SHA-256，並將不同 captured_at 的快照 append-only 保存。
+- 新增 .github/workflows/daily-institutional-snapshot.yml，預定週一至週五台灣時間 16:15 執行；目前尚未合併至 default branch，因此 schedule 尚未啟動。尚未取得實際 Actions 執行紀錄，Supabase institutional_flows 仍為 0 rows；不得宣稱已完成真實資料上雲。
+- Writer 與 workflow commits：aaa0591a、e6a4f198、115c56ae、542ed268、9c82e71。Session 文件 commit：fc1daa8b。
+- 最新 Preview：deployment dpl_3PEbxV3dVCmtDKyMckqcbW3LBiGU，READY；https://tw-swing-stock-research-h9xznew24-tw-foreign-flow-center.vercel.app/
+- 未新增 migration、未啟用付費服務、未合併 PR、未部署 Production。下一步需取得 TPEx 真實 payload 完成 parser 驗收，並實際執行一次法人快照 workflow 驗證寫入與重複執行行為。
