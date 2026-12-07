@@ -66,14 +66,14 @@ function render(){
  $("rows").querySelectorAll("tr[data-i]").forEach(tr=>tr.addEventListener("click",()=>showDetail(data[+tr.dataset.i])));
 }
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function historyReady(p,httpOk){
+function historyReady(p,httpOk,requestedTo){
  if(!httpOk||!p||p.status!=="ok"||!Array.isArray(p.rows)||p.rows.length<60)return false;
  if(p.count!==p.rows.length||(p.errors||[]).length)return false;
  const dates=p.rows.map(x=>x.trade_date);
  if(dates.some(x=>typeof x!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(x)))return false;
  if(new Set(dates).size!==dates.length)return false;
  if(dates.some((x,i)=>i>0&&x<=dates[i-1]))return false;
- return p.to===dates[dates.length-1];
+ return p.to===dates[dates.length-1]&&(!requestedTo||p.to===requestedTo);
 }
 function calcTechnical(rows){
  const useAdjusted=rows.length>0&&rows.every(x=>x.adjusted_close!==null&&x.adjusted_close!==undefined&&x.adjusted_close!==""&&Number.isFinite(Number(x.adjusted_close))&&Number(x.adjusted_close)>0);const closes=rows.map(x=>useAdjusted?Number(x.adjusted_close):x.close),vols=rows.map(x=>x.volume_shares);
@@ -93,7 +93,7 @@ async function loadTechnical(x){
  const box=$("technical");box.textContent="正在讀取 "+x.symbol+" 至少 60 日歷史行情並計算技術指標…";
  try{
   const from=new Date(x.trade_date+"T00:00:00Z");from.setUTCMonth(from.getUTCMonth()-4);const fromDate=from.toISOString().slice(0,10);const cp=await fetch("/api/corporate-actions?market="+encodeURIComponent(x.market)+"&symbol="+encodeURIComponent(x.symbol)+"&from="+fromDate+"&to="+encodeURIComponent(x.trade_date),{cache:"no-store"}).then(r=>r.json());const eventParam=cp.status==="ok"?("&events="+encodeURIComponent(JSON.stringify(cp.events||[]))+"&eventCoverage="+encodeURIComponent(cp.coverage||"not_certified")):"";const r=await fetch("/api/history?market="+encodeURIComponent(x.market)+"&symbol="+encodeURIComponent(x.symbol)+"&to="+encodeURIComponent(x.trade_date)+eventParam,{cache:"no-store"});
-  const p=await r.json();if(!historyReady(p,r.ok)||p.to!==x.trade_date)throw new Error("歷史行情不完整或資料日期超出所選交易日；拒絕計算以避免前視偏誤");
+  const p=await r.json();if(!historyReady(p,r.ok,x.trade_date))throw new Error("歷史行情不完整或資料日期超出所選交易日；拒絕計算以避免前視偏誤");
   const t=calcTechnical(p.rows);if(t.count<60)throw new Error("有效歷史交易日僅 "+t.count+" 日，未達 60 日計算門檻");
   const f=(v,d=2)=>v==null?"資料不足":Number(v).toFixed(d);
   box.innerHTML='<b>技術價量觀察｜'+esc(t.latest)+'｜'+t.count+' 個交易日</b><div class="detail" style="margin-top:8px"><div><small>MA20</small><b>'+f(t.sma20)+'</b></div><div><small>MA60</small><b>'+f(t.sma60)+'</b></div><div><small>RSI14</small><b>'+f(t.rsi14)+'</b></div><div><small>MACD DIF</small><b>'+f(t.macd,3)+'</b></div><div><small>MACD Signal</small><b>'+f(t.signal,3)+'</b></div><div><small>MACD Histogram</small><b>'+f(t.histogram,3)+'</b></div><div><small>VR20（今日量／前20日均量）</small><b>'+f(t.vr20,1)+'%</b></div></div><p class="status">資料來源：官方逐月日行情。價格序列：'+(t.adjusted?'已套用官方事件參考價調整':'原始收盤價；公司行動事件未完整驗證，還原價尚未認證')+'。公司行動事件覆蓋狀態：'+(p.corporate_action_status||'未知')+'；尚未納入正式評分。</p>';
