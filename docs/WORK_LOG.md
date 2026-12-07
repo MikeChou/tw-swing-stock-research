@@ -153,6 +153,7 @@
 
 | Session | 日期 | 主題 | 紀錄 |
 |---|---|---|---|
+| 021 | 2026-12-07 | Supabase 法人讀取閘門、20 日快照回補與 Inst5／Inst20 驗證 | [Session 021](SESSION_LOGS/2026-12-07-session-021.md) |
 | 020 | 2026-12-07 | 法人快照實際上雲與 TPEx 3105 公司行動稽核 | [Session 020](SESSION_LOGS/2026-12-07-session-020.md) |
 | 014 | 2026-12-07 | 上市上櫃真實行情接入與主檔過濾驗證 | [Session 014](SESSION_LOGS/2026-12-07-session-014.md) |
 | 013 | 2026-12-07 | 第一版可操作選股介面 | [Session 013](SESSION_LOGS/2026-12-07-session-013.md) |
@@ -429,3 +430,19 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - TPEx 3105 官方公司行動稽核 workflow run [47754955142](https://github.com/MikeChou/tw-swing-stock-research/actions/runs/47754955142) 成功；876 筆、44 個月歷史中查得 3 筆除息事件，前一交易日收盤價逐筆差異 0.00 元；減資及面額變更結果中未查得 3105 事件。完整摘要：[3105 公司行動稽核](audits/2026-12-07-tpex-3105-corporate-action-audit.md)。Artifact ID 16031723478，SHA-256 bb8a1f399e730541e830c51ff735e04710c540351ed31bece86a8ab393c6cfce。
 - Parser 修正：TPEx revivt、pvChgRslt 選取非空結果表格；新增兩項回歸測試。CI 單元測試成功；live TPEx security-master smoke 在另一個 CI run 因官方端點 HTTP 520 失敗，列為外部來源連線風險，不宣稱整體 CI 全綠。
 - Preview READY：https://tw-swing-stock-research-d4vy2cgq1-tw-foreign-flow-center.vercel.app/。未合併 PR、未部署 Production。每日 schedule 尚未在 default branch 啟動。
+
+
+## 2026-12-07｜Session 021：法人快照讀取閘門、Inst5／Inst20 資料庫計算與整合驗證
+
+- Session：[Session 021](SESSION_LOGS/2026-12-07-session-021.md)。
+- 程式 commit：`30bfbe23`（Supabase verified views reader）、`41bf2ca2`（分頁與歷史回補程式）、`028dc50e`（修正回補 workflow expression）、`f1c90a43`（migration 檔名對齊 Supabase 實際版本）。
+- 新增 Supabase views：`v_verified_institutional_flows`、`v_verified_institutional_snapshot_dates`。僅讀取 succeeded、error_count=0、validation=passed，且 market/date/captured_at 精確配對的完整快照；raw_payload 與 SHA-256 不公開。
+- Vercel Preview branch-scoped env 僅設定 Supabase URL 與 publishable key；未設定 Production env，未使用 service-role key。兩個法人 API 改讀 Supabase verified views。
+- 每日法人 API 實測 HTTP 200：TWSE 1,068 檔、TPEx 768 檔，合計 1,836。修正 PostgREST 1,000 列預設上限，加入 Range pagination。
+- 歷史回補 workflow run [47757237661](https://github.com/MikeChou/tw-swing-stock-research/actions/runs/47757237661) 成功；TWSE／TPEx 各 20 個完整交易日（2026-11-06 至 2026-12-04）。TPEx 15,656 列、TWSE 21,603 列；兩市場 matched_rows=rows_inserted=unique_symbols，法人算術錯誤 0、SHA-256 異常 0、incomplete snapshots 0、available_at 非 NULL 0。
+- 2330、3105 Inst5／Inst20 API 均回 HTTP 200、20 日完整；四項 Inst20 數值均經獨立 Supabase SQL 重算一致。缺少個股資料仍回 insufficient_coverage/null，不補零。
+- 新增 Node.js 測試並納入 CI；最新 CI run [47757969610](https://github.com/MikeChou/tw-swing-stock-research/actions/runs/47757969610) completed/success。
+- Supabase migrations 實際版本：20261207053000、20261207053014、20261207053117；GitHub migration filenames 已與實際版本對齊。
+- 最新 Preview READY：[dpl_2XZ1T9MhtVkgQK3qHsQZeZF4Bvn5](https://vercel.com/tw-foreign-flow-center/tw-swing-stock-research/2XZ1T9MhtVkgQK3qHsQZeZF4Bvn5)；https://tw-swing-stock-research-a9eucs52f-tw-foreign-flow-center.vercel.app/
+- 未合併 PR、未部署 Production；正式評分權重及進出場規則未變更。20 日回補不代表已完成全歷史資料或 S6 回測資料。
+- Inst5／Inst20 目前由 Supabase 日快照即時計算並使用 Vercel 5 分鐘 response cache；尚未建立獨立物化 aggregate table。每日正式 snapshot schedule 尚未在 default branch 啟動。
