@@ -36,6 +36,12 @@ table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:le
 </section>
 <section class="panel"><h2>候選股票觀察清單</h2><div class="status" id="note">準備連線 TWSE、TPEx 官方公開行情資料。</div>
 <div class="tablebox"><table><thead><tr><th>排名</th><th>市場</th><th>代號</th><th>名稱</th><th class="num">收盤價</th><th class="num">漲跌幅</th><th class="num">成交金額</th><th class="num">觀察分數</th></tr></thead><tbody id="rows"><tr><td colspan="8" class="empty">等待資料載入</td></tr></tbody></table></div></section>
+<section class="panel"><h2>S0 研究候選排名｜100 分模型</h2>
+<div class="status" id="researchStatus">正在確認研究評分服務狀態…</div>
+<div class="tablebox" style="margin-top:10px"><table><thead><tr><th>排名</th><th>市場</th><th>代號</th><th>名稱</th><th class="num">總分</th><th class="num">產業</th><th class="num">基本面</th><th class="num">法人</th><th class="num">技術價量</th><th class="num">估值風險</th></tr></thead><tbody id="researchRows"><tr><td colspan="10" class="empty">尚無通過資料品質閘門的研究候選</td></tr></tbody></table></div>
+<div id="researchDetail" class="status" style="margin-top:12px">選取研究候選後，顯示評分構面、推薦理由、觀察條件與風險警示。</div>
+<p class="status" style="margin-top:10px">本區只呈現由 S0 研究 API 回傳的真實評分結果；單日行情、示範資料或缺值資料不會轉換成研究分數。</p>
+</section>
 <section class="panel"><h2>100 分研究評分架構｜資料就緒度</h2>
 <div class="status" style="margin-bottom:12px">模型架構依既定決策保留五個計分項目。資料尚未通過驗證的項目不計分、不補零，也不納入正式排名。</div>
 <div class="tablebox"><table><thead><tr><th>計分項目</th><th class="num">權重</th><th>目前資料狀態</th><th>啟用前必要資料</th></tr></thead><tbody>
@@ -115,6 +121,33 @@ async function loadInstitutional(x){
   box.innerHTML='<b>三大法人買賣超｜'+esc(row.trade_date)+'｜'+esc(row.source)+'</b><div class="detail" style="margin-top:8px"><div><small>外資及陸資（不含外資自營商）</small><b>'+esc(fmt(row.foreign_net_shares))+'</b></div><div><small>投信</small><b>'+esc(fmt(row.trust_net_shares))+'</b></div><div><small>自營商</small><b>'+esc(fmt(row.dealer_net_shares))+'</b></div><div><small>三大法人合計</small><b>'+esc(fmt(row.total_net_shares))+'</b></div></div><h3 style="font-size:14px;margin:14px 0 6px">法人累積買賣超</h3><div class="detail"><div><small>外資 5 日</small><b>'+esc(period("5","foreign"))+'</b></div><div><small>投信 5 日</small><b>'+esc(period("5","trust"))+'</b></div><div><small>自營商 5 日</small><b>'+esc(period("5","dealer"))+'</b></div><div><small>三大法人 5 日</small><b>'+esc(period("5","total"))+'</b></div><div><small>外資 20 日</small><b>'+esc(period("20","foreign"))+'</b></div><div><small>投信 20 日</small><b>'+esc(period("20","trust"))+'</b></div><div><small>自營商 20 日</small><b>'+esc(period("20","dealer"))+'</b></div><div><small>三大法人 20 日</small><b>'+esc(period("20","total"))+'</b></div></div><p class="status">累積值只在完整取得 5／20 個市場交易日的個股紀錄時顯示；缺少任一日不當作零。歷史回補錯誤：'+(history.errors||[]).length+' 筆。</p>';
  }catch(e){box.textContent="法人資料讀取失敗："+e.message+"；不以缺值補零。";}
 }
+let researchItems=[];
+function renderResearch(payload){
+ researchItems=Array.isArray(payload?.items)?payload.items:[];
+ const status=$("researchStatus");
+ if(!researchItems.length){
+  $("researchRows").innerHTML='<tr><td colspan="10" class="empty">目前沒有符合條件的研究候選；不以缺值補零。</td></tr>';
+  status.textContent="研究服務回應："+(payload?.status||"no_eligible_candidates")+"｜合格 "+(payload?.eligible_count??0)+" 檔｜排除 "+(payload?.ignored_count??0)+" 檔｜資料日 "+(payload?.as_of_date||"—");
+  return;
+ }
+ status.textContent="研究資料日："+(payload.as_of_date||"—")+"｜候選 "+payload.candidate_count+" 檔｜合格 "+payload.eligible_count+" 檔｜排除 "+payload.ignored_count+" 檔｜模型 "+(payload.model_version||"—");
+ $("researchRows").innerHTML=researchItems.map((x,i)=>{const s=x.score_components||{};return '<tr data-research-i="'+i+'"><td>'+esc(x.rank)+'</td><td>'+ (x.market==="TWSE"?"上市":"上櫃")+'</td><td><b>'+esc(x.symbol)+'</b></td><td>'+esc(x.name)+'</td><td class="num"><b>'+Number(x.score).toFixed(2)+'</b></td><td class="num">'+Number(s.industry||0).toFixed(1)+'</td><td class="num">'+Number(s.fundamental||0).toFixed(1)+'</td><td class="num">'+Number(s.institutional||0).toFixed(1)+'</td><td class="num">'+Number(s.technical_price_volume||0).toFixed(1)+'</td><td class="num">'+Number(s.valuation_financial_risk||0).toFixed(1)+'</td></tr>';}).join("");
+ $("researchRows").querySelectorAll("tr[data-research-i]").forEach(tr=>tr.addEventListener("click",()=>showResearchDetail(researchItems[+tr.dataset.researchI])));
+}
+function showResearchDetail(x){
+ const modules=x.analysis_modules||{},components=x.score_components||{};
+ const pairs=[["產業動能",components.industry],["基本面",components.fundamental],["法人籌碼",components.institutional],["技術價量",components.technical_price_volume],["估值與財務風險",components.valuation_financial_risk]];
+ const list=(arr)=>Array.isArray(arr)&&arr.length?arr.map(v=>"<li>"+esc(v)+"</li>").join(""):"<li>無已驗證項目</li>";
+ $("researchDetail").innerHTML='<h3 style="font-size:15px">'+esc(x.symbol+" "+x.name)+"｜"+Number(x.score).toFixed(2)+" 分</h3><div class="detail">'+pairs.map(p=>'<div><small>'+p[0]+'</small><b>'+Number(p[1]||0).toFixed(2)+'</b></div>').join("")+'</div><h4>研究理由</h4><ul>'+list(x.reasons)+'</ul><h4>觀察條件</h4><ul>'+list(x.observation_conditions)+'</ul><h4>風險警示</h4><ul>'+list(x.risk_warnings)+'</ul><p class="status">觀察價：'+money(x.observation_price?.latest_close)+'｜MA20：'+money(x.observation_price?.ma20)+'｜MA60：'+money(x.observation_price?.ma60)+'｜部位建議：'+esc(x.position_guidance||"未提供")+'</p><p class="status">產業 RS20：'+esc(modules.industry?.rs20??"—")+'｜月營收 YoY：'+esc(modules.fundamental?.revenue_yoy??"—")+'｜法人 5 日淨額：'+esc(modules.institutional?.net_5??"—")+'｜20 日淨額：'+esc(modules.institutional?.net_20??"—")+'</p>';
+}
+async function loadResearchService(){
+ const status=$("researchStatus");
+ try{
+  const r=await fetch("/api/research",{cache:"no-store"});const p=await r.json();
+  if(r.ok&&p.items){renderResearch(p);return;}
+  status.textContent=p.message||"研究 API 已建立；尚待接通正式資料庫來源。"+(p.status?"（"+p.status+"）":"");
+ }catch(e){status.textContent="研究評分服務目前無法連線："+e.message;}
+}
 function showDetail(x){loadInstitutional(x);loadTechnical(x);$("detail").className="detail";$("detail").innerHTML=[["股票",x.symbol+" "+(x.name||"")],["市場",x.market==="TWSE"?"上市":"上櫃"],["資料日期",x.trade_date||x.snapshot_trade_date||"未提供"],["收盤價",money(x.close)],["漲跌幅",x.daily_change_pct==null?"—":x.daily_change_pct+"%"],["成交金額",money(x.turnover)],["觀察分數",x.snapshot_score??"未提供"],["資料來源",x.source||"匯入資料"],["研究提醒",x.ranking_note||"此畫面不產生正式買賣訊號"]].map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join("");}
 $("search").addEventListener("input",render);$("market").addEventListener("change",render);$("sort").addEventListener("change",render);
 $("file").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;const text=await f.text();const lines=text.replace(/^\uFEFF/,"").trim().split(/\r?\n/);const headers=lines.shift().split(",").map(x=>x.trim());data=lines.map(line=>{const vals=line.split(",");const x={};headers.forEach((h,i)=>x[h]=vals[i]?.trim());return x;});$("note").textContent="已匯入 "+f.name+"；請確認 CSV 欄位與資料日期。";render();});
@@ -127,4 +160,5 @@ $("sample").addEventListener("click",()=>{lastPayload=null;data=[
 ];$("note").textContent="目前為虛構示範資料，僅供操作介面測試；不含真實行情及選股分數。";render();});
 // Load real official market data automatically when the page opens.
 loadOfficial();
+loadResearchService();
 </script></body></html>
