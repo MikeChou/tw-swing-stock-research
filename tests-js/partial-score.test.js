@@ -45,3 +45,13 @@ test("institutional component refuses incomplete periods and missing values",()=
  assert.equal(institutional(agg(100,50,5,20,"partial","complete")),null);
  assert.equal(institutional(agg(null,50)),null);
 });
+
+const calcTechnical=loadFunction("calcTechnical");
+test("uncertified corporate-action coverage uses raw closes, not partial adjusted values",()=>{
+ const rows=Array.from({length:60},(_,i)=>({trade_date:"2026-01-"+String(i+1).padStart(2,"0"),close:100+i,adjusted_close:200+i,volume_shares:1000}));
+ assert.equal(calcTechnical(rows,"not_certified").latestClose,159);
+});
+test("certified corporate-action coverage may use the complete adjusted-close series",()=>{
+ const rows=Array.from({length:60},(_,i)=>({trade_date:"2026-01-"+String(i+1).padStart(2,"0"),close:100+i,adjusted_close:200+i,volume_shares:1000}));
+ assert.equal(calcTechnical(rows,"certified").latestClose,259);
+});
