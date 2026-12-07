@@ -461,5 +461,5 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 ### Session 025 測試狀態補記
 
 - GitHub Actions Push run #651（ID `47776853965`）與 PR run #652（ID `47776861332`）已觸發；兩者 tests job 均 completed／success，Python unit tests 與 Node institutional tests 通過。
-- 兩個 run 的 security-master-live job 在補記時仍 in_progress；完整 CI 尚未宣告通過。
+- PR run #652 的 security-master-live job 已 completed／success，官方 TWSE／TPEx 主檔驗證及 snapshot artifact upload 通過；因此 PR CI 全部 jobs 成功。Push run #651 的 security-master-live job 在最後回讀時仍 in_progress。
 - PR #5 維持 Open／Draft，GitHub 回報 mergeable=true；未合併、未部署。
