@@ -331,3 +331,13 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - 文件 commits：checklist 274a60ee；DECISION_LOG ab3dd3c1；WORK_LOG 0db91f21；DELIVERY_STAGE_STATUS 0e236681。
 - 文件提交後 CI run 47726186214、Official Market Snapshot run 47726186203、Official Fundamental and Institutional Coverage run 47726186215 當時仍執行中；未宣稱已成功。
 - PR #1 仍 Open／Draft／未合併；Production 未部署；未執行 Supabase migration。
+
+
+## 14. Session 011｜法人與月營收官方真實回應複驗（2026-12-07）
+
+- Session：[Session 011](SESSION_LOGS/2026-12-07-session-011.md)。
+- 基準 develop/mvp-core HEAD `5024a0a0c874c6ae638d5178849d70a4b7a9162b` 的 CI、Official Market Snapshot、Official Fundamental and Institutional Coverage 三個 workflows 均 success。
+- 法人 artifact `16021846030`（run `47731020004`）實測：TWSE 1,343／1,343 usable、TPEx 889／889 usable；所有列總額核對差異均為 0 股。
+- 月營收：TWSE 1,091 列（1,087 usable）、TPEx 898 列（893 usable）；資料年月 2026-10、表格出表日 1151117；9 檔缺年增率保持 null 並排除。
+- 更新 `docs/DATA_SOURCE_STATUS.md`；artifact 已下載解壓及 Python 統計。本次未修改程式、未本機執行 pytest。
+- S0 尚未整體驗收；下一步做上市／上櫃法人各至少 5 檔官方原始列逐筆抽樣核對。
