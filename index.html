@@ -64,4 +64,6 @@ $("sample").addEventListener("click",()=>{lastPayload=null;data=[
 {market:"TWSE",symbol:"2317",name:"鴻海（示範）",trade_date:"示範日期",close:0,daily_change_pct:0,turnover:0,snapshot_score:0,ranking_note:"示範資料，非真實行情"},
 {market:"TPEX",symbol:"3105",name:"穩懋（示範）",trade_date:"示範日期",close:0,daily_change_pct:0,turnover:0,snapshot_score:0,ranking_note:"示範資料，非真實行情"}
 ];$("note").textContent="目前為虛構示範資料，僅供操作介面測試；不含真實行情及選股分數。";render();});
+// Load real official market data automatically when the page opens.
+loadOfficial();
 </script></body></html>
