@@ -609,3 +609,16 @@ Git commit、Actions runs、artifacts、migration 與測試報告作為佐證。
 - `/api/research` 仍 HTTP 503／source_incomplete。唯讀 Supabase SQL 查得 stock_master 2、daily_prices 1,752、institutional_flows 47,008、monthly_revenue 0；上述前四表均啟用 RLS 但沒有 SELECT policy，故 Preview 使用 Publishable Key 的探針看不到資料列，錯回 0。這是權限可見性問題，不是表內資料不存在。
 - valuation_snapshots、industry_strength_snapshots 仍缺表，monthly_revenue 為空。尚未執行任何 Supabase policy/schema/data 變更；若採匿名 SELECT policy 或安全 view，需使用者先核准。
 - PR #7 維持 Draft／Open；未合併 main、未部署 Production、未修改 v0.3 權重或策略規則。
+
+
+## 2026-12-07｜Session 037：開通三張市場資料表唯讀權限，完成真實個股 40 分分項驗證
+
+- Session：[Session 037](SESSION_LOGS/2026-12-07-session-037.md)。
+- 依使用者核准，在 Supabase 專案 `jtubwbybyzyiyohromgc` 對 stock_master、daily_prices、institutional_flows 保留 RLS，對 anon 先 revoke all 再僅 grant SELECT，並各建一條 anon SELECT policy；anon INSERT／UPDATE／DELETE 均 false。未修改資料列、authenticated／service_role 權限或 Production。
+- 新增可重現 migration：`supabase/migrations/20261207110000_public_market_tables_anon_select_rls.sql`。
+- SQL 以 `SET LOCAL ROLE anon` 驗證可見筆數：stock_master 2、daily_prices 1,752、institutional_flows 47,008。Preview `/api/research` 也不再誤判這三張表為 0；正確回報月營收 0、估值與產業快照缺表、PIT／全市場覆蓋未認證，因此維持 503／source_incomplete／scoring_enabled=false。
+- 透過真實 Preview API 以 2026-12-04 為資料日測試 2330、3105，兩檔歷史行情各 64 筆，Inst5 5/5、Inst20 20/20 完整。依既有前端函式計算：2330 技術 13/20、法人 8/20、小計 21/40；3105 技術 13/20、法人 18/20、小計 31/40。這些是兩個已驗證分項，不是正式 100 分總分或買賣訊號。
+- 更新首頁資料就緒狀態，法人構面改為「部分資料」，說明可用 40 分分項與其餘 60 分未接通／未認證狀態。
+- 最新程式 commit `beee96d48806cd9567618a8dddf095d6f62a0bd5`；Actions run #823（push）、#824（pull_request）之 tests 與 security-master-live 均 completed／success。
+- 最新 Preview 部署遭 Vercel HTTP 402 `api-deployments-free-per-day`，需等每日額度重置；既有 Preview 已驗證資料權限與 API，UI 文案新 commit 尚待 Preview 部署。
+- PR #7 維持 Draft／Open；未合併 main、未部署 Production、未修改 v0.3 權重或策略規則。
