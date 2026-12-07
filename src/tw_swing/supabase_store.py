@@ -18,10 +18,10 @@ UPSERT_TABLES = {
     "stock_master": "market,symbol",
     "daily_prices": "market,symbol,trade_date",
     "adjusted_daily_prices": "market,symbol,trade_date,adjustment_basis_date,adjustment_method_version",
-    "institutional_flows": "market,symbol,trade_date,captured_at",
     "monthly_revenue": "market,symbol,revenue_month,captured_at",
 }
 APPEND_ONLY_TABLES = {
+    "institutional_flows": "market,symbol,trade_date,captured_at",
     "corporate_action_events": "event_id",
     "index_history_records": "record_id",
     "stock_master_history": "history_id",
